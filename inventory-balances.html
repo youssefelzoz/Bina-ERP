@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | لوحة القيادة للمخازن المركزية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --blue: #2563eb;
+            --gold: #d4af37;
+            --bg: #f4f7f9;
+            --panel: #ffffff;
+            --border: #d9e1eb;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --purple: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            gap: 20px;
+        }
+
+        .view-section {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ================= Admin Control Panel ================= */
+        .admin-controls {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 5px;
+        }
+
+        .admin-controls .filters {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .toggle-container span {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #cbd5e1;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        input:checked+.slider {
+            background-color: var(--blue);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(22px);
+        }
+
+        .admin-select {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-family: 'Cairo';
+            font-weight: 700;
+            color: var(--primary);
+            outline: none;
+            background: var(--bg);
+            cursor: pointer;
+        }
+
+        .admin-select:focus {
+            border-color: var(--blue);
+            background: white;
+        }
+
+        /* ================= Header & KPIs ================= */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .page-header h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .btn-executive {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            transition: 0.2s;
+        }
+
+        .btn-executive:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            background: #1e293b;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .kpi-box {
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+        }
+
+        .kpi-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            border-color: var(--blue);
+        }
+
+        .kpi-box .kpi-data {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .kpi-box .kpi-data span {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .kpi-box .kpi-data b {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .kpi-box i {
+            font-size: 2.2rem;
+            opacity: 0.8;
+        }
+
+        /* ================= Locations Grid ================= */
+        .section-head {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .loc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 15px;
+        }
+
+        .loc-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+        }
+
+        .loc-card:hover {
+            border-color: var(--blue);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.08);
+            transform: translateY(-3px);
+        }
+
+        .loc-card.empty-loc {
+            border-style: dashed;
+            opacity: 0.8;
+            background: #f8fafc;
+        }
+
+        .loc-card.main-store {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: none;
+        }
+
+        .loc-card.main-store h3,
+        .loc-card.main-store .loc-info span {
+            color: white;
+        }
+
+        .loc-card h3 {
+            font-size: 1rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .loc-card .loc-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            background: var(--bg);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .loc-card.main-store .loc-info {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .loc-info div {
+            display: flex;
+            flex-direction: column;
+            gap: 0px;
+        }
+
+        .loc-info span {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .loc-info b {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--blue);
+        }
+
+        .loc-card.main-store .loc-info b {
+            color: var(--gold);
+        }
+
+        /* ================= Advanced Analytics Dashboard ================= */
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            padding-bottom: 20px;
+        }
+
+        .analytic-panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            height: 350px;
+        }
+
+        .panel-title {
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-container {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-right: 5px;
+        }
+
+        /* 💡 New: Frozen Capital Item */
+        .frozen-item {
+            background: var(--bg);
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-right: 3px solid var(--gold);
+        }
+
+        .frozen-item div {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .frozen-item b {
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        .frozen-item span {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 800;
+        }
+
+        .frozen-item .val {
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--gold);
+        }
+
+        /* 💡 New: Fast Movers Item */
+        .fast-item {
+            background: var(--bg);
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-right: 3px solid var(--success);
+        }
+
+        .fast-item div {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .fast-item b {
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        .fast-item span {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 800;
+        }
+
+        .fast-item .val {
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--success);
+        }
+
+        /* Cost Center Item */
+        .cost-item {
+            background: var(--bg);
+            padding: 10px 12px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-right: 3px solid var(--danger);
+        }
+
+        .cost-item div {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cost-item b {
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        .cost-item span {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 800;
+        }
+
+        .cost-item .val {
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--danger);
+        }
+
+        /* Alert Item */
+        .alert-item {
+            background: #fcfdfd;
+            border: 1px solid #fecaca;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-item div {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .alert-item b {
+            font-size: 0.85rem;
+            color: var(--danger);
+            font-weight: 900;
+        }
+
+        .alert-item span {
+            font-size: 0.7rem;
+            color: #991b1b;
+            font-weight: 800;
+        }
+
+        .alert-item .qty {
+            background: #fef2f2;
+            color: var(--danger);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 900;
+            font-size: 0.85rem;
+            border: 1px solid #fecaca;
+        }
+
+        /* Chart */
+        .chart-wrapper {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ================= Workspace ================= */
+        .ws-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel);
+            padding: 15px 20px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .back-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: 900;
+            color: var(--primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #e2e8f0;
+            color: var(--blue);
+        }
+
+        .search-box {
+            position: relative;
+            width: 300px;
+            max-width: 100%;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px 10px 35px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            outline: none;
+            font-size: 0.85rem;
+            font-family: 'Cairo';
+            font-weight: 700;
+            background: var(--bg);
+            transition: 0.3s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--blue);
+            background: white;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .table-container {
+            background: var(--panel);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-scroll {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 15px;
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 900;
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .qty-badge {
+            display: inline-flex;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 900;
+            background: var(--bg);
+            border: 1px solid var(--border);
+        }
+
+        .btn-print {
+            background: var(--primary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-print:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        /* Print Styles */
+        @media print {
+
+            .admin-controls,
+            .btn-executive,
+            #navbar-container {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+            }
+
+            .main-wrapper {
+                overflow: visible;
+            }
+
+            .analytic-panel {
+                break-inside: avoid;
+                border: 1px solid #ccc;
+                box-shadow: none;
+                height: auto;
+                max-height: 400px;
+            }
+
+            .loc-card {
+                border: 1px solid #ccc;
+                box-shadow: none;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+
+    <main class="main-wrapper">
+
+        <div id="view-grid" class="view-section active">
+            <header class="page-header">
+                <div>
+                    <h1>لوحة مراقبة المخزون الإدارية</h1>
+                    <p style="font-size:0.9rem; color:var(--text-muted); font-weight:700; margin-top:5px;">تحليل الأصول
+                        المخزنية، مراكز التكلفة، والأصناف الراكدة</p>
+                </div>
+                <button class="btn-executive" onclick="window.print()"><i class="bi bi-file-earmark-pdf-fill"
+                        style="color:var(--danger);"></i> تصدير تقرير الإدارة</button>
+            </header>
+
+            <div class="admin-controls">
+                <div class="filters">
+                    <label class="toggle-container">
+                        <div class="switch">
+                            <input type="checkbox" id="toggleEmpty" checked onchange="buildDashboard()">
+                            <span class="slider"></span>
+                        </div>
+                        <span>إظهار المواقع الصفرية (فارغة الرصيد)</span>
+                    </label>
+                    <select id="filterType" class="admin-select" onchange="buildDashboard()">
+                        <option value="all">كل المواقع والمخازن</option>
+                        <option value="b2b">مشاريع المقاولات العامة فقط</option>
+                        <option value="b2c">مشاريع التشطيبات فقط</option>
+                        <option value="main">المخازن الرئيسية فقط</option>
+                    </select>
+                </div>
+                <div style="font-size: 0.85rem; font-weight: 900; color: var(--blue);"><i
+                        class="bi bi-shield-lock-fill"></i> لوحة تحكم الإدارة العليا</div>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-box" style="border-color: rgba(13, 148, 136, 0.3);">
+                    <div class="kpi-data"><span>قيمة الخامات الحالية (أصول)</span><b id="kpi-val">0 ج.م</b></div>
+                    <i class="bi bi-safe2" style="color: rgba(13, 148, 136, 0.8);"></i>
+                </div>
+                <div class="kpi-box" style="border-color: rgba(225, 29, 72, 0.3);">
+                    <div class="kpi-data"><span>إجمالي المنصرف (مراكز التكلفة)</span><b id="kpi-out">0 ج.م</b></div>
+                    <i class="bi bi-tools" style="color: rgba(225, 29, 72, 0.8);"></i>
+                </div>
+                <div class="kpi-box" style="border-color: rgba(37, 99, 235, 0.3);">
+                    <div class="kpi-data"><span>عدد المواقع الفعالة (بها بضاعة)</span><b id="kpi-active-locs">0 موقع</b>
+                    </div>
+                    <i class="bi bi-geo-alt" style="color: rgba(37, 99, 235, 0.8);"></i>
+                </div>
+                <div class="kpi-box" style="border-color: rgba(139, 92, 246, 0.3);">
+                    <div class="kpi-data"><span>تنوع الأصناف المتاحة</span><b id="kpi-items">0 صنف</b></div>
+                    <i class="bi bi-layers" style="color: rgba(139, 92, 246, 0.8);"></i>
+                </div>
+            </div>
+
+            <div class="section-head">
+                <span><i class="bi bi-map-fill"></i> توزيع المخزون على المواقع</span>
+                <span id="loc-count-badge"
+                    style="font-size:0.8rem; background:var(--blue); color:white; padding:2px 10px; border-radius:10px;">0
+                    موقع</span>
+            </div>
+            <div class="loc-grid" id="locationsGrid"></div>
+
+            <div class="section-head"
+                style="margin-top:20px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+                <span><i class="bi bi-activity"></i> التحليلات الاستراتيجية (Executive Analytics)</span>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="analytic-panel">
+                    <div class="panel-title">
+                        <span><i class="bi bi-snow2" style="color:var(--blue);"></i> رأس المال المُجمّد (أعلى الخامات
+                            قيمة)</span>
+                        <span
+                            style="font-size:0.7rem; background:var(--bg); padding:2px 8px; border-radius:6px; color:var(--text-muted);">بضاعة
+                            راكدة</span>
+                    </div>
+                    <div class="list-container" id="frozenCapitalList"></div>
+                </div>
+
+                <div class="analytic-panel">
+                    <div class="panel-title">
+                        <span><i class="bi bi-lightning-charge-fill" style="color:var(--success);"></i> الخامات الأسرع
+                            استهلاكاً</span>
+                        <span
+                            style="font-size:0.7rem; background:var(--bg); padding:2px 8px; border-radius:6px; color:var(--text-muted);">الأكثر
+                            سحباً</span>
+                    </div>
+                    <div class="list-container" id="fastMoversList"></div>
+                </div>
+
+                <div class="analytic-panel">
+                    <div class="panel-title">
+                        <span><i class="bi bi-graph-down-arrow" style="color:var(--danger);"></i> أعلى المشاريع
+                            استنزافاً (التكلفة)</span>
+                    </div>
+                    <div class="list-container" id="costCentersList"></div>
+                </div>
+
+                <div class="analytic-panel">
+                    <div class="panel-title">
+                        <span><i class="bi bi-exclamation-triangle-fill" style="color:var(--danger);"></i> نواقص الخامات
+                            الحرجة</span>
+                        <span
+                            style="font-size:0.7rem; background:var(--bg); padding:2px 8px; border-radius:6px; color:var(--text-muted);">أقل
+                            من 20</span>
+                    </div>
+                    <div class="list-container" id="alertsList"></div>
+                </div>
+
+                <div class="analytic-panel" style="grid-column: span 2;">
+                    <div class="panel-title"><span><i class="bi bi-pie-chart-fill"></i> التركز المالي للأصول في
+                            المواقع</span></div>
+                    <div class="chart-wrapper">
+                        <canvas id="inventoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-workspace" class="view-section">
+            <div class="ws-toolbar">
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <button class="back-btn" onclick="closeWorkspace()"><i class="bi bi-arrow-right-short"
+                            style="font-size:1.3rem;"></i> العودة</button>
+                    <div>
+                        <h2 id="ws-loc-name" style="font-weight:900; color:var(--primary); margin:0; font-size:1.2rem;">
+                            اسم الموقع</h2>
+                        <span style="font-size:0.8rem; font-weight:800; color:var(--text-muted);">تقرير الجرد الفعلي
+                            للموقع</span>
+                    </div>
+                </div>
+                <div style="display:flex; gap:15px; align-items:center;">
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="ابحث باسم الصنف (مثال: أسمنت)..."
+                            oninput="renderTable()">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <button class="btn-print" onclick="window.print()"><i class="bi bi-printer"></i> طباعة
+                        الجرد</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:5%;">م</th>
+                                <th style="width:35%;">الصنف / الخامة</th>
+                                <th style="width:10%;">الوحدة</th>
+                                <th style="width:15%;">الكمية المتاحة</th>
+                                <th style="width:15%;">متوسط التكلفة</th>
+                                <th style="width:20%;">القيمة الدفترية</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="navbar.js"></script>
+    <script>
+        const inventoryDB = JSON.parse(localStorage.getItem('bina_inventory')) || [];
+        const stockIssueDB = JSON.parse(localStorage.getItem('bina_stock_issue')) || [];
+        const projectsDB = JSON.parse(localStorage.getItem('bina_projects')) || [];
+        const b2cDB = JSON.parse(localStorage.getItem('bina_b2c')) || [];
+
+        let activeLocId = null;
+        let chartInstance = null;
+
+        function buildDashboard() {
+            const showEmpty = document.getElementById('toggleEmpty').checked;
+            const filterType = document.getElementById('filterType').value;
+
+            let globalTotalValue = 0, totalOutValue = 0;
+            let uniqueItems = new Set();
+            let lowStockAlerts = [];
+            let storesGroups = {};
+            let activeLocationsCount = 0;
+            let projectCosts = {};
+            let itemConsumption = {}; // للأسرع استهلاكاً
+
+            // 1. تأسيس المواقع المبدئية
+            if (filterType === 'all' || filterType === 'main') storesGroups['المخزن الرئيسي'] = [];
+            if (filterType === 'all' || filterType === 'b2b') projectsDB.forEach(p => { storesGroups[p.name] = []; projectCosts[p.name] = { type: 'B2B', cost: 0 }; });
+            if (filterType === 'all' || filterType === 'b2c') b2cDB.forEach(p => { storesGroups[p.projectName] = []; projectCosts[p.projectName] = { type: 'B2C', cost: 0 }; });
+
+            // 2. تحليل منصرفات مراكز التكلفة & الأسرع استهلاكاً (Integration)
+            stockIssueDB.filter(x => x.status === 'معتمد').forEach(i => {
+                totalOutValue += i.totalCost || 0;
+                if (projectCosts[i.projectName]) projectCosts[i.projectName].cost += i.totalCost || 0;
+
+                // تجميع استهلاك الخامات
+                if (i.items) {
+                    i.items.forEach(itm => {
+                        if (!itemConsumption[itm.name]) itemConsumption[itm.name] = { qty: 0, cost: 0, unit: itm.unit };
+                        itemConsumption[itm.name].qty += itm.qty;
+                        itemConsumption[itm.name].cost += (itm.qty * itm.cost);
+                    });
+                }
+            });
+
+            // 3. تحليل المخزون الحالي (المُجمّد والنواقص)
+            let frozenCapitalArr = [];
+
+            inventoryDB.forEach(item => {
+                if (storesGroups[item.store] !== undefined) {
+                    storesGroups[item.store].push(item);
+
+                    let itemTotalVal = item.qty * (item.avgPrice || 0);
+                    if (itemTotalVal > 0) {
+                        frozenCapitalArr.push({ name: item.name, store: item.store, val: itemTotalVal, qty: item.qty, unit: item.unit });
+                    }
+
+                    if (item.qty > 0) {
+                        uniqueItems.add(item.name);
+                        if (item.qty < 20) lowStockAlerts.push({ locName: item.store, itemName: item.name, qty: item.qty, unit: item.unit });
+                    } else if (item.qty < 0) {
+                        lowStockAlerts.push({ locName: item.store, itemName: item.name, qty: item.qty, unit: item.unit, isNegative: true });
+                    }
+                }
+            });
+
+            let chartLabels = [];
+            let chartData = [];
+            let locationsHTML = '';
+            let displayedLocs = 0;
+
+            // 4. بناء كروت المخازن
+            Object.keys(storesGroups).forEach(storeName => {
+                let locItems = storesGroups[storeName];
+                let locTotalVal = 0;
+                let activeItemsInLoc = 0;
+
+                locItems.forEach(item => {
+                    locTotalVal += item.qty * (item.avgPrice || 0);
+                    if (item.qty > 0) activeItemsInLoc++;
+                });
+
+                if (locTotalVal > 0) activeLocationsCount++;
+                globalTotalValue += locTotalVal;
+
+                if (!showEmpty && locTotalVal === 0 && activeItemsInLoc === 0) return;
+
+                displayedLocs++;
+                if (locTotalVal > 0) { chartLabels.push(storeName); chartData.push(locTotalVal); }
+
+                let isMain = storeName === 'المخزن الرئيسي';
+                let isEmpty = locTotalVal === 0 && activeItemsInLoc === 0;
+                let icon = isMain ? 'bi-buildings' : 'bi-kanban';
+
+                locationsHTML += `
+                <div class="loc-card ${isMain ? 'main-store' : ''} ${isEmpty ? 'empty-loc' : ''}" onclick="openWorkspace('${storeName}')">
+                    <h3><i class="bi ${icon}"></i> ${storeName}</h3>
+                    <div class="loc-info">
+                        <div><span>أصناف متوفرة</span><b style="color:var(--text-main); font-size:1rem;">${activeItemsInLoc}</b></div>
+                        <div><span>قيمة الأصول المخزنية</span><b dir="ltr">${locTotalVal.toLocaleString()} ج.م</b></div>
+                    </div>
+                </div>`;
+            });
+
+            document.getElementById('locationsGrid').innerHTML = locationsHTML || '<div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--text-muted); font-weight:800;">لا توجد مواقع تطابق إعدادات الفلتر الحالي.</div>';
+            document.getElementById('loc-count-badge').innerText = `${displayedLocs} موقع معروض`;
+
+            // Update Master KPIs
+            document.getElementById('kpi-val').innerText = globalTotalValue.toLocaleString() + ' ج.م';
+            document.getElementById('kpi-out').innerText = totalOutValue.toLocaleString() + ' ج.م';
+            document.getElementById('kpi-active-locs').innerText = activeLocationsCount + ' موقع';
+            document.getElementById('kpi-items').innerText = uniqueItems.size + ' صنف';
+
+            // Build Advanced Panels
+            buildAlerts(lowStockAlerts);
+            buildCostCenters(projectCosts);
+            buildFrozenCapital(frozenCapitalArr);
+            buildFastMovers(itemConsumption);
+            renderChart(chartLabels, chartData);
+        }
+
+        // 💡 1. بناء قائمة رأس المال المُجمّد (أعلى الخامات قيمة في المخازن)
+        function buildFrozenCapital(frozenArr) {
+            const container = document.getElementById('frozenCapitalList');
+            frozenArr.sort((a, b) => b.val - a.val); // ترتيب تنازلي حسب القيمة
+            const top5 = frozenArr.slice(0, 5);
+
+            if (top5.length === 0) { container.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted); font-weight:800;">لا توجد أصول مسجلة للتقييم.</div>'; return; }
+
+            container.innerHTML = top5.map(f => `
+                <div class="frozen-item">
+                    <div>
+                        <b>${f.name}</b>
+                        <span><i class="bi bi-geo-alt"></i> ${f.store} | ${f.qty} ${f.unit}</span>
+                    </div>
+                    <div class="val" dir="ltr">${f.val.toLocaleString()}</div>
+                </div>
+            `).join('');
+        }
+
+        // 💡 2. بناء قائمة الأصناف الأسرع استهلاكاً
+        function buildFastMovers(consumptionObj) {
+            const container = document.getElementById('fastMoversList');
+            let sortedItems = Object.keys(consumptionObj)
+                .map(name => ({ name, qty: consumptionObj[name].qty, unit: consumptionObj[name].unit, cost: consumptionObj[name].cost }))
+                .sort((a, b) => b.qty - a.qty) // ترتيب تنازلي حسب الكمية المسحوبة
+                .slice(0, 5);
+
+            if (sortedItems.length === 0) { container.innerHTML = '<div style="text-align:center; padding:20px; color:var(--text-muted); font-weight:800;">لم يتم سحب أي خامات بعد.</div>'; return; }
+
+            container.innerHTML = sortedItems.map(item => `
+                <div class="fast-item">
+                    <div>
+                        <b>${item.name}</b>
+                        <span>إجمالي التكلفة: ${item.cost.toLocaleString()} ج.م</span>
+                    </div>
+                    <div class="val" dir="ltr">${item.qty} <span style="font-size:0.7rem; color:var(--text-main);">${item.unit}</span></div>
+                </div>
+            `).join('');
+        }
+
+        // 💡 3. بناء قائمة مراكز التكلفة
+        function buildCostCenters(projectCosts) {
+            const container = document.getElementById('costCentersList');
+            let sortedProjects = Object.keys(projectCosts)
+                .map(name => ({ name, type: projectCosts[name].type, cost: projectCosts[name].cost }))
+                .filter(p => p.cost > 0)
+                .sort((a, b) => b.cost - a.cost);
+
+            if (sortedProjects.length === 0) { container.innerHTML = '<div style="text-align:center; padding:30px; color:var(--text-muted); font-weight:800;">لم يتم صرف خامات لأي مشروع بعد.</div>'; return; }
+
+            container.innerHTML = sortedProjects.map(p => `
+                <div class="cost-item">
+                    <div>
+                        <b>${p.name}</b>
+                        <span>مشروع ${p.type === 'B2B' ? 'مقاولات عامة' : 'تشطيبات أهالي'}</span>
+                    </div>
+                    <div class="val" dir="ltr">${p.cost.toLocaleString()} <span style="font-size:0.7rem; color:var(--text-muted);">ج.م</span></div>
+                </div>
+            `).join('');
+        }
+
+        function buildAlerts(alerts) {
+            const container = document.getElementById('alertsList');
+            if (alerts.length === 0) { container.innerHTML = '<div style="text-align:center; padding:30px; color:var(--success); font-weight:800;"><i class="bi bi-shield-check" style="font-size:2.5rem; display:block; margin-bottom:10px; opacity:0.8;"></i>الأرصدة آمنة، لا توجد نواقص.</div>'; return; }
+            alerts.sort((a, b) => a.qty - b.qty);
+            container.innerHTML = alerts.map(a => `
+                <div class="alert-item" style="${a.isNegative ? 'border-color:#fca5a5; background:#fff1f2;' : ''}">
+                    <div><b style="${a.isNegative ? 'color:#b91c1c;' : ''}">${a.itemName}</b><span><i class="bi bi-geo-alt-fill"></i> ${a.locName}</span></div>
+                    <div class="qty" style="${a.isNegative ? 'background:#b91c1c; color:white;' : ''}" dir="ltr">${a.qty} ${a.unit}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderChart(labels, data) {
+            const ctx = document.getElementById('inventoryChart').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+            if (data.length === 0) { document.getElementById('inventoryChart').style.display = 'none'; return; }
+            document.getElementById('inventoryChart').style.display = 'block';
+
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: { labels: labels, datasets: [{ data: data, backgroundColor: ['#0f172a', '#2563eb', '#0d9488', '#d4af37', '#8b5cf6', '#ef4444', '#f59e0b'], borderWidth: 0, hoverOffset: 10 }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'left', rtl: true, labels: { font: { family: 'Cairo', weight: 'bold' }, padding: 20, usePointStyle: true } } }, layout: { padding: 10 } }
+            });
+        }
+
+        function openWorkspace(storeName) {
+            activeLocId = storeName;
+            document.getElementById('ws-loc-name').innerText = storeName;
+            document.getElementById('view-grid').classList.remove('active');
+            document.getElementById('view-workspace').classList.add('active');
+            renderTable();
+        }
+
+        function closeWorkspace() {
+            activeLocId = null;
+            document.getElementById('view-workspace').classList.remove('active');
+            document.getElementById('view-grid').classList.add('active');
+            document.getElementById('searchInput').value = '';
+        }
+
+        function renderTable() {
+            const body = document.getElementById('inventoryTableBody');
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            let locItems = inventoryDB.filter(i => i.store === activeLocId && i.qty !== 0);
+            if (term) locItems = locItems.filter(i => i.name.toLowerCase().includes(term));
+
+            if (locItems.length === 0) { body.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:50px; color:var(--text-muted); font-weight:800; font-size:1.1rem;"><i class="bi bi-inboxes" style="font-size:3rem; display:block; opacity:0.2; margin-bottom:10px;"></i> لا توجد أرصدة متوفرة.</td></tr>`; return; }
+
+            body.innerHTML = locItems.map((item, idx) => {
+                let isNegative = item.qty < 0; let totalVal = item.qty * (item.avgPrice || 0);
+                return `<tr>
+                    <td style="color:var(--text-muted);">${idx + 1}</td>
+                    <td><b>${item.name}</b></td><td>${item.unit}</td>
+                    <td><span class="qty-badge" style="background:${isNegative ? '#fef2f2' : 'var(--bg)'}; color:${isNegative ? '#b91c1c' : 'var(--primary)'}" dir="ltr">${item.qty.toLocaleString()}</span></td>
+                    <td>${(item.avgPrice || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })} ج.م</td>
+                    <td class="val-text" dir="ltr">${totalVal.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        buildDashboard();
+    </script>
+</body>
+
+</html>

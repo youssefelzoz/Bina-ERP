@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | التقارير التحليلية المتقدمة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* ================= Core Variables (كسر اللون الأبيض) ================= */
+        :root {
+            --primary: #0f172a;
+            --blue: #2563eb;
+            --emerald: #10b981;
+            --red: #ef4444;
+            --amber: #f59e0b;
+            --indigo: #4f46e5;
+            --violet: #7c3aed;
+            --cyan: #06b6d4;
+            --teal: #14b8a6;
+            --orange: #f97316;
+            --fuchsia: #d946ef;
+            --rose: #f43f5e;
+
+            /* ألوان الخلفيات المعدلة لراحة العين والتباين */
+            --bg-body: #eef2f6;
+            --bg-card: #ffffff;
+            --bg-table-head: #e2e8f0;
+            --bg-table-stripe: #f8fafc;
+
+            --border: #cbd5e1;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 25px;
+            gap: 20px;
+            scroll-behavior: smooth;
+        }
+
+        /* ================= Header & Global Filters ================= */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-titles h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .global-filters {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            background: var(--bg-card);
+            padding: 12px 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .filter-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .global-filters input {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-family: 'Cairo';
+            font-weight: 700;
+            font-size: 0.95rem;
+            outline: none;
+            background: var(--bg-body);
+            transition: 0.2s;
+        }
+
+        .global-filters input:focus {
+            border-color: var(--blue);
+            background: var(--bg-card);
+        }
+
+        .global-filters label {
+            font-size: 0.85rem;
+            font-weight: 900;
+            color: var(--text-muted);
+        }
+
+        /* ================= Buttons ================= */
+        .btn {
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-table-head);
+        }
+
+        .btn-back {
+            background: var(--bg-body);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 8px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-back:hover {
+            background: #cbd5e1;
+        }
+
+        /* ================= 1. Dashboard View (Cards) ================= */
+        .dashboard-view {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            animation: fadeIn 0.3s;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.08);
+            border-color: var(--card-color, var(--blue));
+        }
+
+        .kpi-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .kpi-card-title {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 900;
+        }
+
+        .kpi-card-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: var(--bg-body);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            color: var(--card-color, var(--blue));
+            border: 1px solid var(--border);
+        }
+
+        .kpi-card-value {
+            font-size: 1.7rem;
+            color: var(--primary);
+            font-weight: 900;
+            margin-bottom: 5px;
+        }
+
+        .kpi-card-sub {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .kpi-card-link {
+            font-size: 0.85rem;
+            font-weight: 900;
+            color: var(--card-color, var(--blue));
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: auto;
+            border-top: 1px dashed var(--border);
+            padding-top: 12px;
+            transition: 0.2s;
+        }
+
+        .kpi-card:hover .kpi-card-link {
+            gap: 8px;
+        }
+
+        /* ================= Charts Section ================= */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+
+        .chart-box {
+            background: var(--bg-card);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .chart-box h3 {
+            font-size: 1.1rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            border-bottom: 2px dashed var(--border);
+            padding-bottom: 10px;
+        }
+
+        .chart-container {
+            height: 260px;
+            position: relative;
+        }
+
+        /* ================= 2. Section View & 3. Item View ================= */
+        .section-view,
+        .item-view {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            animation: slideUp 0.3s ease-out;
+            flex: 1;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .view-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 15px 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+        }
+
+        .view-header-title {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .view-header-title h2 {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .view-header-title p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin: 0;
+        }
+
+        /* ================= Tables (Zebra & Contrast Design) ================= */
+        .data-table-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            flex: 1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th {
+            background: var(--bg-table-head);
+            color: #1e293b;
+            font-weight: 900;
+            padding: 15px 20px;
+            border-bottom: 2px solid var(--border);
+            font-size: 0.9rem;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            color: #334155;
+            font-weight: 700;
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: var(--bg-table-stripe);
+        }
+
+        tbody tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        .badge-soft {
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-weight: 900;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bg-green {
+            background: #dcfce7;
+            color: #065f46;
+            border: 1px solid #86efac;
+        }
+
+        .bg-red {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .bg-blue {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+
+        /* ================= Statement/Ledger View ================= */
+        .statement-box {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+        }
+
+        .statement-top {
+            text-align: center;
+            border-bottom: 3px double var(--primary);
+            padding: 25px;
+            background: var(--bg-table-head);
+        }
+
+        .statement-top h2 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .statement-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 25px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-body);
+        }
+
+        .s-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.01);
+        }
+
+        .s-box span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 900;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .s-box b {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        /* =============================================
+   Responsive Styles - Bina ERP | Reports Page
+   ============================================= */
+
+        /* للأجهزة اللوحية (عرض أقل من 992px) */
+        @media (max-width: 992px) {
+            .main-wrapper {
+                padding: 15px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .global-filters {
+                flex-wrap: wrap;
+                justify-content: space-between;
+                padding: 15px;
+            }
+
+            .filter-col {
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .global-filters input,
+            .global-filters .btn {
+                width: 100%;
+            }
+
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+                gap: 15px;
+            }
+
+            .charts-row {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .chart-box {
+                padding: 15px;
+            }
+
+            .chart-container {
+                height: 220px;
+            }
+
+            .view-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .view-header-title {
+                flex-wrap: wrap;
+                justify-content: space-between;
+            }
+
+            .view-header-title h2 {
+                font-size: 1.2rem;
+            }
+
+            .view-header-title p {
+                font-size: 0.85rem;
+            }
+
+            .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            table {
+                min-width: 700px;
+            }
+
+            th,
+            td {
+                padding: 10px 12px;
+                font-size: 0.85rem;
+            }
+
+            .statement-summary {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 10px;
+                padding: 15px;
+            }
+
+            .s-box b {
+                font-size: 1.1rem;
+            }
+
+            .statement-top h2 {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* للهواتف (عرض أقل من 576px) */
+        @media (max-width: 576px) {
+            .main-wrapper {
+                padding: 10px;
+            }
+
+            .header-titles h1 {
+                font-size: 1.3rem;
+            }
+
+            .global-filters {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .filter-col {
+                width: 100%;
+            }
+
+            .global-filters input,
+            .global-filters .btn {
+                width: 100%;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .kpi-card {
+                padding: 15px;
+            }
+
+            .kpi-card-value {
+                font-size: 1.3rem;
+            }
+
+            .kpi-card-title {
+                font-size: 0.9rem;
+            }
+
+            .kpi-card-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+
+            .chart-container {
+                height: 180px;
+            }
+
+            .chart-box h3 {
+                font-size: 0.95rem;
+                margin-bottom: 12px;
+            }
+
+            .view-header {
+                padding: 12px 15px;
+            }
+
+            .view-header-title {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .btn-back,
+            .btn-outline,
+            .btn-primary {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+                height: 36px;
+            }
+
+            th,
+            td {
+                padding: 8px 10px;
+                font-size: 0.75rem;
+            }
+
+            .badge-soft {
+                font-size: 0.7rem;
+                padding: 3px 8px;
+            }
+
+            .statement-top {
+                padding: 15px;
+            }
+
+            .statement-top h2 {
+                font-size: 1.2rem;
+            }
+
+            .statement-summary {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .s-box {
+                padding: 10px;
+            }
+
+            .s-box b {
+                font-size: 1rem;
+            }
+
+            .s-box span {
+                font-size: 0.75rem;
+            }
+
+            /* تحسين مودال SweetAlert للهواتف */
+            .swal2-popup {
+                width: 95% !important;
+                padding: 15px !important;
+            }
+        }
+
+        /* للشاشات المتوسطة (لضمان عدم تكسر الجدول) */
+        @media (min-width: 993px) and (max-width: 1200px) {
+            .cards-grid {
+                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            }
+
+            .charts-row {
+                grid-template-columns: 1fr 1.5fr;
+            }
+
+            .table-responsive {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 800px;
+            }
+        }
+
+        /* تحسين شريط التمرير في الجداول */
+        .table-responsive::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .table-responsive::-webkit-scrollbar-track {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: var(--blue);
+            border-radius: 10px;
+        }
+
+        /* تحسين عرض البطاقات على الشاشات الصغيرة جداً */
+        @media (max-width: 400px) {
+            .kpi-card-value {
+                font-size: 1.1rem;
+            }
+
+            .kpi-card-sub {
+                font-size: 0.7rem;
+            }
+
+            .kpi-card-link {
+                font-size: 0.7rem;
+            }
+
+            .view-header-title h2 {
+                font-size: 1rem;
+            }
+        }
+
+        /* ================= Printing ================= */
+        @media print {
+            body {
+                background: white !important;
+            }
+
+            .page-header,
+            .global-filters,
+            #navbar-container,
+            .btn,
+            .sidebar,
+            .view-header button {
+                display: none !important;
+            }
+
+            .main-wrapper {
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+
+            .section-view,
+            .item-view {
+                display: block !important;
+                padding: 0 !important;
+            }
+
+            .data-table-card,
+            .statement-box {
+                border: none !important;
+                box-shadow: none !important;
+            }
+
+            table th {
+                background: #e2e8f0 !important;
+                color: black !important;
+                border: 1px solid #000 !important;
+                -webkit-print-color-adjust: exact !important;
+            }
+
+            table td {
+                border: 1px solid #000 !important;
+                color: #000 !important;
+            }
+
+            tbody tr:nth-child(even) {
+                background-color: #f8fafc !important;
+                -webkit-print-color-adjust: exact !important;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+    <main class="main-wrapper">
+
+        <header class="page-header">
+            <div class="header-titles">
+                <h1><i class="bi bi-bar-chart-line-fill" style="color:var(--blue)"></i> التقارير التحليلية المتقدمة</h1>
+            </div>
+            <div class="global-filters">
+                <div class="filter-col">
+                    <label>الفترة من</label>
+                    <input type="date" id="g-from" onchange="refreshData()">
+                </div>
+                <div class="filter-col">
+                    <label>الفترة إلى</label>
+                    <input type="date" id="g-to" onchange="refreshData()">
+                </div>
+                <button class="btn btn-primary" onclick="refreshData()" style="height:39px;"><i
+                        class="bi bi-arrow-clockwise"></i></button>
+            </div>
+        </header>
+
+        <div id="view-dashboard" class="dashboard-view active">
+            <div class="cards-grid" id="mainCards"></div>
+
+            <div class="charts-row">
+                <div class="chart-box">
+                    <h3><i class="bi bi-pie-chart-fill" style="color:var(--blue)"></i> توزيع السيولة بالخزائن والبنوك
+                    </h3>
+                    <div class="chart-container"><canvas id="banksChart"></canvas></div>
+                </div>
+                <div class="chart-box">
+                    <h3><i class="bi bi-graph-up-arrow" style="color:var(--emerald)"></i> التدفق النقدي للفترة المحددة
+                    </h3>
+                    <div class="chart-container"><canvas id="cashFlowChart"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-section" class="section-view">
+            <div class="view-header">
+                <div class="view-header-title">
+                    <button class="btn-back" onclick="showDashboard()"><i class="bi bi-arrow-right"></i> عودة
+                        للوحة</button>
+                    <div>
+                        <h2 id="sectionTitle">اسم القسم</h2>
+                        <p id="sectionSubtitle">الفترة</p>
+                    </div>
+                </div>
+                <button class="btn btn-outline" onclick="window.print()"><i class="bi bi-printer"></i> طباعة
+                    القائمة</button>
+            </div>
+
+            <div class="data-table-card">
+                <div class="table-responsive" id="sectionContent"></div>
+            </div>
+        </div>
+
+        <div id="view-item" class="item-view">
+            <div class="view-header">
+                <div class="view-header-title">
+                    <button class="btn-back" onclick="goBackToSection()"><i class="bi bi-arrow-right"></i> عودة
+                        للقائمة</button>
+                </div>
+                <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> طباعة
+                    التقرير</button>
+            </div>
+
+            <div id="itemContent" style="flex:1; display:flex; flex-direction:column;"></div>
+        </div>
+
+    </main>
+
+    <script src="navbar.js"></script>
+    <script>
+        // ==========================================================================
+        // 1. Data Context & Core Setup
+        // ==========================================================================
+        const currentUser = JSON.parse(localStorage.getItem('bina_current_user')) || { permissions: { admin: false, keys: [], pages: [] } };
+        const canViewReports = currentUser.permissions.admin === true || (currentUser.permissions.keys && currentUser.permissions.keys.includes('page_reports'));
+
+        let DB = {};
+        function loadDB() {
+            DB.accounts = JSON.parse(localStorage.getItem('bina_accounts')) || [];
+            DB.finance = JSON.parse(localStorage.getItem('bina_finance_tx')) || [];
+            DB.projects = JSON.parse(localStorage.getItem('bina_projects')) || [];
+            DB.b2c = JSON.parse(localStorage.getItem('bina_b2c')) || [];
+            DB.invoices = JSON.parse(localStorage.getItem('bina_invoices')) || [];
+            DB.subs = JSON.parse(localStorage.getItem('bina_subcontractors')) || [];
+            DB.contacts = JSON.parse(localStorage.getItem('bina_contacts')) || [];
+            DB.inventory = JSON.parse(localStorage.getItem('bina_inventory')) || [];
+            DB.employees = JSON.parse(localStorage.getItem('bina_employees')) || [];
+            DB.advances = JSON.parse(localStorage.getItem('bina_advances')) || [];
+            DB.payroll = JSON.parse(localStorage.getItem('bina_payroll_history')) || [];
+            DB.vouchers = JSON.parse(localStorage.getItem('bina_vouchers_history')) || [];
+            DB.partners = JSON.parse(localStorage.getItem('bina_partners')) || [];
+
+            let lgs = JSON.parse(localStorage.getItem('bina_lgs')) || [];
+            let manIns = JSON.parse(localStorage.getItem('bina_manual_insurances')) || [];
+            DB.insurances = lgs.concat(manIns);
+        }
+
+        function getDates() { return { from: document.getElementById('g-from').value, to: document.getElementById('g-to').value }; }
+
+        function isBetween(dateStr, from, to) {
+            if (!dateStr) return false;
+            let d = new Date(dateStr.split(' ')[0]); let f = new Date(from); let t = new Date(to);
+            d.setHours(0, 0, 0, 0); f.setHours(0, 0, 0, 0); t.setHours(0, 0, 0, 0);
+            return d >= f && d <= t;
+        }
+
+        // ==========================================================================
+        // 2. View Switching Logic
+        // ==========================================================================
+        let activeSectionId = '';
+        let activeItemType = '';
+        let activeItemId = '';
+
+        function hideAllViews() {
+            document.getElementById('view-dashboard').style.display = 'none';
+            document.getElementById('view-section').style.display = 'none';
+            document.getElementById('view-item').style.display = 'none';
+        }
+
+        function showDashboard() {
+            hideAllViews();
+            document.getElementById('view-dashboard').style.display = 'flex';
+        }
+
+        function openSection(sectionId) {
+            activeSectionId = sectionId;
+            hideAllViews();
+            document.getElementById('view-section').style.display = 'flex';
+
+            const titles = { banks: 'حسابات البنوك والخزائن', customers: 'العملاء وجهات الإسناد', suppliers: 'أرصدة الموردين', b2b: 'مشاريع المقاولات B2B', b2c: 'عقود التشطيبات B2C', inventory: 'أرصدة المخازن والتسعير', hr: 'الموظفين والرواتب', vouchers: 'سجل السندات والقيود المالية', subs: 'أرصدة مقاولي الباطن', partners: 'حسابات الشركاء', insurances: 'التأمينات وخطابات الضمان', balance_sheet: 'الميزانية العمومية (المركز المالي)' };
+            document.getElementById('sectionTitle').innerText = titles[sectionId] || 'تقرير';
+
+            const { from, to } = getDates();
+            document.getElementById('sectionSubtitle').innerText = `تحليل البيانات من ${from} إلى ${to}`;
+
+            renderSectionList(sectionId, from, to);
+        }
+
+        function goBackToSection() { openSection(activeSectionId); }
+
+        function openItemDetails(type, id) {
+            activeItemType = type; activeItemId = id;
+            hideAllViews();
+            document.getElementById('view-item').style.display = 'flex';
+            const { from, to } = getDates();
+            renderItemStatement(type, id, from, to);
+        }
+
+        function refreshData() {
+            loadDB();
+            if (document.getElementById('view-dashboard').style.display !== 'none') renderDashboardCards();
+            else if (document.getElementById('view-section').style.display !== 'none') openSection(activeSectionId);
+            else if (document.getElementById('view-item').style.display !== 'none') openItemDetails(activeItemType, activeItemId);
+        }
+
+        // ==========================================================================
+        // 3. Dashboard Render (12 Cards)
+        // ==========================================================================
+        function renderDashboardCards() {
+            const { from, to } = getDates();
+            const p = currentUser.permissions.pages || [];
+            const isAdmin = currentUser.permissions.admin === true;
+            let toDate = new Date(to); toDate.setHours(23, 59, 59, 999);
+
+            // 1. Banks
+            let bankTotal = DB.accounts.reduce((s, a) => s + Number(a.balance || 0), 0);
+
+            // 2 & 3. Contacts (Clients/Suppliers) - تم حل الـ Mismatch
+            let clientDue = 0; let supDue = 0;
+            DB.contacts.forEach(c => {
+                let dr = 0, cr = 0;
+                if (c.transactions) {
+                    c.transactions.forEach(t => {
+                        let tDate = new Date(t.date ? t.date.split(' ')[0] : new Date());
+                        if (tDate <= toDate) {
+                            // محاكاة مطابقة 100% للوجيك contacts.html
+                            if (t.dr) dr += Number(t.amount || 0);
+                            else cr += Number(t.amount || 0);
+                        }
+                    });
+                }
+
+                // تجميع الأرصدة ودعم المسميات القديمة والجديدة
+                if (c.type === 'client' || c.type === 'customer') {
+                    clientDue += (dr - cr);
+                } else if (c.type === 'supplier') {
+                    supDue += (cr - dr);
+                }
+            });
+
+            // استخدام القيمة المطلقة لعرض الرقم بشكل سليم حتى مع الداتا القديمة
+            clientDue = Math.abs(clientDue);
+            supDue = Math.abs(supDue);
+
+            // 4. B2B
+            let b2bInvoiced = 0;
+            DB.invoices.filter(i => i.status === 'معتمد' && isBetween(i.date, from, to)).forEach(i => b2bInvoiced += Number(i.netValue || 0));
+
+            // 5. B2C
+            let b2cCollected = 0;
+            DB.b2c.forEach(proj => (proj.payments || []).forEach(pay => { if (isBetween(pay.date, from, to)) b2cCollected += Number(pay.amount || 0); }));
+
+            // 6. Inventory
+            let invValue = DB.inventory.reduce((s, i) => s + (Number(i.qty) * Number(i.avgPrice || i.price || 0)), 0);
+
+            // 7. HR
+            let activeEmps = DB.employees.filter(e => e.status !== 'terminated');
+            let hrWages = activeEmps.reduce((s, e) => s + Number(e.wage || e.salary || e.basicSalary || 0), 0);
+            let payrollTotal = 0;
+            DB.payroll.filter(pay => isBetween(pay.date, from, to)).forEach(pay => payrollTotal += Number(pay.netSalary || pay.amount || 0));
+
+            // 8. Vouchers/Finance
+            let receiptVal = 0; let paymentVal = 0;
+            DB.finance.filter(tx => isBetween(tx.dateTime.split(' ')[0], from, to)).forEach(tx => {
+                if (tx.type === 'in') receiptVal += Number(tx.amount || 0); else paymentVal += Number(tx.amount || 0);
+            });
+
+            // 9. Subcontractors
+            let subDue = 0;
+            DB.subs.forEach(s => {
+                let work = 0, paid = 0;
+                (s.transactions || []).forEach(t => {
+                    let tDate = new Date(t.date.split(' ')[0]);
+                    if (tDate <= toDate) {
+                        if (t.type === 'work') work += Number(t.netAmount || t.amount || 0);
+                        if (t.type === 'payment') paid += Number(t.amount || 0);
+                    }
+                });
+                let net = work - paid; if (net > 0) subDue += net;
+            });
+
+            // 10. Partners
+            let capital = DB.partners.reduce((s, pr) => s + Number(pr.share || 0), 0);
+
+            // 11. Insurances
+            let lgTotal = DB.insurances.filter(i => i.status === 'ساري' || i.status === 'نشط' || !i.status).reduce((s, i) => s + Number(i.amount || i.value || i.coverVal || 0), 0);
+
+            const allCards = [
+                { id: 'banks', title: 'البنوك والخزائن', val: bankTotal, sub: `إجمالي الأرصدة الحالية`, color: 'var(--blue)', icon: 'bi-bank', page: 'banks' },
+                { id: 'customers', title: 'العملاء وجهات الإسناد', val: clientDue, sub: `إجمالي المستحق (لنا)`, color: 'var(--emerald)', icon: 'bi-person-badge', page: 'contacts' },
+                { id: 'suppliers', title: 'الموردين', val: supDue, sub: `إجمالي المديونية (علينا)`, color: 'var(--red)', icon: 'bi-truck', page: 'contacts' },
+                { id: 'b2b', title: 'مشاريع المقاولات (B2B)', val: b2bInvoiced, sub: `إيراد مستخلصات معتمدة بالفترة`, color: 'var(--indigo)', icon: 'bi-buildings', page: 'projects' },
+                { id: 'b2c', title: 'التشطيبات (B2C)', val: b2cCollected, sub: `إجمالي المحصل النقدي بالفترة`, color: 'var(--violet)', icon: 'bi-house-heart', page: 'finishing' },
+                { id: 'inventory', title: 'المخازن المركزية', val: invValue, sub: `قيمة المخزون التقديرية الحالية`, color: 'var(--amber)', icon: 'bi-boxes', page: 'inventory' },
+                { id: 'hr', title: 'الموظفين والرواتب', val: hrWages, sub: `رواتب منصرفة بالفترة: ${payrollTotal.toLocaleString()}`, color: 'var(--cyan)', icon: 'bi-people', page: 'hr' },
+                { id: 'vouchers', title: 'السندات والسيولة', val: receiptVal, sub: `المقبوضات الكلية خلال الفترة`, color: 'var(--teal)', icon: 'bi-receipt', page: 'vouchers' },
+                { id: 'subs', title: 'مقاولي الباطن', val: subDue, sub: `أرصدة مستحقة للمقاولين (دائن)`, color: 'var(--orange)', icon: 'bi-person-lines-fill', page: 'subcontractors' },
+                { id: 'partners', title: 'الشركاء المستثمرين', val: capital, sub: `إجمالي رأس المال بالمؤسسة`, color: 'var(--fuchsia)', icon: 'bi-briefcase', page: 'partners' },
+                { id: 'insurances', title: 'التأمينات والضمانات', val: lgTotal, sub: `تأمينات وضمانات سارية`, color: 'var(--rose)', icon: 'bi-shield-check', page: 'insurances' },
+                { id: 'cash_flow', title: 'التدفقات النقدية', val: receiptVal - paymentVal, sub: `تشغيلي، استثماري، وتمويلي`, color: 'var(--cyan)', icon: 'bi-water', page: 'reports' }
+            ];
+
+            let visibleCards = isAdmin ? allCards : allCards.filter(c => p.includes(c.page));
+
+            document.getElementById('mainCards').innerHTML = visibleCards.map(c => `
+                <div class="kpi-card" style="--card-color: ${c.color}" onclick="openSection('${c.id}')">
+                    <div class="kpi-card-header">
+                        <span class="kpi-card-title">${c.title}</span>
+                        <div class="kpi-card-icon"><i class="bi ${c.icon}"></i></div>
+                    </div>
+                    <b class="kpi-card-value" dir="ltr">${Number(c.val).toLocaleString()}</b>
+                    <span class="kpi-card-sub">${c.sub}</span>
+                    <div class="kpi-card-link">عرض التفاصيل <i class="bi bi-arrow-left-short"></i></div>
+                </div>
+            `).join('');
+
+            drawCharts(receiptVal, paymentVal);
+        }
+
+        let ch1, ch2;
+        function drawCharts(inc, out) {
+            if (ch1) ch1.destroy(); if (ch2) ch2.destroy();
+
+            const ctx1 = document.getElementById('banksChart').getContext('2d');
+            ch1 = new Chart(ctx1, {
+                type: 'doughnut',
+                data: { labels: DB.accounts.map(a => a.name), datasets: [{ data: DB.accounts.map(a => a.balance), backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'] }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'left', rtl: true, labels: { font: { family: 'Cairo' } } } } }
+            });
+
+            const ctx2 = document.getElementById('cashFlowChart').getContext('2d');
+            ch2 = new Chart(ctx2, {
+                type: 'bar',
+                data: { labels: ['التدفق النقدي للفترة'], datasets: [{ label: 'مقبوضات', data: [inc], backgroundColor: '#10b981', borderRadius: 8 }, { label: 'مدفوعات', data: [out], backgroundColor: '#ef4444', borderRadius: 8 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        // ==========================================================================
+        // 4. Section Renderers (قوائم الأقسام والميزانية)
+        // ==========================================================================
+        function renderSectionList(sectionId, from, to) {
+            let html = '';
+            let toDate = new Date(to); toDate.setHours(23, 59, 59, 999);
+
+            if (sectionId === 'banks') {
+                let rows = DB.accounts.map(a => `<tr><td><b>${a.name}</b></td><td>${a.type || '-'}</td><td style="color:var(--blue); font-weight:900;" dir="ltr">${Number(a.balance || 0).toLocaleString()}</td><td><button class="btn btn-outline" onclick="openItemDetails('bank', ${a.id})">كشف حساب</button></td></tr>`).join('');
+                html = `<table><thead><tr><th>اسم الحساب</th><th>النوع</th><th>الرصيد الحالي</th><th>إجراء</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="text-center">لا توجد حسابات</td></tr>'}</tbody></table>`;
+            }
+            else if (sectionId === 'customers' || sectionId === 'suppliers') {
+                let isClientList = (sectionId === 'customers');
+                // 💡 الفلترة المزدوجة لتفادي المسميات القديمة
+                let rows = DB.contacts.filter(c => isClientList ? (c.type === 'client' || c.type === 'customer') : c.type === 'supplier').map(c => {
+                    let dr = 0, cr = 0;
+                    (c.transactions || []).forEach(t => {
+                        let tDateStr = t.date ? t.date.split(' ')[0] : new Date().toISOString().split('T')[0];
+                        if (new Date(tDateStr) <= toDate) {
+                            let isDr = (t.dr === true || t.dr === 'true');
+                            if (isDr) dr += Number(t.amount || 0); else cr += Number(t.amount || 0);
+                        }
+                    });
+                    let bal = isClientList ? (dr - cr) : (cr - dr);
+                    return `<tr><td><b>${c.name}</b></td><td>${c.phone || '-'}</td><td style="color:${bal >= 0 ? '#059669' : '#dc2626'}; font-weight:900;" dir="ltr">${bal.toLocaleString()}</td><td><button class="btn btn-outline" onclick="openItemDetails('contact', ${c.id})">كشف حساب</button></td></tr>`;
+                }).join('');
+                html = `<table><thead><tr><th>الاسم</th><th>رقم الهاتف</th><th>الرصيد النهائي</th><th>إجراء</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="text-center">لا توجد جهات مسجلة</td></tr>'}</tbody></table>`;
+            }
+            else if (sectionId === 'b2b') {
+                // 💡 استخدام DB.b2b بدلاً من DB.projects
+                let rows = DB.b2b.map(p => {
+                    let exps = 0; (p.costCenters || []).forEach(cc => (cc.expenses || []).forEach(e => exps += Number(e.amount || 0)));
+                    return `<tr><td><b>${p.name}</b></td><td>${p.client || '-'}</td><td dir="ltr"><b>${Number(p.value || 0).toLocaleString()}</b></td><td style="color:var(--danger)">${exps.toLocaleString()}</td><td><button class="btn btn-outline" onclick="openItemDetails('b2b', ${p.id})">تحليل التكلفة</button></td></tr>`;
+                }).join('');
+                html = `<table><thead><tr><th>المشروع</th><th>العميل</th><th>قيمة العقد</th><th>إجمالي التكلفة المنفذة</th><th>إجراء</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="text-center">لا توجد مشاريع</td></tr>'}</tbody></table>`;
+            }
+            else if (sectionId === 'b2c') {
+                let rows = DB.b2c.map(p => {
+                    let pays = 0; (p.payments || []).forEach(x => pays += Number(x.amount || 0));
+                    let exps = 0; (p.costCenters || []).forEach(cc => (cc.expenses || []).forEach(e => exps += Number(e.amount || 0)));
+                    return `<tr><td><b>${p.projectName}</b></td><td>${p.clientName}</td><td style="color:var(--success)">${pays.toLocaleString()}</td><td style="color:var(--danger)">${exps.toLocaleString()}</td><td><button class="btn btn-outline" onclick="openItemDetails('b2c', ${p.id})">تحليل التكلفة</button></td></tr>`;
+                }).join('');
+                html = `<table><thead><tr><th>اسم الوحدة</th><th>العميل</th><th>التحصيلات</th><th>المنصرف الفعلي</th><th>إجراء</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="text-center">لا توجد عقود</td></tr>'}</tbody></table>`;
+            }
+            else if (sectionId === 'subs') {
+                let rows = DB.subs.map(s => {
+                    let work = 0, paid = 0;
+                    (s.transactions || []).forEach(t => {
+                        let tDateStr = t.date ? t.date.split(' ')[0] : new Date().toISOString().split('T')[0];
+                        if (new Date(tDateStr) <= toDate) {
+                            if (t.type === 'work') work += Number(t.netAmount || t.amount || 0);
+                            if (t.type === 'payment') paid += Number(t.amount || 0);
+                        }
+                    });
+                    let bal = work - paid;
+                    return `<tr><td><b>${s.name}</b></td><td>${s.specialty || 'عام'}</td><td style="color:${bal >= 0 ? '#dc2626' : '#059669'}; font-weight:900;" dir="ltr">${bal.toLocaleString()}</td><td><button class="btn btn-outline" onclick="openItemDetails('sub', ${s.id})">كشف حساب</button></td></tr>`;
+                }).join('');
+                html = `<table><thead><tr><th>المقاول</th><th>التخصص</th><th>الرصيد المستحق له (دائن)</th><th>إجراء</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="text-center">لا يوجد مقاولين</td></tr>'}</tbody></table>`;
+            }
+            else if (sectionId === 'inventory') {
+                let rows = DB.inventory.map(i => `<tr><td><b>${i.name}</b></td><td>${i.store}</td><td dir="ltr" style="font-weight:900;">${i.qty} ${i.unit}</td><td>${(Number(i.qty) * Number(i.avgPrice || i.price || 0)).toLocaleString()}</td></tr>`).join('');
+                html = `<table><thead><tr><th>الصنف</th><th>المخزن / الموقع</th><th>الكمية المتاحة</th><th>إجمالي التقييم (ج.م)</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="text-center">لا توجد أصناف</td></tr>'}</tbody></table>`;
+            }
+            else if (sectionId === 'hr') {
+                let rows = DB.employees.filter(e => e.status !== 'terminated').map(e => `<tr><td><b>${e.name}</b></td><td>${e.jobTitle || '-'}</td><td>${e.wageType === 'monthly' ? 'شهري' : 'يومي'}</td><td dir="ltr" style="font-weight:900; color:var(--blue);">${Number(e.wage || e.salary || e.basicSalary || 0).toLocaleString()}</td></tr>`).join('');
+                html = `<table><thead><tr><th>الموظف</th><th>الوظيفة</th><th>نوع التعاقد</th><th>الراتب الأساسي</th></tr></thead><tbody>${rows || '<tr><td colspan="4" class="text-center">لا يوجد موظفين نشطين</td></tr>'}</tbody></table>`;
+            }
+            else if (sectionId === 'vouchers') {
+                let rows = DB.vouchers.filter(v => isBetween(v.date, from, to)).reverse().map(v => `<tr><td>${v.date}</td><td><span class="badge-soft ${v.type === 'قبض' ? 'bg-green' : 'bg-red'}">${v.type}</span></td><td><b>${v.num}</b></td><td dir="ltr" style="font-weight:900;">${Number(v.amount).toLocaleString()}</td><td>${v.contact || '-'}</td><td>${v.project || 'عام'}</td><td>${v.desc}</td></tr>`).join('');
+                html = `<table><thead><tr><th>التاريخ</th><th>النوع</th><th>رقم السند</th><th>المبلغ</th><th>الجهة</th><th>المشروع</th><th>البيان</th></tr></thead><tbody>${rows || '<tr><td colspan="7" style="text-align:center;">لا توجد سندات بالفترة</td></tr>'}</tbody></table>`;
+            }
+            else if (sectionId === 'partners') {
+                let rows = DB.partners.map(p => `<tr><td><b>${p.name}</b></td><td>${p.type === 'investor' ? 'مستثمر' : 'شريك مؤسس'}</td><td dir="ltr" style="color:var(--fuchsia); font-weight:900;">${Number(p.share || 0).toLocaleString()}</td></tr>`).join('');
+                html = `<table><thead><tr><th>الشريك</th><th>النوع</th><th>حصة رأس المال</th></tr></thead><tbody>${rows || '<tr><td colspan="3" class="text-center">لا يوجد شركاء</td></tr>'}</tbody></table>`;
+            }
+            else if (sectionId === 'insurances') {
+                // 💡 استخدام DB.b2b بدلاً من DB.projects المجهولة
+                let rows = DB.insurances.map(i => `<tr><td><b>${i.num || 'نقدي'}</b></td><td>${i.bank || 'خزينة'}</td><td>${i.type || 'تأمين'}</td><td>${i.projId === 'general' ? 'عام' : (DB.b2b.find(p => p.id == i.projId)?.name || '-')}</td><td dir="ltr" style="font-weight:900;">${Number(i.value || i.amount || i.coverVal || 0).toLocaleString()}</td><td><span class="badge-soft bg-blue">${i.status || 'ساري'}</span></td></tr>`).join('');
+                html = `<table><thead><tr><th>رقم الضمان / التأمين</th><th>البنك/الجهة</th><th>النوع</th><th>المشروع</th><th>القيمة</th><th>الحالة</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="text-center">لا توجد ضمانات</td></tr>'}</tbody></table>`;
+            }
+
+            document.getElementById('sectionContent').innerHTML = html;
+        }
+
+        // ==========================================================================
+        // الميزانية العمومية (المركز المالي)
+        // ==========================================================================
+        function buildBalanceSheet(from, to) {
+            let toDate = new Date(to); toDate.setHours(23, 59, 59, 999);
+
+            let bankTotal = DB.accounts.reduce((s, a) => s + Number(a.balance || 0), 0);
+
+            let clientDue = 0; let supDue = 0;
+            DB.contacts.forEach(c => {
+                let dr = 0, cr = 0;
+                (c.transactions || []).forEach(t => {
+                    let tDate = new Date(t.date.split(' ')[0]);
+                    if (tDate <= toDate) {
+                        let isDr = (t.dr === true || t.dr === 'true');
+                        if (isDr) dr += Number(t.amount || 0); else cr += Number(t.amount || 0);
+                    }
+                });
+                if (c.type === 'client') { let net = dr - cr; if (net > 0) clientDue += net; }
+                else if (c.type === 'supplier') { let net = cr - dr; if (net > 0) supDue += net; }
+            });
+
+            let invValue = DB.inventory.reduce((s, i) => s + (Number(i.qty) * Number(i.avgPrice || i.price || 0)), 0);
+
+            let subDue = 0;
+            DB.subs.forEach(s => {
+                let work = 0, paid = 0;
+                (s.transactions || []).forEach(t => {
+                    let tDate = new Date(t.date.split(' ')[0]);
+                    if (tDate <= toDate) {
+                        if (t.type === 'work') work += Number(t.netAmount || t.amount || 0);
+                        if (t.type === 'payment') paid += Number(t.amount || 0);
+                    }
+                });
+                let net = work - paid; if (net > 0) subDue += net;
+            });
+
+            let capital = DB.partners.reduce((s, pr) => s + Number(pr.share || 0), 0);
+            let unpaidAdvances = DB.advances.filter(a => (a.status === 'unpaid' || a.status === 'pending') && new Date(a.date.split(' ')[0]) <= toDate).reduce((s, a) => s + Number(a.amount || 0), 0);
+
+            let totalAssets = bankTotal + clientDue + invValue + unpaidAdvances;
+            let totalLiabilities = supDue + subDue;
+            let retainedEarnings = totalAssets - totalLiabilities - capital; // للوصول لتوازن الميزانية
+
+            return `
+            <div class="statement-box" style="box-shadow:none; border:none; padding: 20px; background:transparent;">                
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px;">
+                    <div style="border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background:white;">
+                        <h3 style="background: var(--bg-table-head); padding: 15px; margin: 0; color: var(--primary); border-bottom: 2px solid var(--border);">الأصول (الممتلكات والمستحقات)</h3>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tbody>
+                                <tr><td style="padding: 12px;">النقدية بالبنوك والخزائن</td><td style="padding: 12px; font-weight: 900; color: var(--blue);" dir="ltr">${bankTotal.toLocaleString()}</td></tr>
+                                <tr><td style="padding: 12px;">العملاء (مستحقات لنا)</td><td style="padding: 12px; font-weight: 900; color: var(--emerald);" dir="ltr">${clientDue.toLocaleString()}</td></tr>
+                                <tr><td style="padding: 12px;">قيمة المخزون</td><td style="padding: 12px; font-weight: 900; color: var(--amber);" dir="ltr">${invValue.toLocaleString()}</td></tr>
+                                <tr><td style="padding: 12px;">عهد الموظفين (غير مسددة)</td><td style="padding: 12px; font-weight: 900; color: var(--cyan);" dir="ltr">${unpaidAdvances.toLocaleString()}</td></tr>
+                                <tr style="background: var(--bg-table-stripe); border-top: 2px solid var(--border);">
+                                    <td style="padding: 15px; font-weight: 900;">إجمالي الأصول</td>
+                                    <td style="padding: 15px; font-weight: 900; font-size: 1.2rem; color: var(--primary);" dir="ltr">${totalAssets.toLocaleString()} ج.م</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div style="border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background:white;">
+                        <h3 style="background: var(--bg-table-head); padding: 15px; margin: 0; color: var(--primary); border-bottom: 2px solid var(--border);">الخصوم وحقوق الملكية</h3>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tbody>
+                                <tr><td style="padding: 12px; font-weight:900;" colspan="2">الالتزامات (الخصوم)</td></tr>
+                                <tr><td style="padding: 12px; padding-right: 25px;">الموردين (مستحقات علينا)</td><td style="padding: 12px; font-weight: 900; color: var(--red);" dir="ltr">${supDue.toLocaleString()}</td></tr>
+                                <tr><td style="padding: 12px; padding-right: 25px;">مقاولي الباطن (مستحقات لهم)</td><td style="padding: 12px; font-weight: 900; color: var(--orange);" dir="ltr">${subDue.toLocaleString()}</td></tr>
+                                <tr style="border-bottom: 1px solid var(--border);"><td style="padding: 12px; font-weight:900;" colspan="2">حقوق الملكية</td></tr>
+                                <tr><td style="padding: 12px; padding-right: 25px;">رأس مال الشركاء</td><td style="padding: 12px; font-weight: 900; color: var(--fuchsia);" dir="ltr">${capital.toLocaleString()}</td></tr>
+                                <tr><td style="padding: 12px; padding-right: 25px;">الأرباح المرحلة (صافي الربح)</td><td style="padding: 12px; font-weight: 900; color: ${retainedEarnings >= 0 ? 'var(--emerald)' : 'var(--red)'};" dir="ltr">${retainedEarnings.toLocaleString()}</td></tr>
+                                <tr style="background: var(--bg-table-stripe); border-top: 2px solid var(--border);">
+                                    <td style="padding: 15px; font-weight: 900;">إجمالي الخصوم وحقوق الملكية</td>
+                                    <td style="padding: 15px; font-weight: 900; font-size: 1.2rem; color: var(--primary);" dir="ltr">${(totalLiabilities + capital + retainedEarnings).toLocaleString()} ج.م</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // ==========================================================================
+        // 5. Item Renderers (كشوف الحسابات التفصيلية) 
+        // ==========================================================================
+        function renderItemStatement(type, id, from, to) {
+            let html = '';
+
+            if (type === 'bank') {
+                const acc = DB.accounts.find(x => x.id == id);
+                const txs = DB.finance.filter(t => t.accountId == id);
+                let openBal = 0; let periodTxs = [];
+
+                txs.forEach(t => {
+                    let d = t.dateTime.split(' ')[0];
+                    if (new Date(d) < new Date(from)) { if (t.type === 'in') openBal += Number(t.amount); else openBal -= Number(t.amount); }
+                    else if (isBetween(d, from, to)) { periodTxs.push(t); }
+                });
+
+                let runBal = openBal;
+                let rows = periodTxs.map(t => {
+                    if (t.type === 'in') runBal += Number(t.amount); else runBal -= Number(t.amount);
+                    return `<tr><td>${t.dateTime.split(' ')[0]}</td><td>${t.desc}</td><td style="color:#059669; font-weight:900;">${t.type === 'in' ? Number(t.amount).toLocaleString() : '-'}</td><td style="color:#dc2626; font-weight:900;">${t.type === 'out' ? Number(t.amount).toLocaleString() : '-'}</td><td dir="ltr" style="font-weight:900; color:var(--blue);">${runBal.toLocaleString()}</td></tr>`;
+                }).join('');
+
+                html = `
+                    <div class="statement-box">
+                        <div class="statement-top"><h2>كشف حساب: ${acc.name}</h2><p style="color:var(--text-muted);">الفترة: ${from} إلى ${to}</p></div>
+                        <div class="statement-summary">
+                            <div class="s-box"><span>رصيد افتتاحي (قبل الفترة)</span><b>${openBal.toLocaleString()}</b></div>
+                            <div class="s-box"><span>الرصيد الختامي للفترة</span><b style="color:var(--blue)">${runBal.toLocaleString()}</b></div>
+                            <div class="s-box"><span>إجمالي الحركات</span><b>${periodTxs.length} حركة</b></div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead><tr><th>التاريخ</th><th>البيان</th><th>إيداع (وارد)</th><th>سحب (منصرف)</th><th>الرصيد التراكمي</th></tr></thead>
+                                <tbody>
+                                    <tr style="background:var(--bg-table-stripe)"><td colspan="4">رصيد افتتاحي مرحل</td><td dir="ltr" style="font-weight:900;">${openBal.toLocaleString()}</td></tr>
+                                    ${rows || '<tr><td colspan="5" style="text-align:center;">لا توجد حركات بالفترة</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>`;
+            }
+
+            else if (type === 'contact' || type === 'sub') {
+                const isSub = type === 'sub';
+                const c = isSub ? DB.subs.find(x => x.id == id) : DB.contacts.find(x => x.id == id);
+                let txs = c.transactions || [];
+                let openBal = 0; let periodTxs = [];
+
+                txs.forEach(t => {
+                    let amt = isSub ? (t.type === 'work' ? Number(t.netAmount || t.amount || 0) : Number(t.amount || 0)) : Number(t.amount || 0);
+                    let isIncrease = false;
+
+                    if (isSub) {
+                        isIncrease = t.type === 'work';
+                    } else {
+                        let isDr = (t.dr === true || t.dr === 'true');
+                        isIncrease = (c.type === 'client' || c.type === 'customer') ? isDr : !isDr;
+                    }
+
+                    let tDateObj = new Date(t.date ? t.date.split(' ')[0] : new Date().toISOString().split('T')[0]);
+                    tDateObj.setHours(0, 0, 0, 0);
+                    let fDateObj = new Date(from); fDateObj.setHours(0, 0, 0, 0);
+                    let tEndObj = new Date(to); tEndObj.setHours(0, 0, 0, 0);
+
+                    if (tDateObj < fDateObj) { if (isIncrease) openBal += amt; else openBal -= amt; }
+                    else if (tDateObj >= fDateObj && tDateObj <= tEndObj) { t._isInc = isIncrease; t._amt = amt; periodTxs.push(t); }
+                });
+
+                let runBal = openBal;
+                let rows = periodTxs.map(t => {
+                    if (t._isInc) runBal += t._amt; else runBal -= t._amt;
+
+                    let col1 = t._isInc ? t._amt.toLocaleString() : '-';
+                    let col2 = !t._isInc ? t._amt.toLocaleString() : '-';
+                    let desc = t.desc + (t.project ? ` <br><small style="color:var(--text-muted)">${t.project}</small>` : '');
+
+                    return `<tr><td>${t.date ? t.date.split(' ')[0] : '-'}</td><td>${desc}</td><td style="color:#059669; font-weight:900;">${col1}</td><td style="color:#dc2626; font-weight:900;">${col2}</td><td dir="ltr" style="font-weight:900; color:${runBal >= 0 ? 'var(--success)' : 'var(--danger)'};">${runBal.toLocaleString()}</td></tr>`;
+                }).join('');
+
+                let label1 = isSub ? 'أعمال معتمدة (له)' : ((c.type === 'client' || c.type === 'customer') ? 'مطالبات/فواتير (+)' : 'فواتير المورد (+)');
+                let label2 = isSub ? 'دفعات منصرفة (عليه)' : 'سدادات نقدية (-)';
+
+                html = `
+                    <div class="statement-box">
+                        <div class="statement-top"><h2>كشف حساب: ${c.name}</h2><p style="color:var(--text-muted);">الفترة: ${from} إلى ${to}</p></div>
+                        <div class="statement-summary">
+                            <div class="s-box"><span>رصيد افتتاحي</span><b>${openBal.toLocaleString()}</b></div>
+                            <div class="s-box"><span>الرصيد الختامي</span><b style="color:${runBal >= 0 ? 'var(--success)' : 'var(--danger)'}">${runBal.toLocaleString()}</b></div>
+                        </div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead><tr><th>التاريخ</th><th>البيان والمشروع</th><th>${label1}</th><th>${label2}</th><th>الرصيد التراكمي</th></tr></thead>
+                                <tbody>
+                                    <tr style="background:var(--bg-table-stripe)"><td colspan="4">رصيد مرحل</td><td dir="ltr" style="font-weight:900;">${openBal.toLocaleString()}</td></tr>
+                                    ${rows || '<tr><td colspan="5" style="text-align:center;">لا توجد حركات</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>`;
+            }
+
+            else if (type === 'b2b' || type === 'b2c') {
+                // 💡 استخدام DB.b2b بدلاً من DB.projects 
+                const p = type === 'b2b' ? DB.b2b.find(x => x.id == id) : DB.b2c.find(x => x.id == id);
+                let name = type === 'b2b' ? p.name : p.projectName;
+
+                let costRows = (p.costCenters || []).map(cc => {
+                    let exp = (cc.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
+                    return `<tr><td><b>${cc.name}</b></td><td>${Number(cc.allocated || 0).toLocaleString()}</td><td style="color:var(--danger); font-weight:900;">${exp.toLocaleString()}</td></tr>`;
+                }).join('');
+
+                let totalExp = (p.costCenters || []).reduce((s, cc) => s + (cc.expenses || []).reduce((ss, e) => ss + Number(e.amount || 0), 0), 0);
+
+                html = `
+                    <div class="statement-box">
+                        <div class="statement-top"><h2>تحليل مالي: ${name}</h2></div>
+                        <div class="statement-summary">
+                            <div class="s-box"><span>قيمة العقد</span><b style="color:var(--primary)">${Number(p.value || 0).toLocaleString()}</b></div>
+                            <div class="s-box"><span>إجمالي المنصرف (التكلفة)</span><b style="color:var(--danger)">${totalExp.toLocaleString()}</b></div>
+                        </div>
+                        <div style="padding:20px;">
+                            <h3 style="margin-bottom:15px; color:var(--primary);">تحليل التكاليف الفعلية (مراكز التكلفة)</h3>
+                            <div class="table-responsive">
+                                <table>
+                                    <thead><tr><th>مركز التكلفة</th><th>الموازنة المخصصة</th><th>المنصرف الفعلي</th></tr></thead>
+                                    <tbody>${costRows || '<tr><td colspan="3" style="text-align:center;">لا توجد مراكز تكلفة مسجلة</td></tr>'}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+
+            document.getElementById('itemContent').innerHTML = html;
+        }
+
+        // ==========================================================================
+        // 💡 القوائم المالية الرسمية والختامية (Financial Statements)
+        // ==========================================================================
+
+        // 1. قائمة الدخل الرسمية (Profit & Loss)
+        // 1. قائمة الدخل الرسمية (Profit & Loss) - تم إصلاح مشكلة اختفاء التقرير
+        function buildFormalPNL(from, to) {
+            let toDate = new Date(to); toDate.setHours(23, 59, 59, 999);
+
+            // أ. الإيرادات (Revenues)
+            let revB2B = 0, revB2C = 0;
+            DB.invoices.forEach(i => { if (i.status === 'معتمد' && isBetween(i.date, from, to)) revB2B += Number(i.netValue || i.amount || 0); });
+            DB.b2c.forEach(p => (p.payments || []).forEach(pay => { if (isBetween(pay.date, from, to)) revB2C += Number(pay.amount || 0); }));
+            let totalRev = revB2B + revB2C;
+
+            // ب. تكلفة المبيعات (Cost of Goods Sold - COGS)
+            let costMaterials = 0, costSubs = 0;
+
+            // 💡 الحماية المضافة هنا (p.costCenters || []) لتجنب الكراش مع المشاريع القديمة
+            DB.b2b.forEach(p => (p.costCenters || []).forEach(cc => (cc.expenses || []).forEach(e => { if (isBetween(e.date, from, to)) costMaterials += Number(e.amount || 0); })));
+            DB.b2c.forEach(p => (p.costCenters || []).forEach(cc => (cc.expenses || []).forEach(e => { if (isBetween(e.date, from, to)) costMaterials += Number(e.amount || 0); })));
+
+            DB.subs.forEach(s => (s.transactions || []).forEach(t => { if (t.type === 'work' && isBetween(t.date, from, to)) costSubs += Number(t.netAmount || t.amount || 0); }));
+            let totalCogs = costMaterials + costSubs;
+
+            let grossProfit = totalRev - totalCogs; // مجمل الربح
+
+            // ج. المصروفات التشغيلية والإدارية (OPEX)
+            let salaries = 0, generalExp = 0;
+            DB.payroll.forEach(p => { if (isBetween(p.date, from, to)) salaries += Number(p.netSalary || p.amount || p.salary || 0); });
+
+            DB.finance.forEach(tx => {
+                // دعم تواريخ السندات القديمة والجديدة
+                let dStr = tx.dateTime ? tx.dateTime.split(' ')[0] : tx.date;
+                let tDate = new Date(dStr);
+
+                if (tDate >= new Date(from) && tDate <= toDate && tx.type === 'out') {
+                    // المصروفات التي ليست للمقاولين أو الموردين أو الأصول تعتبر إدارية وتشغيلية
+                    if (tx.costCenter === 'general' || tx.costCenter === 'other' || (!tx.targetId && tx.desc && !tx.desc.includes('أصل'))) {
+                        generalExp += Number(tx.amount || 0);
+                    }
+                }
+            });
+            let totalOpex = salaries + generalExp;
+
+            let netProfit = grossProfit - totalOpex; // صافي الربح
+
+            return `
+            <div class="statement-box" style="padding: 30px; background: white; border-radius: 12px; border: 1px solid var(--border);">
+                <div class="statement-top" style="border-bottom: 3px double var(--primary); padding-bottom: 15px; margin-bottom: 25px; text-align: center; background:transparent;">
+                    <h2 style="color:var(--primary); font-weight:900;">قائمة الدخل (Profit & Loss)</h2>
+                    <p style="color:var(--text-muted);">عن الفترة من ${from} إلى ${to}</p>
+                </div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 1.05rem;">
+                    <tbody>
+                        <tr><td style="padding: 10px; font-weight:900; color:var(--primary);" colspan="2">الإيرادات (Revenues)</td></tr>
+                        <tr><td style="padding: 10px; padding-right: 30px;">إيرادات مقاولات عامة (B2B)</td><td style="padding: 10px; font-weight: 700;" dir="ltr">${revB2B.toLocaleString()}</td></tr>
+                        <tr><td style="padding: 10px; padding-right: 30px;">إيرادات تشطيبات (B2C)</td><td style="padding: 10px; font-weight: 700;" dir="ltr">${revB2C.toLocaleString()}</td></tr>
+                        <tr style="background: #f8fafc; border-top: 1px solid var(--border);"><td style="padding: 10px; font-weight:900; color:var(--emerald);">إجمالي الإيرادات</td><td style="padding: 10px; font-weight:900; color:var(--emerald);" dir="ltr">${totalRev.toLocaleString()}</td></tr>
+                        
+                        <tr><td style="padding: 10px; font-weight:900; color:var(--primary); margin-top:15px;" colspan="2"><br>يخصم: تكلفة النشاط (COGS)</td></tr>
+                        <tr><td style="padding: 10px; padding-right: 30px;">تكلفة خامات ومواد منصرفة</td><td style="padding: 10px; font-weight: 700;" dir="ltr">(${costMaterials.toLocaleString()})</td></tr>
+                        <tr><td style="padding: 10px; padding-right: 30px;">تكلفة أعمال مقاولي الباطن</td><td style="padding: 10px; font-weight: 700;" dir="ltr">(${costSubs.toLocaleString()})</td></tr>
+                        <tr style="background: #fef2f2; border-top: 1px solid var(--border);"><td style="padding: 10px; font-weight:900; color:var(--red);">إجمالي تكلفة النشاط</td><td style="padding: 10px; font-weight:900; color:var(--red);" dir="ltr">(${totalCogs.toLocaleString()})</td></tr>
+
+                        <tr style="border-top: 2px solid var(--primary); background: #f1f5f9;"><td style="padding: 15px; font-weight:900; font-size:1.15rem;">مجمل الربح (Gross Profit)</td><td style="padding: 15px; font-weight:900; font-size:1.15rem; color:${grossProfit >= 0 ? 'var(--emerald)' : 'var(--red)'};" dir="ltr">${grossProfit.toLocaleString()}</td></tr>
+
+                        <tr><td style="padding: 10px; font-weight:900; color:var(--primary); margin-top:15px;" colspan="2"><br>يخصم: المصروفات التشغيلية والإدارية (OPEX)</td></tr>
+                        <tr><td style="padding: 10px; padding-right: 30px;">الرواتب والأجور</td><td style="padding: 10px; font-weight: 700;" dir="ltr">(${salaries.toLocaleString()})</td></tr>
+                        <tr><td style="padding: 10px; padding-right: 30px;">مصروفات إدارية وعامة أخرى</td><td style="padding: 10px; font-weight: 700;" dir="ltr">(${generalExp.toLocaleString()})</td></tr>
+                        <tr style="background: #fef2f2; border-top: 1px solid var(--border);"><td style="padding: 10px; font-weight:900; color:var(--red);">إجمالي المصروفات التشغيلية</td><td style="padding: 10px; font-weight:900; color:var(--red);" dir="ltr">(${totalOpex.toLocaleString()})</td></tr>
+
+                        <tr style="border-top: 3px double var(--primary); background: #eef2f6;"><td style="padding: 20px; font-weight:900; font-size:1.3rem;">صافي الدخل / الربح (Net Income)</td><td style="padding: 20px; font-weight:900; font-size:1.3rem; color:${netProfit >= 0 ? 'var(--emerald)' : 'var(--red)'};" dir="ltr">${netProfit.toLocaleString()} ج.م</td></tr>
+                    </tbody>
+                </table>
+            </div>`;
+        }
+
+        // 2. الميزانية العمومية الرسمية (Balance Sheet)
+        function buildFormalBalanceSheet(from, to) {
+            let toDate = new Date(to); toDate.setHours(23, 59, 59, 999);
+
+            let bankTotal = DB.accounts.reduce((s, a) => s + Number(a.balance || 0), 0);
+
+            let clientDue = 0; let supDue = 0;
+            DB.contacts.forEach(c => {
+                let dr = 0, cr = 0;
+                (c.transactions || []).forEach(t => {
+                    let tDate = new Date(t.date.split(' ')[0]);
+                    if (tDate <= toDate) {
+                        let isDr = (t.dr === true || t.dr === 'true');
+                        if (isDr) dr += Number(t.amount || 0); else cr += Number(t.amount || 0);
+                    }
+                });
+                if (c.type === 'client') { let net = dr - cr; if (net > 0) clientDue += net; }
+                else if (c.type === 'supplier') { let net = cr - dr; if (net > 0) supDue += net; }
+            });
+
+            let invValue = DB.inventory.reduce((s, i) => s + (Number(i.qty) * Number(i.avgPrice || i.price || 0)), 0);
+
+            let subDue = 0;
+            DB.subs.forEach(s => {
+                let work = 0, paid = 0;
+                (s.transactions || []).forEach(t => {
+                    let tDate = new Date(t.date.split(' ')[0]);
+                    if (tDate <= toDate) {
+                        if (t.type === 'work') work += Number(t.netAmount || t.amount || 0);
+                        if (t.type === 'payment') paid += Number(t.amount || 0);
+                    }
+                });
+                let net = work - paid; if (net > 0) subDue += net;
+            });
+
+            let capital = DB.partners.reduce((s, pr) => s + Number(pr.share || 0), 0);
+            let unpaidAdvances = DB.advances.filter(a => (a.status === 'unpaid' || a.status === 'pending') && new Date(a.date.split(' ')[0]) <= toDate).reduce((s, a) => s + Number(a.amount || 0), 0);
+
+            // حساب الأصول الثابتة (Fixed Assets) بناءً على المصروفات الموجهة كـ "أصل"
+            let fixedAssets = 0;
+            DB.finance.forEach(tx => {
+                let tDate = new Date(tx.dateTime.split(' ')[0]);
+                if (tDate <= toDate && tx.type === 'out' && (tx.desc.includes('أصل') || tx.desc.includes('معدة') || tx.desc.includes('سيارة'))) {
+                    fixedAssets += Number(tx.amount);
+                }
+            });
+
+            let totalAssets = bankTotal + clientDue + invValue + unpaidAdvances + fixedAssets;
+            let totalLiabilities = supDue + subDue;
+            let retainedEarnings = totalAssets - totalLiabilities - capital; // المتمم المحاسبي لتوازن الميزانية
+
+            return `
+            <div class="statement-box" style="padding: 30px; background: white; border-radius: 12px; border: 1px solid var(--border);">                
+                <div class="statement-top" style="border-bottom: 3px double var(--primary); padding-bottom: 15px; margin-bottom: 25px; text-align: center; background:transparent;">
+                    <h2 style="color:var(--primary); font-weight:900;">الميزانية العمومية (Balance Sheet)</h2>
+                    <p style="color:var(--text-muted);">كما في ${to}</p>
+                </div>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 30px;">
+                    <div>
+                        <h3 style="background: var(--bg-table-head); padding: 12px; margin: 0; color: var(--primary); border-bottom: 2px solid var(--border);">الأصول (Assets)</h3>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 1rem;">
+                            <tbody>
+                                <tr><td style="padding: 10px; font-weight:900; color:var(--text-muted);" colspan="2">الأصول المتداولة (Current Assets)</td></tr>
+                                <tr><td style="padding: 10px; padding-right: 25px;">النقدية وما في حكمها</td><td style="padding: 10px; font-weight: 700;" dir="ltr">${bankTotal.toLocaleString()}</td></tr>
+                                <tr><td style="padding: 10px; padding-right: 25px;">العملاء والذمم المدينة</td><td style="padding: 10px; font-weight: 700;" dir="ltr">${clientDue.toLocaleString()}</td></tr>
+                                <tr><td style="padding: 10px; padding-right: 25px;">المخزون</td><td style="padding: 10px; font-weight: 700;" dir="ltr">${invValue.toLocaleString()}</td></tr>
+                                <tr><td style="padding: 10px; padding-right: 25px;">عهد وأرصدة مدينة أخرى</td><td style="padding: 10px; font-weight: 700;" dir="ltr">${unpaidAdvances.toLocaleString()}</td></tr>
+                                
+                                <tr><td style="padding: 10px; font-weight:900; color:var(--text-muted); padding-top:15px;" colspan="2">الأصول غير المتداولة (Fixed Assets)</td></tr>
+                                <tr><td style="padding: 10px; padding-right: 25px;">الآلات والمعدات والأصول الثابتة</td><td style="padding: 10px; font-weight: 700;" dir="ltr">${fixedAssets.toLocaleString()}</td></tr>
+
+                                <tr style="background: var(--bg-table-stripe); border-top: 2px solid var(--primary);">
+                                    <td style="padding: 15px; font-weight: 900; font-size: 1.1rem;">إجمالي الأصول</td>
+                                    <td style="padding: 15px; font-weight: 900; font-size: 1.1rem; color: var(--blue);" dir="ltr">${totalAssets.toLocaleString()}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div>
+                        <h3 style="background: var(--bg-table-head); padding: 12px; margin: 0; color: var(--primary); border-bottom: 2px solid var(--border);">الالتزامات وحقوق الملكية (Liab & Equity)</h3>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 1rem;">
+                            <tbody>
+                                <tr><td style="padding: 10px; font-weight:900; color:var(--text-muted);" colspan="2">الالتزامات المتداولة (Current Liabilities)</td></tr>
+                                <tr><td style="padding: 10px; padding-right: 25px;">الموردين والذمم الدائنة</td><td style="padding: 10px; font-weight: 700;" dir="ltr">${supDue.toLocaleString()}</td></tr>
+                                <tr><td style="padding: 10px; padding-right: 25px;">مقاولي الباطن</td><td style="padding: 10px; font-weight: 700;" dir="ltr">${subDue.toLocaleString()}</td></tr>
+                                
+                                <tr><td style="padding: 10px; font-weight:900; color:var(--text-muted); padding-top:15px;" colspan="2">حقوق الملكية (Equity)</td></tr>
+                                <tr><td style="padding: 10px; padding-right: 25px;">رأس المال المدفوع</td><td style="padding: 10px; font-weight: 700;" dir="ltr">${capital.toLocaleString()}</td></tr>
+                                <tr><td style="padding: 10px; padding-right: 25px;">الأرباح المرحلة (Retained Earnings)</td><td style="padding: 10px; font-weight: 700;" dir="ltr">${retainedEarnings.toLocaleString()}</td></tr>
+
+                                <tr style="background: var(--bg-table-stripe); border-top: 2px solid var(--primary);">
+                                    <td style="padding: 15px; font-weight: 900; font-size: 1.1rem;">إجمالي الالتزامات وحقوق الملكية</td>
+                                    <td style="padding: 15px; font-weight: 900; font-size: 1.1rem; color: var(--blue);" dir="ltr">${(totalLiabilities + capital + retainedEarnings).toLocaleString()}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // 3. قائمة التدفقات النقدية المصنفة (Cash Flow Statement)
+        function buildCategorizedCashFlow(from, to) {
+            let opIn = 0, opOut = 0; // أنشطة تشغيلية
+            let invIn = 0, invOut = 0; // أنشطة استثمارية
+            let finIn = 0, finOut = 0; // أنشطة تمويلية
+
+            DB.finance.forEach(tx => {
+                let tDate = tx.dateTime.split(' ')[0];
+                if (!isBetween(tDate, from, to)) return;
+
+                let amt = Number(tx.amount || 0);
+                let cc = tx.costCenter || '';
+                let desc = tx.desc || '';
+
+                // أ. الأنشطة التمويلية (Financing): شركاء، رأس مال، قروض
+                if (cc === 'partner' || desc.includes('شريك') || desc.includes('رأس مال') || desc.includes('قرض')) {
+                    if (tx.type === 'in') finIn += amt; else finOut += amt;
+                }
+                // ب. الأنشطة الاستثمارية (Investing): شراء أصول ومعدات
+                else if (desc.includes('أصل') || desc.includes('معدة') || desc.includes('سيارة')) {
+                    if (tx.type === 'in') invIn += amt; else invOut += amt; // البيع (in) والشراء (out)
+                }
+                // ج. الأنشطة التشغيلية (Operating): الباقي (عملاء، موردين، رواتب، مصاريف، مقاولين)
+                else {
+                    if (tx.type === 'in') opIn += amt; else opOut += amt;
+                }
+            });
+
+            let netOp = opIn - opOut;
+            let netInv = invIn - invOut;
+            let netFin = finIn - finOut;
+            let netCashFlow = netOp + netInv + netFin;
+
+            return `
+            <div class="statement-box" style="padding: 30px; background: white; border-radius: 12px; border: 1px solid var(--border); max-width: 800px; margin: 0 auto;">
+                <div class="statement-top" style="border-bottom: 3px double var(--primary); padding-bottom: 15px; margin-bottom: 25px; text-align: center; background:transparent;">
+                    <h2 style="color:var(--primary); font-weight:900;">قائمة التدفقات النقدية (Cash Flows)</h2>
+                    <p style="color:var(--text-muted);">عن الفترة من ${from} إلى ${to}</p>
+                </div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 1.05rem;">
+                    <tbody>
+                        <tr><td style="padding: 10px; font-weight:900; color:var(--primary);" colspan="2">1. التدفقات النقدية من الأنشطة التشغيلية (Operating)</td></tr>
+                        <tr><td style="padding: 10px; padding-right: 30px;">متحصلات نقدية من العملاء والمشاريع</td><td style="padding: 10px; font-weight: 700; color:var(--emerald);" dir="ltr">${opIn.toLocaleString()}</td></tr>
+                        <tr><td style="padding: 10px; padding-right: 30px;">مدفوعات نقدية (موردين، مقاولين، رواتب ومصاريف)</td><td style="padding: 10px; font-weight: 700; color:var(--red);" dir="ltr">(${opOut.toLocaleString()})</td></tr>
+                        <tr style="background: #f8fafc; border-bottom: 1px solid var(--border);"><td style="padding: 10px; font-weight:900;">صافي التدفق النقدي التشغيلي</td><td style="padding: 10px; font-weight:900;" dir="ltr">${netOp.toLocaleString()}</td></tr>
+                        
+                        <tr><td style="padding: 10px; font-weight:900; color:var(--primary); margin-top:15px;" colspan="2"><br>2. التدفقات النقدية من الأنشطة الاستثمارية (Investing)</td></tr>
+                        <tr><td style="padding: 10px; padding-right: 30px;">مدفوعات لشراء أصول ثابتة ومعدات</td><td style="padding: 10px; font-weight: 700; color:var(--red);" dir="ltr">(${invOut.toLocaleString()})</td></tr>
+                        <tr style="background: #f8fafc; border-bottom: 1px solid var(--border);"><td style="padding: 10px; font-weight:900;">صافي التدفق النقدي الاستثماري</td><td style="padding: 10px; font-weight:900;" dir="ltr">${netInv.toLocaleString()}</td></tr>
+
+                        <tr><td style="padding: 10px; font-weight:900; color:var(--primary); margin-top:15px;" colspan="2"><br>3. التدفقات النقدية من الأنشطة التمويلية (Financing)</td></tr>
+                        <tr><td style="padding: 10px; padding-right: 30px;">إيداعات تمويلية ورأس مال</td><td style="padding: 10px; font-weight: 700; color:var(--emerald);" dir="ltr">${finIn.toLocaleString()}</td></tr>
+                        <tr><td style="padding: 10px; padding-right: 30px;">توزيعات أرباح وسحوبات شركاء</td><td style="padding: 10px; font-weight: 700; color:var(--red);" dir="ltr">(${finOut.toLocaleString()})</td></tr>
+                        <tr style="background: #f8fafc; border-bottom: 1px solid var(--border);"><td style="padding: 10px; font-weight:900;">صافي التدفق النقدي التمويلي</td><td style="padding: 10px; font-weight:900;" dir="ltr">${netFin.toLocaleString()}</td></tr>
+
+                        <tr style="border-top: 3px double var(--primary); background: #eef2f6;"><td style="padding: 20px; font-weight:900; font-size:1.2rem;">صافي الزيادة (النقص) في النقدية خلال الفترة</td><td style="padding: 20px; font-weight:900; font-size:1.2rem; color:${netCashFlow >= 0 ? 'var(--blue)' : 'var(--red)'};" dir="ltr">${netCashFlow.toLocaleString()} ج.م</td></tr>
+                    </tbody>
+                </table>
+            </div>`;
+        }
+
+        // ==========================================================================
+        // Boot
+        // ==========================================================================
+        window.onload = () => {
+            let d = new Date();
+            document.getElementById('g-from').value = new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0];
+            document.getElementById('g-to').value = d.toISOString().split('T')[0];
+
+            if (canViewReports) {
+                loadDB(); showDashboard(); renderDashboardCards();
+            } else {
+                document.getElementById('view-dashboard').innerHTML = '<div style="text-align:center; padding:50px; color:var(--danger);"><i class="bi bi-shield-lock" style="font-size:5rem; display:block; margin-bottom:20px;"></i><h2>عفواً، ليس لديك صلاحية للوصول لمركز التقارير.</h2></div>';
+            }
+        };
+    </script>
+</body>
+
+</html>

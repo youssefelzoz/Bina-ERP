@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Bina ERP | المستخلصات الجارية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* ========== نفس التصميم الأصلي مع تحسينات الـ Responsive ========== */
+        :root {
+            --primary: #0f172a;
+            --blue: #2563eb;
+            --gold: #d4af37;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --border: #cbd5e1;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 20px;
+            gap: 20px;
+            scroll-behavior: smooth;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-header h1 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* القائمة الجانبية */
+        .sidebar {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: visible;
+        }
+
+        .sidebar-header {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 900;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 15px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .inv-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            border-right: 4px solid transparent;
+        }
+
+        .inv-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .inv-card.active {
+            border-right-color: var(--blue);
+            background: #eff6ff;
+            border-color: var(--blue);
+        }
+
+        .inv-card h3 {
+            font-size: 1rem;
+            font-weight: 900;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .inv-card p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 900;
+        }
+
+        .status-approved {
+            background: #dcfce7;
+            color: #065f46;
+        }
+
+        .status-draft {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        /* مساحة العمل */
+        .workspace {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: visible;
+        }
+
+        .ws-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            background: #f8fafc;
+            flex-wrap: wrap;
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            font-weight: 900;
+            color: var(--text-muted);
+        }
+
+        .input-group input,
+        .input-group select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-family: 'Cairo';
+            font-weight: 700;
+            outline: none;
+            background: var(--bg);
+            transition: 0.2s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: var(--blue);
+            background: white;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            min-width: 600px;
+        }
+
+        th {
+            background: #f1f5f9;
+            padding: 12px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 900;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .td-input {
+            width: 80px;
+            padding: 5px;
+            border: 1px solid var(--blue);
+            border-radius: 4px;
+            font-family: 'Cairo';
+            font-weight: 900;
+            text-align: center;
+            outline: none;
+        }
+
+        .td-input:disabled {
+            border-color: var(--border);
+            background: var(--bg);
+        }
+
+        .summary-panel {
+            padding: 20px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            flex-shrink: 0;
+        }
+
+        .summary-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .summary-row.total {
+            border-top: 2px dashed var(--border);
+            padding-top: 10px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .deduction-input {
+            width: 60px;
+            padding: 3px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            text-align: center;
+            margin: 0 5px;
+            font-weight: 900;
+        }
+
+        /* الطباعة (كما هي) */
+        #print-area {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+
+            body,
+            html {
+                background: white !important;
+            }
+
+            body>*:not(main),
+            .main-wrapper>*:not(#print-area) {
+                display: none !important;
+            }
+
+            .main-wrapper {
+                display: block !important;
+                padding: 0 !important;
+                background: white !important;
+                overflow: visible !important;
+            }
+
+            #print-area {
+                display: block !important;
+                width: 100%;
+                direction: rtl;
+                font-family: 'Cairo', sans-serif;
+                color: #000;
+            }
+
+            .print-voucher {
+                border: 2px solid #000;
+                padding: 20px;
+                border-radius: 8px;
+                width: 100%;
+                background: #fff !important;
+            }
+
+            .print-header {
+                display: flex;
+                justify-content: space-between;
+                border-bottom: 3px double #000;
+                padding-bottom: 15px;
+                margin-bottom: 20px;
+            }
+
+            .print-logo {
+                font-size: 1.6rem;
+                font-weight: 900;
+            }
+
+            .print-title {
+                font-size: 1.3rem;
+                font-weight: 900;
+                border: 2px solid #000;
+                padding: 8px 20px;
+                border-radius: 8px;
+                background: #f1f5f9 !important;
+            }
+
+            table.print-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 20px;
+            }
+
+            table.print-table th,
+            table.print-table td {
+                border: 1px solid #000;
+                padding: 6px;
+                text-align: center;
+                font-weight: 700;
+            }
+
+            .print-summary-box {
+                border: 2px solid #000;
+                padding: 10px;
+                margin-top: 20px;
+                width: 50%;
+                margin-right: auto;
+                background: #f8fafc !important;
+            }
+
+            .print-footer {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 40px;
+            }
+
+            .sign-box {
+                width: 30%;
+                text-align: center;
+                border-top: 2px dashed #000;
+                padding-top: 10px;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .layout-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                margin-bottom: 10px;
+            }
+
+            .list-container {
+                max-height: 300px;
+                overflow-y: auto;
+            }
+
+            .ws-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .summary-panel {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                min-width: 600px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-wrapper {
+                padding: 12px;
+            }
+
+            .page-header h1 {
+                font-size: 1.2rem;
+            }
+
+            .btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+
+            .form-grid {
+                padding: 15px;
+            }
+
+            .table-wrapper {
+                padding: 15px;
+            }
+
+            th,
+            td {
+                padding: 8px 10px;
+                font-size: 0.8rem;
+            }
+
+            .td-input {
+                width: 60px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+    <main class="main-wrapper">
+        <header class="page-header">
+            <h1><i class="bi bi-receipt" style="color:var(--blue)"></i> إدارة مستخلصات المالك (B2B)</h1>
+            <button class="btn btn-primary" id="btnAddNew" onclick="initNewInvoice()"><i class="bi bi-plus-lg"></i>
+                مستخلص جديد</button>
+        </header>
+
+        <div class="layout-grid">
+            <div class="sidebar">
+                <div class="sidebar-header"><span>سجل المستخلصات</span><b id="inv-count"
+                        style="color:var(--blue);">0</b></div>
+                <div class="list-container" id="invoicesList"></div>
+            </div>
+            <div class="workspace" id="workspace">
+                <div
+                    style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--text-muted);">
+                    <i class="bi bi-receipt" style="font-size: 6rem; margin-bottom: 20px; opacity:0.2;"></i>
+                    <h2 style="font-weight:900;">اختر مستخلصاً من القائمة</h2>
+                    <p style="font-weight:700;">لعرض التفاصيل والطباعة</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="print-area">
+            <div class="print-voucher">
+                <div class="print-header">
+                    <div class="print-logo"><i class="bi bi-buildings-fill"></i> أركان للمقاولات</div>
+                    <div class="print-title">مستخلص أعمال جارية</div>
+                    <div class="print-date-num">
+                        <div>التاريخ: <b id="p-date">--</b></div>
+                        <div>رقم المستخلص: <b id="p-num">--</b></div>
+                    </div>
+                </div>
+                <div class="print-row">
+                    <div class="print-label">اسم المشروع:</div>
+                    <div class="print-val" id="p-project">--</div>
+                </div>
+                <div class="print-row">
+                    <div class="print-label">جهة الإسناد (المالك):</div>
+                    <div class="print-val" id="p-client">--</div>
+                </div>
+                <table class="print-table">
+                    <thead>
+                        <tr>
+                            <th>م</th>
+                            <th>بيان الأعمال</th>
+                            <th>الوحدة</th>
+                            <th>الفئة</th>
+                            <th>كمية سابقة</th>
+                            <th>كمية حالية</th>
+                            <th>إجمالي الكمية</th>
+                            <th>القيمة الإجمالية</th>
+                        </tr>
+                    </thead>
+                    <tbody id="print-tbody"></tbody>
+                </table>
+                <div class="print-summary-box">
+                    <div class="print-summary-row"><span>إجمالي الأعمال المنفذة:</span><span id="p-total-work">0</span>
+                    </div>
+                    <div class="print-summary-row"><span>استقطاع ضرائب:</span><span id="p-tax">0</span></div>
+                    <div class="print-summary-row"><span>استقطاع تأمينات:</span><span id="p-ins">0</span></div>
+                    <div class="print-summary-row"><span>خصم دفعة مقدمة:</span><span id="p-adv">0</span></div>
+                    <div class="print-summary-row"><span>خصم ضمان أعمال:</span><span id="p-ret">0</span></div>
+                    <div class="print-summary-row total"><span>الصافي المستحق:</span><span id="p-net">0</span></div>
+                </div>
+                <div class="print-footer">
+                    <div class="sign-box">مهندس الموقع</div>
+                    <div class="sign-box">المراجعة (المكتب الفني)</div>
+                    <div class="sign-box">اعتماد جهة الإسناد</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="navbar.js"></script>
+    <script>
+        // ------------------- الصلاحيات -------------------
+        const currentUser = JSON.parse(localStorage.getItem('bina_current_user')) || { permissions: { admin: false, actions: {}, keys: [] } };
+        const isAdmin = currentUser.permissions.admin === true;
+        const canAdd = isAdmin || currentUser.permissions.actions.add === true;
+        const canApprove = isAdmin || (currentUser.permissions.keys && currentUser.permissions.keys.includes('act_inv_approve'));
+
+        let projectsDB = JSON.parse(localStorage.getItem('bina_projects')) || [];
+        let invoicesDB = JSON.parse(localStorage.getItem('bina_invoices')) || [];
+        let currentDraft = null;
+        let isViewMode = false;
+
+        // ---------- دالة توليد رقم مستخلص فريد ----------
+        function generateUniqueInvoiceNumber() {
+            let existing = new Set(invoicesDB.map(inv => inv.invNumber));
+            let base = 'INV-';
+            let counter = invoicesDB.length + 1;
+            let newNum;
+            do {
+                newNum = base + String(counter).padStart(4, '0');
+                counter++;
+            } while (existing.has(newNum));
+            return newNum;
+        }
+
+        function saveInvoices() { localStorage.setItem('bina_invoices', JSON.stringify(invoicesDB)); }
+
+        function renderInvoicesList() {
+            const list = document.getElementById('invoicesList');
+            document.getElementById('inv-count').innerText = invoicesDB.length;
+            if (!canAdd) document.getElementById('btnAddNew').style.display = 'none';
+
+            if (invoicesDB.length === 0) {
+                list.innerHTML = '<div style="text-align:center; padding:20px; font-weight:800; color:var(--text-muted);">لا توجد مستخلصات مسجلة.</div>';
+                return;
+            }
+            list.innerHTML = [...invoicesDB].reverse().map(inv => `
+                <div class="inv-card" onclick="viewInvoice(${inv.id})">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h3>${inv.invNumber}</h3>
+                        <span class="status-badge ${inv.status === 'معتمد' ? 'status-approved' : 'status-draft'}">${inv.status}</span>
+                    </div>
+                    <p><i class="bi bi-buildings"></i> ${inv.projName}</p>
+                    <div style="display:flex; justify-content:space-between; margin-top:5px; border-top:1px dashed var(--border); padding-top:5px;">
+                        <b style="color:var(--danger);">${inv.netValue ? inv.netValue.toLocaleString() : 0} ج.م</b>
+                        <span style="font-size:0.75rem; color:var(--text-muted);">${inv.date}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function initNewInvoice() {
+            isViewMode = false;
+            currentDraft = {
+                id: Date.now(),
+                projectId: '',
+                projName: '',
+                invNumber: generateUniqueInvoiceNumber(),
+                date: new Date().toISOString().split('T')[0],
+                itemsData: {},
+                prevData: {},
+                summary: { totalWork: 0, taxRate: 5, taxVal: 0, insRate: 2, insVal: 0, advDeduct: 0, retRate: 5, retVal: 0, netValue: 0 },
+                status: 'مسودة'
+            };
+            let projOptions = '<option value="">-- اختر المشروع --</option>' + projectsDB.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            document.getElementById('workspace').innerHTML = `
+                <div class="ws-header">
+                    <div><h2 style="font-size:1.3rem; font-weight:900;">إنشاء مستخلص جديد</h2><p style="font-size:0.85rem; color:var(--text-muted);">تسجيل حصر الأعمال الجارية</p></div>
+                    <div style="display:flex; gap:10px;">
+                        ${canAdd ? `<button class="btn btn-outline" onclick="initNewInvoice()"><i class="bi bi-arrow-clockwise"></i> تفريغ</button>` : ''}
+                        ${canApprove ? `<button class="btn btn-success" onclick="approveInvoice()"><i class="bi bi-check-all"></i> اعتماد المستخلص</button>` : ''}
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="input-group"><label>رقم المستخلص</label><input type="text" value="${currentDraft.invNumber}" disabled></div>
+                    <div class="input-group"><label>تاريخ المستخلص</label><input type="date" id="inpDate" value="${currentDraft.date}"></div>
+                    <div class="input-group"><label>المشروع</label><select id="inpProject" onchange="loadProjectBOQ(this.value)">${projOptions}</select></div>
+                </div>
+                <div class="table-wrapper" id="boqContainer"><div style="text-align:center; color:var(--text-muted); margin-top:50px;">اختر المشروع لعرض المقايسة وإدخال الحصر...</div></div>
+            `;
+        }
+
+        function loadProjectBOQ(projId) {
+            if (!projId) { document.getElementById('boqContainer').innerHTML = ''; return; }
+            const p = projectsDB.find(x => x.id == projId);
+            if (!p) return;
+            currentDraft.projectId = p.id;
+            currentDraft.projName = p.name;
+            p.boq = p.boq || [];
+
+            let prevDataSnap = {};
+            p.boq.forEach(item => {
+                let prevQty = 0;
+                invoicesDB.filter(inv => inv.projectId == p.id && inv.status === 'معتمد').forEach(inv => {
+                    if (inv.itemsData && inv.itemsData[item.id]) prevQty += Number(inv.itemsData[item.id]);
+                });
+                prevDataSnap[item.id] = prevQty;
+            });
+            currentDraft.prevData = prevDataSnap;
+
+            let rows = p.boq.length === 0 ? '.<tr><td colspan="9" style="text-align:center;">لا توجد بنود مقايسة لهذا المشروع.</td></tr>' :
+                p.boq.map((b, i) => `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td>${b.item}</td>
+                        <td>${b.unit}</td>
+                        <td>${b.qty}</td>
+                        <td>${b.price.toLocaleString()}</td>
+                        <td style="color:var(--text-muted);">${prevDataSnap[b.id] || 0}</td>
+                        <td><input type="number" class="td-input" id="qty_${b.id}" value="0" min="0" oninput="calcRow(${b.id}, ${b.price}, ${prevDataSnap[b.id] || 0}, ${b.qty})"></td>
+                        <td id="totQty_${b.id}" style="font-weight:900;">${prevDataSnap[b.id] || 0}</td>
+                        <td id="totVal_${b.id}" style="color:var(--primary); font-weight:900;">${((prevDataSnap[b.id] || 0) * b.price).toLocaleString()}</td>
+                    </tr>
+                `).join('');
+
+            document.getElementById('boqContainer').innerHTML = `
+                <table><thead><tr><th>م</th><th>بيان الأعمال</th><th>الوحدة</th><th>كمية العقد</th><th>الفئة</th><th>سابق</th><th>حالي</th><th>إجمالي</th><th>القيمة الإجمالية</th></tr></thead><tbody>${rows}</tbody></table>
+                <div class="summary-panel">
+                    <div class="summary-box"><div class="summary-row"><span>إجمالي الأعمال المنفذة (سابق + حالي):</span><b id="sum-totalWork">0 ج.م</b></div><div class="summary-row"><span>نسبة إنجاز المشروع:</span><b id="sum-progress" style="color:var(--blue);">0%</b></div></div>
+                    <div class="summary-box">
+                        <div class="summary-row"><span>استقطاع ضرائب (<input type="number" class="deduction-input" id="ded-tax" value="${currentDraft.summary.taxRate}" oninput="calcSummary()">%):</span><b id="val-tax" style="color:var(--danger);">0 ج.م</b></div>
+                        <div class="summary-row"><span>استقطاع تأمينات (<input type="number" class="deduction-input" id="ded-ins" value="${currentDraft.summary.insRate}" oninput="calcSummary()">%):</span><b id="val-ins" style="color:var(--danger);">0 ج.م</b></div>
+                        <div class="summary-row"><span>خصم ضمان أعمال (<input type="number" class="deduction-input" id="ded-ret" value="${currentDraft.summary.retRate}" oninput="calcSummary()">%):</span><b id="val-ret" style="color:var(--danger);">0 ج.م</b></div>
+                        <div class="summary-row"><span>خصم دفعة مقدمة (مبلغ ثابت):</span><span><input type="number" class="deduction-input" id="ded-adv" value="0" oninput="calcSummary()" style="width:100px;"> ج.م</span></div>
+                        <div class="summary-row total"><span>الصافي المستحق للمستخلص الحالي:</span><b id="sum-netValue" style="color:var(--success);">0 ج.م</b></div>
+                    </div>
+                </div>
+            `;
+            calcSummary();
+        }
+
+        function calcRow(itemId, price, prevQty, maxQty) {
+            let currentQty = Number(document.getElementById(`qty_${itemId}`).value) || 0;
+            let totalQty = prevQty + currentQty;
+            if (totalQty > maxQty) {
+                Swal.fire({ toast: true, position: 'top-end', icon: 'warning', title: 'الكمية تتجاوز كمية العقد!', showConfirmButton: false, timer: 2000 });
+                document.getElementById(`qty_${itemId}`).style.borderColor = 'red';
+            } else {
+                document.getElementById(`qty_${itemId}`).style.borderColor = 'var(--blue)';
+            }
+            document.getElementById(`totQty_${itemId}`).innerText = totalQty;
+            document.getElementById(`totVal_${itemId}`).innerText = (totalQty * price).toLocaleString();
+            currentDraft.itemsData[itemId] = currentQty;
+            calcSummary();
+        }
+
+        function calcSummary() {
+            if (!currentDraft.projectId) return;
+            const p = projectsDB.find(x => x.id == currentDraft.projectId);
+            if (!p) return;
+            let totalWork = 0, totalContract = 0;
+            p.boq.forEach(b => {
+                let prev = currentDraft.prevData[b.id] || 0;
+                let curr = currentDraft.itemsData[b.id] || 0;
+                totalWork += ((prev + curr) * b.price);
+                totalContract += (b.qty * b.price);
+            });
+            currentDraft.summary.totalWork = totalWork;
+            currentDraft.summary.taxRate = Number(document.getElementById('ded-tax').value) || 0;
+            currentDraft.summary.insRate = Number(document.getElementById('ded-ins').value) || 0;
+            currentDraft.summary.retRate = Number(document.getElementById('ded-ret').value) || 0;
+            currentDraft.summary.advDeduct = Number(document.getElementById('ded-adv').value) || 0;
+
+            let currentWorkValue = 0;
+            p.boq.forEach(b => currentWorkValue += ((currentDraft.itemsData[b.id] || 0) * b.price));
+            currentDraft.summary.taxVal = currentWorkValue * (currentDraft.summary.taxRate / 100);
+            currentDraft.summary.insVal = currentWorkValue * (currentDraft.summary.insRate / 100);
+            currentDraft.summary.retVal = currentWorkValue * (currentDraft.summary.retRate / 100);
+            currentDraft.summary.netValue = currentWorkValue - (currentDraft.summary.taxVal + currentDraft.summary.insVal + currentDraft.summary.retVal + currentDraft.summary.advDeduct);
+
+            document.getElementById('sum-totalWork').innerText = totalWork.toLocaleString() + ' ج.م';
+            document.getElementById('sum-progress').innerText = totalContract > 0 ? Math.round((totalWork / totalContract) * 100) + '%' : '0%';
+            document.getElementById('val-tax').innerText = currentDraft.summary.taxVal.toLocaleString() + ' ج.م';
+            document.getElementById('val-ins').innerText = currentDraft.summary.insVal.toLocaleString() + ' ج.م';
+            document.getElementById('val-ret').innerText = currentDraft.summary.retVal.toLocaleString() + ' ج.م';
+            document.getElementById('sum-netValue').innerText = currentDraft.summary.netValue.toLocaleString() + ' ج.م';
+        }
+
+        function approveInvoice() {
+            if (!currentDraft.projectId) return Swal.fire('خطأ', 'برجاء اختيار المشروع أولاً.', 'error');
+            let hasCurrentWork = Object.values(currentDraft.itemsData).some(v => v > 0);
+            if (!hasCurrentWork) return Swal.fire('خطأ', 'لم يتم إدخال أي أعمال حالية للمستخلص.', 'error');
+
+            Swal.fire({ title: 'اعتماد المستخلص؟', text: 'لا يمكن تعديل المستخلص بعد الاعتماد.', icon: 'warning', showCancelButton: true, confirmButtonText: 'نعم، اعتمد' }).then((r) => {
+                if (r.isConfirmed) {
+                    currentDraft.date = document.getElementById('inpDate').value;
+                    currentDraft.status = 'معتمد';
+                    // التحقق من عدم تكرار الرقم قبل الحفظ (أمان إضافي)
+                    let existing = invoicesDB.some(inv => inv.invNumber === currentDraft.invNumber);
+                    if (existing) {
+                        currentDraft.invNumber = generateUniqueInvoiceNumber();
+                    }
+                    invoicesDB.push(JSON.parse(JSON.stringify(currentDraft)));
+                    saveInvoices();
+                    Swal.fire({ title: 'تم الاعتماد!', text: `صافي المستخلص ${currentDraft.summary.netValue.toLocaleString()} ج.م`, icon: 'success', showCancelButton: true, confirmButtonText: 'طباعة', cancelButtonText: 'إغلاق' }).then((res) => {
+                        if (res.isConfirmed) { viewInvoice(currentDraft.id); printSmartInvoice(); } else { renderInvoicesList(); initNewInvoice(); }
+                    });
+                }
+            });
+        }
+
+        function viewInvoice(id) {
+            const inv = invoicesDB.find(x => x.id === id);
+            if (!inv) { Swal.fire('خطأ', 'المستخلص غير موجود', 'error'); return; }
+            inv.prevData = inv.prevData || {};
+            inv.itemsData = inv.itemsData || {};
+            isViewMode = true;
+            currentDraft = JSON.parse(JSON.stringify(inv));
+
+            const project = projectsDB.find(x => x.id == inv.projectId);
+            if (!project) { Swal.fire('خطأ', 'المشروع المرتبط غير موجود', 'error'); return; }
+            project.boq = project.boq || [];
+
+            document.getElementById('workspace').innerHTML = `
+                <div class="ws-header">
+                    <div><h2 style="font-size:1.3rem; font-weight:900;">عرض مستخلص: ${inv.invNumber}</h2><span class="status-badge status-approved">${inv.status}</span></div>
+                    <div style="display:flex; gap:10px;"><button class="btn btn-outline" onclick="printSmartInvoice()"><i class="bi bi-printer"></i> طباعة المستخلص</button></div>
+                </div>
+                <div class="form-grid">
+                    <div class="input-group"><label>رقم المستخلص</label><input type="text" value="${inv.invNumber}" disabled></div>
+                    <div class="input-group"><label>تاريخ المستخلص</label><input type="date" value="${inv.date}" disabled></div>
+                    <div class="input-group"><label>المشروع</label><input type="text" value="${inv.projName}" disabled></div>
+                </div>
+                <div class="table-wrapper" id="boqContainer"></div>
+            `;
+
+            let rows = project.boq.map((b, i) => {
+                let prev = inv.prevData[b.id] || 0;
+                let curr = inv.itemsData[b.id] || 0;
+                let tot = prev + curr;
+                return `<tr>
+                    <td>${i + 1}</td>
+                    <td><b>${b.item}</b></td>
+                    <td>${b.unit}</td>
+                    <td>${b.qty}</td>
+                    <td>${b.price.toLocaleString()}</td>
+                    <td style="color:var(--text-muted);">${prev}</td>
+                    <td><input type="number" class="td-input" value="${curr}" disabled></td>
+                    <td style="font-weight:900;">${tot}</td>
+                    <td style="color:var(--primary); font-weight:900;">${(tot * b.price).toLocaleString()}</td>
+                </tr>`;
+            }).join('');
+
+            document.getElementById('boqContainer').innerHTML = `
+                <table><thead><tr><th>م</th><th>بيان الأعمال</th><th>الوحدة</th><th>كمية العقد</th><th>الفئة</th><th>سابق</th><th>حالي</th><th>إجمالي</th><th>القيمة الإجمالية</th></tr></thead><tbody>${rows}</tbody></table>
+                <div class="summary-panel">
+                    <div class="summary-box"><div class="summary-row"><span>إجمالي الأعمال المنفذة حتى تاريخه:</span><b style="color:var(--primary);">${inv.totalWork.toLocaleString()} ج.م</b></div></div>
+                    <div class="summary-box">
+                        <div class="summary-row"><span>استقطاع ضرائب (${inv.taxRate}%):</span><b style="color:var(--danger);">${inv.taxVal.toLocaleString()} ج.م</b></div>
+                        <div class="summary-row"><span>استقطاع تأمينات (${inv.insRate}%):</span><b style="color:var(--danger);">${inv.insVal.toLocaleString()} ج.م</b></div>
+                        <div class="summary-row"><span>خصم ضمان أعمال (${inv.retRate}%):</span><b style="color:var(--danger);">${inv.retVal.toLocaleString()} ج.م</b></div>
+                        <div class="summary-row"><span>خصم دفعة مقدمة:</span><b style="color:var(--danger);">${inv.advDeduct.toLocaleString()} ج.م</b></div>
+                        <div class="summary-row total"><span>الصافي المستحق للمستخلص:</span><b style="color:var(--success); font-size:1.3rem;">${inv.netValue.toLocaleString()} ج.م</b></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function printSmartInvoice() {
+            if (!currentDraft.projectId) return;
+            const p = projectsDB.find(x => x.id == currentDraft.projectId);
+            if (!p) return;
+            document.getElementById('p-date').innerText = currentDraft.date;
+            document.getElementById('p-num').innerText = currentDraft.invNumber;
+            document.getElementById('p-project').innerText = currentDraft.projName;
+            document.getElementById('p-client').innerText = p.client || 'غير مسجل';
+
+            document.getElementById('print-tbody').innerHTML = p.boq.filter(b => (currentDraft.prevData[b.id] || 0) > 0 || (currentDraft.itemsData[b.id] || 0) > 0).map((b, i) => {
+                let prev = currentDraft.prevData[b.id] || 0;
+                let curr = currentDraft.itemsData[b.id] || 0;
+                let tot = prev + curr;
+                return `<tr><td>${i + 1}</td><td>${b.item}</td><td>${b.unit}</td><td>${b.price.toLocaleString()}</td><td>${prev}</td><td>${curr}</td><td>${tot}</td><td>${(tot * b.price).toLocaleString()}</td></tr>`;
+            }).join('');
+            document.getElementById('p-total-work').innerText = currentDraft.summary.totalWork.toLocaleString() + ' ج.م';
+            document.getElementById('p-tax').innerText = currentDraft.summary.taxVal.toLocaleString() + ' ج.م';
+            document.getElementById('p-ins').innerText = currentDraft.summary.insVal.toLocaleString() + ' ج.م';
+            document.getElementById('p-ret').innerText = currentDraft.summary.retVal.toLocaleString() + ' ج.م';
+            document.getElementById('p-adv').innerText = currentDraft.summary.advDeduct.toLocaleString() + ' ج.م';
+            document.getElementById('p-net').innerText = currentDraft.summary.netValue.toLocaleString() + ' ج.م';
+            window.print();
+        }
+
+        window.onload = () => { renderInvoicesList(); initNewInvoice(); };
+    </script>
+</body>
+
+</html>

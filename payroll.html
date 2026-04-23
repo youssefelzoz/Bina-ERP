@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | الرواتب والسلف</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --blue: #2563eb;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-titles h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-titles p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-box {
+            background: var(--panel);
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            transition: 0.3s;
+        }
+
+        .kpi-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05);
+            border-color: var(--blue);
+        }
+
+        .kpi-box .kpi-data {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .kpi-box .kpi-data span {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .kpi-box .kpi-data b {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .kpi-box i {
+            font-size: 2.2rem;
+            opacity: 0.8;
+        }
+
+        .toolbar-card {
+            background: var(--panel);
+            border-radius: 12px;
+            padding: 15px 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .date-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .date-box label {
+            font-weight: 900;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .date-box input {
+            padding: 8px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Cairo';
+            font-weight: 700;
+            outline: none;
+            background: var(--bg);
+            color: var(--primary);
+            transition: 0.3s;
+        }
+
+        .date-box input:focus {
+            border-color: var(--blue);
+            background: white;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0 15px;
+            height: 42px;
+            width: 300px;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--blue);
+            background: white;
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: 'Cairo';
+            font-weight: 700;
+            width: 100%;
+            padding-right: 10px;
+            color: var(--text-main);
+        }
+
+        .btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 42px;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg);
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-accent {
+            background: var(--primary);
+            color: white;
+        }
+
+        .data-panel {
+            background: var(--panel);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .panel-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-header h2 {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+            text-align: right;
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--text-muted);
+            padding: 15px;
+            font-size: 0.85rem;
+            font-weight: 900;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: #fdfdfd;
+        }
+
+        .type-badge {
+            font-size: 0.75rem;
+            background: var(--bg);
+            padding: 3px 8px;
+            border-radius: 6px;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        .val-num {
+            font-weight: 900;
+            font-size: 1.05rem;
+        }
+
+        .val-danger {
+            color: var(--danger);
+        }
+
+        .val-success {
+            color: var(--success);
+        }
+
+        .action-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: var(--blue);
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .action-btn:hover {
+            background: var(--blue);
+            color: white;
+            border-color: var(--blue);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: var(--bg);
+            color: var(--text-muted);
+            border-color: var(--border);
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-box {
+            background: var(--panel);
+            width: 100%;
+            max-width: 950px;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+            border: 1px solid var(--border);
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border);
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .close-modal:hover {
+            color: var(--danger);
+        }
+
+        .modal-body {
+            padding: 25px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            overflow-y: auto;
+        }
+
+        .dynamic-rates-container {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 15px;
+        }
+
+        .dynamic-rates-container h4 {
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dynamic-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            font-weight: 900;
+            color: var(--text-muted);
+        }
+
+        .form-input {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            font-family: 'Cairo';
+            color: var(--primary);
+            outline: none;
+            background: white;
+            transition: 0.2s;
+            width: 100%;
+        }
+
+        .form-input:focus {
+            border-color: var(--blue);
+        }
+
+        .form-input:disabled {
+            background: var(--bg);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .payslip-sheet {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .sheet-title {
+            font-size: 1.1rem;
+            font-weight: 900;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .sheet-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed var(--border);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .sheet-row.total {
+            border-bottom: none;
+            border-top: 2px solid var(--border);
+            margin-top: 15px;
+            padding-top: 20px;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .modal-footer {
+            padding: 15px 25px;
+            border-top: 1px solid var(--border);
+            background: #f8fafc;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .swal2-popup {
+            font-family: 'Cairo', sans-serif !important;
+            border-radius: 16px !important;
+        }
+
+        .swal2-input,
+        .swal2-select {
+            width: 100% !important;
+            margin: 0 !important;
+            font-size: 0.95rem !important;
+            height: 46px !important;
+            border-radius: 8px !important;
+            border: 1px solid var(--border) !important;
+            font-weight: 700 !important;
+            outline: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+    <main class="main-wrapper">
+        <header class="page-header">
+            <div class="header-titles">
+                <h1><i class="bi bi-wallet2" style="color: var(--blue);"></i> إدارة الرواتب والسلف</h1>
+                <p>مراجعة الاستحقاقات، خصم السلف، وإصدار مسيرات الرواتب الشهرية</p>
+            </div>
+        </header>
+
+        <div class="kpi-grid">
+            <div class="kpi-box">
+                <div class="kpi-data"><span>إجمالي الرواتب (المستحقة)</span><b id="kpi-accrued">0 ج.م</b></div><i
+                    class="bi bi-calculator" style="color:var(--primary);"></i>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-data"><span>إجمالي السلف (غير المسددة)</span><b id="kpi-advances">0 ج.م</b></div><i
+                    class="bi bi-bank" style="color:var(--danger);"></i>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-data"><span>الخصومات والغيابات</span><b id="kpi-deductions">0 ج.م</b></div><i
+                    class="bi bi-scissors" style="color:var(--warning);"></i>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-data"><span>صافي الرواتب للدفع</span><b id="kpi-net">0 ج.م</b></div><i
+                    class="bi bi-safe2" style="color:var(--success);"></i>
+            </div>
+        </div>
+
+        <div class="toolbar-card">
+            <div class="date-box">
+                <label for="payrollMonth"><i class="bi bi-calendar3"></i> شهر الدفتر</label>
+                <input type="month" id="payrollMonth" onchange="renderPayroll()">
+            </div>
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="empSearch" placeholder="بحث بالاسم..." oninput="renderPayroll()">
+            </div>
+            <button class="btn btn-accent action-btn btn-add" id="addAdvanceBtn" onclick="giveAdvance()"><i
+                    class="bi bi-cash-stack"></i> تسجيل سلفة</button>
+        </div>
+
+        <div class="data-panel">
+            <div class="panel-header">
+                <h2><i class="bi bi-card-list"></i> مسير رواتب الموظفين والعمالة</h2>
+                <button class="btn btn-outline" style="padding: 6px 15px; font-size:0.85rem;"
+                    onclick="window.print()"><i class="bi bi-printer"></i> طباعة المسير</button>
+            </div>
+            <div class="table-responsive">
+                <table id="payrollTable">
+                    <thead>
+                        <tr>
+                            <th width="5%">م</th>
+                            <th width="20%">اسم الموظف / العامل</th>
+                            <th width="15%">الراتب الأساسي / التكلفة</th>
+                            <th width="10%">أيام الغياب</th>
+                            <th width="10%">إضافي (س)</th>
+                            <th width="15%">السلف المسجلة</th>
+                            <th width="15%">الصافي التقريبي</th>
+                            <th width="10%" id="actionsHeader">إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payrollBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div id="settlementModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="bi bi-person-lines-fill" style="color:var(--blue);"></i> التسوية المالية: <span
+                        id="s-empName" style="color:var(--primary);"></span></h3>
+                <button class="close-modal" onclick="closeModal()"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="actions-form">
+                    <div
+                        style="background:#eff6ff; padding:12px; border-radius:8px; border:1px solid #bfdbfe; margin-bottom:5px; display:flex; justify-content:space-between; align-items:center;">
+                        <div style="font-size:0.85rem; color:var(--text-main); font-weight:800;">حالة الدفع لشهر <span
+                                id="s-monthLabel" style="color:var(--primary);"></span></div>
+                        <span id="s-status"
+                            style="padding:4px 10px; border-radius:6px; font-size:0.8rem; font-weight:900;"></span>
+                    </div>
+
+                    <div class="dynamic-rates-container">
+                        <h4><i class="bi bi-sliders"></i> محددات الحساب المخصصة للموظف</h4>
+                        <div id="dynamic-rates-section" class="dynamic-grid"></div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="form-group">
+                            <label>مكافأة إضافية (ج.م) <i class="bi bi-plus-circle text-success"></i></label>
+                            <input type="number" id="s-bonus" class="form-input" value="0" min="0" oninput="calcNet()">
+                        </div>
+                        <div class="form-group">
+                            <label>جزاء إداري (ج.م) <i class="bi bi-dash-circle text-danger"></i></label>
+                            <input type="number" id="s-penalty" class="form-input" value="0" min="0"
+                                oninput="calcNet()">
+                        </div>
+                    </div>
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="form-group">
+                            <label>سيتم خصم السلف (ج.م)</label>
+                            <input type="number" id="s-advance" class="form-input" readonly
+                                style="background:#fef2f2; color:var(--danger); border-color:#fecaca;">
+                        </div>
+                        <div class="form-group">
+                            <label>من حساب الخزنة (للصرف)</label>
+                            <select id="s-account" class="form-input"></select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>توجيه التكلفة (تحميل الراتب على مشروع)</label>
+                        <select id="s-project" class="form-input"></select>
+                    </div>
+
+                </div>
+
+                <div class="payslip-sheet">
+                    <div class="sheet-title">تفاصيل المستحقات - <span id="s-empType"></span></div>
+                    <div class="sheet-row"><span>الراتب الأساسي / أجر الأيام:</span> <span id="p-base"
+                            class="val-num">0</span></div>
+                    <div class="sheet-row"><span>إضافي (<span id="p-overtimeHours" style="color:var(--blue)">0</span> س
+                            × <span id="p-overtimeRate" style="color:var(--blue)">0</span>):</span> <span
+                            id="p-overtime" class="val-num val-success">0</span></div>
+                    <div class="sheet-row"><span>غياب (<span id="p-absentDays" style="color:var(--danger)">0</span> ي ×
+                            <span id="p-absentRate" style="color:var(--danger)">0</span>):</span> <span id="p-absent"
+                            class="val-num val-danger">0</span></div>
+                    <div class="sheet-row"><span>مكافآت وحوافز:</span> <span id="p-bonus"
+                            class="val-num val-success">0</span></div>
+                    <div class="sheet-row"><span>جزاءات إدارية:</span> <span id="p-penalty"
+                            class="val-num val-danger">0</span></div>
+                    <div class="sheet-row"><span>خصم سلف سابقة:</span> <span id="p-advance"
+                            class="val-num val-danger">0</span></div>
+                    <div class="sheet-row total"><span>الصافي المستحق للصرف:</span> <span id="p-net">0 ج.م</span></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal()">إغلاق البروفايل</button>
+                <button class="btn btn-primary" id="btnPay" onclick="processPayment()"><i class="bi bi-check2-all"></i>
+                    اعتماد وصرف وتوجيه الراتب</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="navbar.js"></script>
+    <script>
+        let employeesDB = JSON.parse(localStorage.getItem('bina_employees')) || [];
+        let attendanceDB = JSON.parse(localStorage.getItem('bina_attendance')) || [];
+        let accountsDB = JSON.parse(localStorage.getItem('bina_accounts')) || [];
+        let advancesDB = JSON.parse(localStorage.getItem('bina_advances')) || [];
+        let payrollHistoryDB = JSON.parse(localStorage.getItem('bina_payroll_history')) || [];
+
+        let projectsDB = JSON.parse(localStorage.getItem('bina_projects')) || [];
+        let b2cDB = JSON.parse(localStorage.getItem('bina_b2c')) || [];
+
+        const d = new Date();
+        document.getElementById('payrollMonth').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+
+        let currentActiveEmp = null;
+        let currentCalculations = {};
+
+        // ==========================================================================
+        // 1. صلاحيات المستخدم الحالي
+        // ==========================================================================
+        const currentUser = JSON.parse(localStorage.getItem('bina_current_user')) || { permissions: { admin: false, actions: {} } };
+        const isAdmin = currentUser.permissions.admin === true;
+        const canAdd = isAdmin || currentUser.permissions.actions?.add === true;
+        const canEdit = isAdmin || currentUser.permissions.actions?.edit === true;
+
+        // إخفاء زر تسجيل السلفة إذا لا توجد صلاحية إضافة
+        if (!canAdd) {
+            const addBtn = document.getElementById('addAdvanceBtn');
+            if (addBtn) addBtn.style.display = 'none';
+        }
+
+        // إخفاء عمود "إجراء" بالكامل إذا لا توجد صلاحية تعديل
+        if (!canEdit) {
+            const actionsHeader = document.getElementById('actionsHeader');
+            if (actionsHeader) actionsHeader.style.display = 'none';
+        }
+
+        // ==========================================================================
+        // 2. حساب الرواتب الأساسي
+        // ==========================================================================
+        function calculateEmployeePayroll(emp, monthStr) {
+            let attRecords = attendanceDB.filter(a => a.empId === emp.id && a.date.startsWith(monthStr));
+            let unpaidAdvances = advancesDB.filter(ad => ad.empId === emp.id && ad.status === 'unpaid').reduce((sum, ad) => sum + ad.amount, 0);
+            let isPaid = payrollHistoryDB.some(ph => ph.empId === emp.id && ph.month === monthStr);
+
+            let calc = { baseAccrued: 0, absentDays: 0, absentDeduction: 0, overtimeHours: 0, overtimeAddition: 0, advances: unpaidAdvances, isPaid: isPaid };
+
+            let workDays = Number(emp.workDays) || 30;
+            let workHours = Number(emp.workHours) || 8;
+
+            if (emp.type === 'شهري') {
+                calc.baseAccrued = Number(emp.wage);
+                let dailyRate = calc.baseAccrued / workDays;
+                let hourlyRate = dailyRate / workHours;
+
+                attRecords.forEach(r => {
+                    if (r.status === 'غياب') { calc.absentDays++; calc.absentDeduction += dailyRate; }
+                    else if (r.status === 'نصف يوم') { calc.absentDays += 0.5; calc.absentDeduction += (dailyRate / 2); }
+                    if (r.overtime > 0) { calc.overtimeHours += r.overtime; calc.overtimeAddition += (r.overtime * hourlyRate * 1.5); }
+                });
+            }
+            else if (emp.type === 'يومي') {
+                let baseDaily = Number(emp.wage);
+                let hourlyRate = baseDaily / workHours;
+
+                attRecords.forEach(r => {
+                    if (r.status === 'حضور') calc.baseAccrued += baseDaily;
+                    else if (r.status === 'نصف يوم') calc.baseAccrued += (baseDaily / 2);
+                    else if (r.status === 'غياب') calc.absentDays++;
+
+                    if (r.overtime > 0) { calc.overtimeHours += r.overtime; calc.overtimeAddition += (r.overtime * hourlyRate * 1.5); }
+                });
+            }
+
+            calc.estimatedNet = Math.round(calc.baseAccrued + calc.overtimeAddition - calc.absentDeduction - calc.advances);
+            return calc;
+        }
+
+        function renderPayroll() {
+            const monthStr = document.getElementById('payrollMonth').value;
+            const searchTerm = document.getElementById('empSearch').value.trim().toLowerCase();
+            const tbody = document.getElementById('payrollBody');
+
+            let tAccrued = 0, tAdv = 0, tDed = 0, tNet = 0;
+            let activeEmps = employeesDB.filter(e => e.status !== 'terminated');
+
+            if (searchTerm) activeEmps = activeEmps.filter(e => e.name.toLowerCase().includes(searchTerm) || (e.phone || '').includes(searchTerm));
+
+            if (activeEmps.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="padding:50px; text-align:center; color:var(--text-muted); font-weight:800;"><i class="bi bi-people" style="font-size:3rem; display:block; opacity:0.2;"></i> لا يوجد موظفين نشطين.<\/td><\/tr>`;
+                return;
+            }
+
+            tbody.innerHTML = activeEmps.map((emp, index) => {
+                let calc = calculateEmployeePayroll(emp, monthStr);
+                tAccrued += calc.baseAccrued + calc.overtimeAddition;
+                tAdv += calc.advances;
+                tDed += calc.absentDeduction;
+                tNet += calc.estimatedNet;
+
+                // زر التسوية يظهر فقط إذا كانت صلاحية التعديل موجودة
+                let actionBtn = '';
+                if (canEdit) {
+                    actionBtn = calc.isPaid
+                        ? `<button class="action-btn" disabled style="color:var(--success); border:none;"><i class="bi bi-check-circle-fill"></i> تم الصرف</button>`
+                        : `<button class="action-btn" onclick="openSettlement(${emp.id})"><i class="bi bi-sliders"></i> تسوية</button>`;
+                } else {
+                    actionBtn = calc.isPaid ? `<span style="color:var(--success);">تم الصرف</span>` : `<span style="color:var(--text-muted);">-</span>`;
+                }
+
+                return `
+                <tr>
+                    <td style="color:var(--text-muted);">${index + 1}</td>
+                    <td><b style="color:var(--primary); font-size:1.05rem; display:block;">${emp.name}</b><span class="type-badge">${emp.type} - ${emp.jobTitle}</span></td>
+                    <td class="val-num">${Math.round(calc.baseAccrued).toLocaleString()}</td>
+                    <td class="val-num ${calc.absentDays > 0 ? 'val-danger' : ''}">${calc.absentDays}</td>
+                    <td class="val-num ${calc.overtimeHours > 0 ? 'val-success' : ''}">${calc.overtimeHours}</td>
+                    <td class="val-num val-danger">${calc.advances > 0 ? calc.advances.toLocaleString() : '-'}</td>
+                    <td class="val-num" style="color:var(--blue); font-size:1.15rem;">${calc.estimatedNet.toLocaleString()}</td>
+                    <td style="${!canEdit ? 'display:none;' : ''}">${actionBtn}</td>
+                </tr>`;
+            }).join('');
+
+            document.getElementById('kpi-accrued').innerText = Math.round(tAccrued).toLocaleString() + ' ج.م';
+            document.getElementById('kpi-advances').innerText = Math.round(tAdv).toLocaleString() + ' ج.م';
+            document.getElementById('kpi-deductions').innerText = Math.round(tDed).toLocaleString() + ' ج.م';
+            document.getElementById('kpi-net').innerText = Math.round(tNet).toLocaleString() + ' ج.م';
+        }
+
+        // ==========================================================================
+        // 3. فتح مودال التسوية
+        // ==========================================================================
+        function openSettlement(empId) {
+            if (!canEdit) return Swal.fire('تنبيه', 'ليس لديك صلاحية لتسوية الرواتب.', 'warning');
+
+            currentActiveEmp = employeesDB.find(e => e.id === empId);
+            const monthStr = document.getElementById('payrollMonth').value;
+            currentCalculations = calculateEmployeePayroll(currentActiveEmp, monthStr);
+
+            document.getElementById('s-empName').innerText = currentActiveEmp.name;
+            document.getElementById('s-empType').innerText = currentActiveEmp.type === 'شهري' ? 'راتب ثابت' : 'أجر مجمع (يوميات)';
+            document.getElementById('s-monthLabel').innerText = monthStr;
+
+            let dynSection = document.getElementById('dynamic-rates-section');
+            if (currentActiveEmp.type === 'شهري') {
+                let days = currentActiveEmp.workDays || 30; let hours = currentActiveEmp.workHours || 8;
+                let dailyRate = currentActiveEmp.wage / days;
+                dynSection.innerHTML = `
+                    <div class="form-group"><label>الراتب الأساسي</label><input type="number" id="rate-base" class="form-input" value="${currentActiveEmp.wage}" oninput="updateRates('monthly')"></div>
+                    <div class="form-group"><label>أيام العمل بالشهر</label><input type="number" id="rate-days" class="form-input" value="${days}" oninput="updateRates('monthly')"></div>
+                    <div class="form-group"><label>أيام الغياب</label><input type="number" id="edit-absent-days" class="form-input" value="${currentCalculations.absentDays}" oninput="calcNet()"></div>
+                    <div class="form-group"><label>قيمة خصم الغياب (لليوم)</label><input type="number" id="rate-absence" class="form-input" value="${dailyRate.toFixed(2)}" oninput="calcNet()"></div>
+                    <div class="form-group"><label>إضافي (ساعات)</label><input type="number" id="edit-overtime-hours" class="form-input" value="${currentCalculations.overtimeHours}" oninput="calcNet()"></div>
+                    <div class="form-group"><label>قيمة الساعة الإضافية</label><input type="number" id="rate-overtime" class="form-input" value="${((dailyRate / hours) * 1.5).toFixed(2)}" oninput="calcNet()"></div>
+                `;
+            } else {
+                let hours = currentActiveEmp.workHours || 8; let hRate = currentActiveEmp.wage / hours;
+                dynSection.innerHTML = `
+                    <div class="form-group"><label>الأجر المجمع من الحضور</label><input type="number" id="rate-base" class="form-input" value="${currentCalculations.baseAccrued}" oninput="calcNet()"></div>
+                    <div class="form-group"><label>أجر اليوم (للمرجعية)</label><input type="number" class="form-input" value="${currentActiveEmp.wage}" disabled></div>
+                    <div class="form-group"><label>أيام الغياب</label><input type="number" id="edit-absent-days" class="form-input" value="${currentCalculations.absentDays}" disabled></div>
+                    <div class="form-group"><label>خصم الغياب</label><input type="number" id="rate-absence" class="form-input" value="0" disabled></div>
+                    <div class="form-group"><label>إضافي (ساعات)</label><input type="number" id="edit-overtime-hours" class="form-input" value="${currentCalculations.overtimeHours}" oninput="calcNet()"></div>
+                    <div class="form-group"><label>قيمة الساعة الإضافية</label><input type="number" id="rate-overtime" class="form-input" value="${(hRate * 1.5).toFixed(2)}" oninput="calcNet()"></div>
+                `;
+            }
+
+            document.getElementById('s-bonus').value = 0; document.getElementById('s-penalty').value = 0;
+            document.getElementById('s-advance').value = currentCalculations.advances;
+            document.getElementById('s-account').innerHTML = accountsDB.map(a => `<option value="${a.id}">${a.name} (متاح: ${a.balance.toLocaleString()})</option>`).join('');
+
+            let projOptions = '<option value="admin">المصروفات الإدارية والعمومية (الإدارة)</option>';
+            projOptions += '<optgroup label="المقاولات العامة (B2B)">' + projectsDB.map(p => `<option value="b2b-${p.id}">${p.name}</option>`).join('') + '</optgroup>';
+            projOptions += '<optgroup label="التشطيبات (B2C)">' + b2cDB.map(p => `<option value="b2c-${p.id}">${p.projectName}</option>`).join('') + '</optgroup>';
+            document.getElementById('s-project').innerHTML = projOptions;
+
+            calcNet();
+            document.getElementById('btnPay').style.display = currentCalculations.isPaid ? 'none' : 'inline-flex';
+            document.getElementById('settlementModal').classList.add('active');
+        }
+
+        function closeModal() { document.getElementById('settlementModal').classList.remove('active'); currentActiveEmp = null; }
+
+        function updateRates(type) {
+            let base = Number(document.getElementById('rate-base').value) || 0;
+            if (type === 'monthly') {
+                let days = Number(document.getElementById('rate-days').value) || 30;
+                let dRate = days > 0 ? (base / days) : 0;
+                document.getElementById('rate-absence').value = dRate.toFixed(2);
+                let hours = currentActiveEmp.workHours || 8;
+                document.getElementById('rate-overtime').value = ((dRate / hours) * 1.5).toFixed(2);
+            }
+            calcNet();
+        }
+
+        function calcNet() {
+            let base = Number(document.getElementById('rate-base')?.value) || 0;
+            let absentDays = Number(document.getElementById('edit-absent-days')?.value) || 0;
+            let absentRate = Number(document.getElementById('rate-absence')?.value) || 0;
+            let totalAbsentDeduction = absentDays * absentRate;
+            let overtimeHours = Number(document.getElementById('edit-overtime-hours')?.value) || 0;
+            let overtimeRate = Number(document.getElementById('rate-overtime')?.value) || 0;
+            let totalOvertimeAddition = overtimeHours * overtimeRate;
+            let bonus = Number(document.getElementById('s-bonus').value) || 0;
+            let penalty = Number(document.getElementById('s-penalty').value) || 0;
+            let advance = currentCalculations.advances;
+
+            document.getElementById('p-base').innerText = base.toLocaleString();
+            document.getElementById('p-overtimeHours').innerText = overtimeHours;
+            document.getElementById('p-overtimeRate').innerText = overtimeRate;
+            document.getElementById('p-overtime').innerText = Math.round(totalOvertimeAddition).toLocaleString();
+            document.getElementById('p-absentDays').innerText = absentDays;
+            document.getElementById('p-absentRate').innerText = absentRate;
+            document.getElementById('p-absent').innerText = Math.round(totalAbsentDeduction).toLocaleString();
+            document.getElementById('p-bonus').innerText = bonus.toLocaleString();
+            document.getElementById('p-penalty').innerText = penalty.toLocaleString();
+            document.getElementById('p-advance').innerText = advance.toLocaleString();
+
+            let finalNet = Math.round(base + totalOvertimeAddition - totalAbsentDeduction - advance + bonus - penalty);
+            document.getElementById('p-net').innerText = finalNet.toLocaleString() + ' ج.م';
+            return finalNet;
+        }
+
+        // ==========================================================================
+        // 4. صرف الراتب (يتطلب صلاحية تعديل)
+        // ==========================================================================
+        function processPayment() {
+            if (!canEdit) return Swal.fire('تنبيه', 'ليس لديك صلاحية لصرف الرواتب.', 'warning');
+            if (accountsDB.length === 0) return Swal.fire('تنبيه', 'لا توجد خزائن للصرف.', 'warning');
+            let finalNet = calcNet();
+            const accId = Number(document.getElementById('s-account').value);
+            const targetProject = document.getElementById('s-project').value;
+            const monthStr = document.getElementById('payrollMonth').value;
+            let targetAcc = accountsDB.find(a => a.id === accId);
+
+            if (finalNet > targetAcc.balance) return Swal.fire('عفواً', 'رصيد الخزنة المحددة لا يكفي لإتمام الصرف.', 'error');
+
+            Swal.fire({
+                title: 'اعتماد الراتب وتوجيه التكلفة؟', text: `سيتم صرف مبلغ ${finalNet.toLocaleString()} ج.م للموظف (${currentActiveEmp.name}) وتحميل التكلفة على المشروع المحدد.`, icon: 'question',
+                showCancelButton: true, confirmButtonColor: '#2563eb', confirmButtonText: 'نعم، اعتماد', cancelButtonText: 'إلغاء'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    targetAcc.balance -= finalNet; localStorage.setItem('bina_accounts', JSON.stringify(accountsDB));
+                    advancesDB.forEach(ad => { if (ad.empId === currentActiveEmp.id) ad.status = 'paid'; }); localStorage.setItem('bina_advances', JSON.stringify(advancesDB));
+                    payrollHistoryDB.push({ id: Date.now(), empId: currentActiveEmp.id, month: monthStr, netPaid: finalNet, datePaid: new Date().toISOString().split('T')[0] }); localStorage.setItem('bina_payroll_history', JSON.stringify(payrollHistoryDB));
+
+                    let vNum = 'PV-PR-' + Math.floor(1000 + Math.random() * 9000);
+                    let projNameForVoucher = document.getElementById('s-project').options[document.getElementById('s-project').selectedIndex].text;
+                    let descText = `تصفية راتب شهر ${monthStr}`;
+
+                    if (targetProject !== 'admin') {
+                        let spl = targetProject.split('-'); let pType = spl[0]; let pId = spl[1];
+                        if (pType === 'b2b') {
+                            let proj = projectsDB.find(p => p.id == pId);
+                            if (!proj.costCenters) proj.costCenters = [];
+                            let cc = proj.costCenters.find(c => c.name === 'أجور ورواتب عمالة');
+                            if (!cc) { cc = { id: Date.now(), name: 'أجور ورواتب عمالة', allocated: 0, expenses: [] }; proj.costCenters.push(cc); }
+                            if (!cc.expenses) cc.expenses = [];
+                            cc.expenses.push({ id: Date.now(), amount: finalNet, date: new Date().toISOString().split('T')[0], desc: `راتب الموظف: ${currentActiveEmp.name}` });
+                            localStorage.setItem('bina_projects', JSON.stringify(projectsDB));
+                        } else if (pType === 'b2c') {
+                            let proj = b2cDB.find(p => p.id == pId);
+                            if (!proj.costCenters) proj.costCenters = [];
+                            let cc = proj.costCenters.find(c => c.name === 'أجور ورواتب عمالة');
+                            if (!cc) { cc = { id: Date.now(), name: 'أجور ورواتب عمالة', allocated: 0, expenses: [] }; proj.costCenters.push(cc); }
+                            if (!cc.expenses) cc.expenses = [];
+                            cc.expenses.push({ id: Date.now(), amount: finalNet, date: new Date().toISOString().split('T')[0], desc: `أجر الموظف: ${currentActiveEmp.name}` });
+                            localStorage.setItem('bina_b2c', JSON.stringify(b2cDB));
+                        }
+                    }
+
+                    let vouchers = JSON.parse(localStorage.getItem('bina_vouchers_history')) || [];
+                    vouchers.push({ id: Date.now(), type: 'صرف', num: vNum, date: new Date().toISOString().split('T')[0], amount: finalNet, contact: currentActiveEmp.name, project: projNameForVoucher, account: targetAcc.name, desc: descText }); localStorage.setItem('bina_vouchers_history', JSON.stringify(vouchers));
+
+                    let financeTx = JSON.parse(localStorage.getItem('bina_finance_tx')) || [];
+                    financeTx.push({ id: Date.now(), accountId: accId, type: 'out', amount: finalNet, desc: `صرف راتب: ${currentActiveEmp.name} (مركز تكلفة: ${projNameForVoucher})`, dateTime: new Date().toLocaleString(), afterBal: targetAcc.balance }); localStorage.setItem('bina_finance_tx', JSON.stringify(financeTx));
+
+                    Swal.fire('تم الصرف', 'تم إصدار المسير وتوجيه التكلفة بنجاح.', 'success'); closeModal(); renderPayroll();
+                }
+            });
+        }
+
+        // ==========================================================================
+        // 5. تسجيل سلفة (يتطلب صلاحية إضافة)
+        // ==========================================================================
+        async function giveAdvance() {
+            if (!canAdd) return Swal.fire('تنبيه', 'ليس لديك صلاحية لتسجيل سلف.', 'warning');
+            if (employeesDB.length === 0) return Swal.fire('تنبيه', 'برجاء تسجيل الموظفين أولاً.', 'warning');
+            const { value: form } = await Swal.fire({
+                title: 'تسجيل سلفة موظف',
+                html: `
+                    <div style="text-align:right; margin-bottom:15px;"><label style="font-weight:900; font-size:0.85rem; color:var(--text-muted);">الموظف المستفيد:</label><select id="adv-emp" class="swal2-select" style="margin-top:5px;">${employeesDB.filter(e => e.status !== 'terminated').map(e => `<option value="${e.id}">${e.name}</option>`).join('')}</select></div>
+                    <div style="text-align:right; margin-bottom:15px;"><label style="font-weight:900; font-size:0.85rem; color:var(--text-muted);">قيمة السلفة (ج.م):</label><input id="adv-amt" type="number" class="swal2-input" style="margin-top:5px;"></div>
+                    <div style="text-align:right;"><label style="font-weight:900; font-size:0.85rem; color:var(--text-muted);">تصرف من الخزنة:</label><select id="adv-acc" class="swal2-select" style="margin-top:5px;">${accountsDB.map(a => `<option value="${a.id}" data-bal="${a.balance}">${a.name} (متاح: ${a.balance.toLocaleString()})</option>`).join('')}</select></div>
+                `,
+                confirmButtonText: 'تأكيد السلفة وصرف', preConfirm: () => {
+                    const empId = Number(document.getElementById('adv-emp').value), amt = Number(document.getElementById('adv-amt').value), accSel = document.getElementById('adv-acc'), accBal = Number(accSel.options[accSel.selectedIndex].getAttribute('data-bal'));
+                    if (!amt || amt <= 0) { Swal.showValidationMessage('مبلغ غير صحيح'); return false; }
+                    if (amt > accBal) { Swal.showValidationMessage('الرصيد لا يكفي'); return false; }
+                    return { empId, amt, accountId: Number(accSel.value), accountName: accSel.options[accSel.selectedIndex].text.split(' (')[0] };
+                }
+            });
+
+            if (form) {
+                let targetAcc = accountsDB.find(a => a.id === form.accountId); targetAcc.balance -= form.amt; localStorage.setItem('bina_accounts', JSON.stringify(accountsDB));
+                advancesDB.push({ id: Date.now(), empId: form.empId, date: new Date().toISOString().split('T')[0], amount: form.amt, status: 'unpaid' }); localStorage.setItem('bina_advances', JSON.stringify(advancesDB));
+                let empName = employeesDB.find(e => e.id === form.empId).name;
+
+                let financeTx = JSON.parse(localStorage.getItem('bina_finance_tx')) || [];
+                financeTx.push({ id: Date.now(), accountId: form.accountId, type: 'out', amount: form.amt, desc: `سلفة نقدية للموظف: ${empName}`, dateTime: new Date().toLocaleString(), afterBal: targetAcc.balance });
+                localStorage.setItem('bina_finance_tx', JSON.stringify(financeTx));
+
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم صرف السلفة', showConfirmButton: false, timer: 2000 }); renderPayroll();
+            }
+        }
+
+        renderPayroll();
+    </script>
+</body>
+
+</html>

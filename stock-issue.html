@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | إذن صرف خامات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --blue: #2563eb;
+            --gold: #d4af37;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --border: #d9e1eb;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .view-section {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-main h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .kpi-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .kpi-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .kpi-info span {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .kpi-info b {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .receipts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            padding-bottom: 30px;
+        }
+
+        .receipt-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+        }
+
+        .receipt-card:hover {
+            border-color: var(--danger);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.08);
+        }
+
+        .receipt-card .grn-num {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            background: #fef2f2;
+            color: var(--danger);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .receipt-card h3 {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 0;
+            padding-left: 70px;
+        }
+
+        .receipt-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            background: var(--bg);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .receipt-meta div {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .receipt-meta span {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .receipt-meta b {
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .ws-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel);
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .back-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: 900;
+            color: var(--primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #e2e8f0;
+            color: var(--blue);
+        }
+
+        .form-header {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            font-weight: 900;
+            color: var(--text-muted);
+        }
+
+        .input-group input,
+        .input-group select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-family: 'Cairo';
+            font-weight: 700;
+            outline: none;
+            background: var(--bg);
+            transition: 0.2s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: var(--danger);
+            background: white;
+        }
+
+        .input-group input:disabled,
+        .input-group select:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .table-container {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-header-tools {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+        }
+
+        .table-scroll {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f1f5f9;
+            padding: 12px;
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 900;
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--bg);
+            vertical-align: middle;
+        }
+
+        .td-input,
+        .td-select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: 'Cairo';
+            font-weight: 700;
+            font-size: 0.85rem;
+            outline: none;
+            background: white;
+        }
+
+        .td-input:focus,
+        .td-select:focus {
+            border-color: var(--danger);
+        }
+
+        .td-readonly {
+            font-weight: 900;
+            color: var(--danger);
+        }
+
+        .grn-footer {
+            background: #1e293b;
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .grn-footer div {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .grn-footer span {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 800;
+        }
+
+        .grn-footer b {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #fca5a5;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 900;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-outline-danger {
+            background: white;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .btn-mini-danger {
+            padding: 6px 12px;
+            border-radius: 6px;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: none;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 💡 الطباعة الذكية (Smart Print Engine) */
+        #print-area {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 15mm;
+            }
+
+            html,
+            body {
+                width: 100%;
+                height: 100%;
+                background: #fff !important;
+                margin: 0;
+                padding: 0;
+                display: block !important;
+            }
+
+            body>*:not(main) {
+                display: none !important;
+            }
+
+            .main-wrapper>*:not(#print-area) {
+                display: none !important;
+            }
+
+            .main-wrapper {
+                display: block !important;
+                padding: 0 !important;
+                background: white !important;
+                overflow: visible !important;
+            }
+
+            #print-area {
+                display: block !important;
+                width: 100%;
+                direction: rtl;
+                font-family: 'Cairo', sans-serif;
+                color: #000;
+            }
+
+            .print-voucher {
+                border: 2px solid #000;
+                padding: 40px;
+                border-radius: 12px;
+                width: 100%;
+                box-sizing: border-box;
+                background: #fff !important;
+            }
+
+            .print-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 3px double #000;
+                padding-bottom: 25px;
+                margin-bottom: 30px;
+            }
+
+            .print-logo {
+                font-size: 1.8rem;
+                font-weight: 900;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-shrink: 0;
+            }
+
+            .print-title {
+                font-size: 1.4rem;
+                font-weight: 900;
+                border: 2px solid #000;
+                padding: 12px 35px;
+                border-radius: 10px;
+                background-color: #fef2f2 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                white-space: nowrap !important;
+                text-align: center;
+                margin: 0 15px;
+            }
+
+            .print-date-num {
+                text-align: left;
+                font-size: 1rem;
+                font-weight: 700;
+                line-height: 1.6;
+                white-space: nowrap !important;
+                flex-shrink: 0;
+            }
+
+            .print-row {
+                display: flex;
+                margin-bottom: 20px;
+                font-size: 1.1rem;
+                align-items: flex-end;
+            }
+
+            .print-label {
+                font-weight: 900;
+                white-space: nowrap !important;
+                margin-left: 15px;
+            }
+
+            .print-val {
+                font-weight: 700;
+                border-bottom: 1px dashed #000;
+                flex-grow: 1;
+                padding-bottom: 5px;
+            }
+
+            table.print-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 30px;
+                margin-top: 20px;
+            }
+
+            table.print-table th,
+            table.print-table td {
+                border: 1px solid #000;
+                padding: 10px;
+                text-align: center;
+                font-weight: 700;
+            }
+
+            table.print-table th {
+                background-color: #f1f5f9 !important;
+                -webkit-print-color-adjust: exact !important;
+                font-weight: 900;
+            }
+
+            .print-footer {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 50px;
+                font-weight: 900;
+                font-size: 1.1rem;
+            }
+
+            .sign-box {
+                width: 25%;
+                text-align: center;
+                border-top: 2px dashed #000;
+                padding-top: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+
+    <main class="main-wrapper">
+        <div id="view-grid" class="view-section active">
+            <header class="header-main">
+                <div>
+                    <h1>إذن صرف خامات للموقع (ISN)</h1>
+                    <p style="font-size:0.9rem; color:var(--text-muted); font-weight:700; margin-top:5px;">سحب مواد من
+                        المخازن وتحميل التكلفة على المشاريع</p>
+                </div>
+                <div style="display:flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <input type="text" id="issueSearch" placeholder="بحث برقم الإذن أو المشروع..."
+                        oninput="renderGrid()"
+                        style="padding: 10px 15px; border-radius: 8px; border: 1px solid var(--border); outline: none; font-family: 'Cairo'; width: 250px;">
+                    <button class="btn btn-danger" id="btnAddNew" onclick="openWorkspace(null)"><i
+                            class="bi bi-box-arrow-up-right"></i> إنشاء إذن صرف جديد</button>
+                </div>
+            </header>
+
+            <div class="kpi-row" id="topKPIs"></div>
+            <div class="receipts-grid" id="receiptsGrid"></div>
+        </div>
+
+        <div id="view-workspace" class="view-section">
+            <div class="ws-toolbar">
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <button class="back-btn" onclick="closeWorkspace()"><i class="bi bi-arrow-right-short"
+                            style="font-size:1.5rem;"></i> رجوع</button>
+                    <h2 id="formTitle" style="font-weight:900; color:var(--primary); margin:0; font-size:1.3rem;">تفاصيل
+                        إذن الصرف</h2>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn btn-outline-danger" id="btnSave" onclick="saveISN()"><i class="bi bi-save"></i>
+                        حفظ كمسودة</button>
+                    <button class="btn btn-danger" id="btnApprove" onclick="approveISN()"><i
+                            class="bi bi-check-all"></i> اعتماد (خصم وتوجيه تكلفة)</button>
+                    <button class="btn btn-outline" id="btnPrint" style="display:none;" onclick="printSmartVoucher()"><i
+                            class="bi bi-printer"></i> طباعة الإذن</button>
+                </div>
+            </div>
+
+            <div
+                style="background: #fff1f2; border: 1px solid #fecaca; color: #991b1b; padding: 12px 20px; border-radius: 10px; margin-bottom: 15px; font-size: 0.85rem; font-weight: 800;">
+                <i class="bi bi-info-circle-fill"></i> بعد الاعتماد، سيتم خصم الكميات من المخزن المحدد، وتحميل الإجمالي
+                <b>كتكلفة مباشرة</b> على مركز تكلفة المشروع المحدد.
+            </div>
+
+            <div class="form-header">
+                <div class="input-group">
+                    <label>رقم الإذن</label><input type="text" id="isn-num" disabled placeholder="ISN-XXXX">
+                </div>
+                <div class="input-group">
+                    <label>تاريخ الصرف <span style="color:red">*</span></label><input type="date" id="isn-date">
+                </div>
+                <div class="input-group">
+                    <label>سحب الخامات من (المصدر) <span style="color:red">*</span></label>
+                    <select id="isn-from" onchange="resetItemsTable()"></select>
+                </div>
+                <div class="input-group">
+                    <label>يصرف إلى مشروع (الوجهة) <span style="color:red">*</span></label>
+                    <select id="isn-project"></select>
+                </div>
+                <div class="input-group">
+                    <label>المستلم (العهدة/المهندس) <span style="color:red">*</span></label><input type="text"
+                        id="isn-recipient" placeholder="اسم مستلم الخامات">
+                </div>
+                <div class="input-group">
+                    <label>ملاحظات إضافية</label><input type="text" id="isn-notes" placeholder="ملاحظات الصرف">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header-tools">
+                    <h3 style="font-weight:900; font-size:1.1rem; color:var(--primary);"><i class="bi bi-boxes"></i>
+                        الخامات المنصرفة</h3>
+                    <button class="btn btn-danger" id="btnAddRow" onclick="addRow()"><i class="bi bi-plus"></i> سطر
+                        جديد</button>
+                </div>
+                <div class="table-scroll">
+                    <table id="isnTable">
+                        <thead>
+                            <tr>
+                                <th style="width:5%;">م</th>
+                                <th style="width:30%;">الصنف من المخزن</th>
+                                <th style="width:10%;">الوحدة</th>
+                                <th style="width:15%;">الكمية المنصرفة</th>
+                                <th style="width:15%;">التكلفة المرجحة</th>
+                                <th style="width:15%;">إجمالي التكلفة</th>
+                                <th style="width:10%;">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="isnTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grn-footer">
+                <div><span>إجمالي الأصناف المصروفة</span><b id="ftr-count" style="color:white; font-size:1.2rem;">0</b>
+                </div>
+                <div style="text-align:left;"><span>إجمالي التكلفة المُحملة على المشروع</span><b id="ftr-total">0
+                        ج.م</b></div>
+            </div>
+        </div>
+
+        <div id="print-area">
+            <div class="print-voucher">
+                <div class="print-header">
+                    <div class="print-logo"><i class="bi bi-buildings-fill"></i> أركان للمقاولات</div>
+                    <div class="print-title" style="background-color: #fef2f2 !important;">إذن صرف خامات (ISN)</div>
+                    <div class="print-date-num">
+                        <div>التاريخ: <b id="p-date">--</b></div>
+                        <div>رقم الإذن: <b id="p-num">--</b></div>
+                    </div>
+                </div>
+
+                <div class="print-row">
+                    <div class="print-label">صُرفت للمشروع:</div>
+                    <div class="print-val" id="p-project">--</div>
+                </div>
+                <div class="print-row">
+                    <div class="print-label">المستلم (بالموقع):</div>
+                    <div class="print-val" id="p-recipient">--</div>
+                </div>
+                <div class="print-row">
+                    <div class="print-label">ملاحظات:</div>
+                    <div class="print-val" id="p-notes">--</div>
+                </div>
+
+                <table class="print-table">
+                    <thead>
+                        <tr>
+                            <th>م</th>
+                            <th>الصنف / الخامة</th>
+                            <th>الوحدة</th>
+                            <th>الكمية المنصرفة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="print-tbody"></tbody>
+                </table>
+
+                <div class="print-footer">
+                    <div class="sign-box">المستلم بالموقع</div>
+                    <div class="sign-box">أمين المخزن</div>
+                    <div class="sign-box">اعتماد الإدارة / المهندس</div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="navbar.js"></script>
+    <script>
+        // 💡 فحص الصلاحيات وقواعد البيانات
+        const currentUser = JSON.parse(localStorage.getItem('bina_current_user')) || { permissions: { admin: false, actions: {}, keys: [] } };
+        const isAdmin = currentUser.permissions.admin === true;
+        const canAdd = isAdmin || currentUser.permissions.actions.add === true;
+        const canDelete = isAdmin || currentUser.permissions.actions.delete === true;
+        const canApprove = isAdmin || (currentUser.permissions.specificKeys && currentUser.permissions.specificKeys.includes('act_inv_approve'));
+
+        // 🔢 دالة توليد رقم ISN فريد
+        function generateUniqueISN() {
+            let db = JSON.parse(localStorage.getItem('bina_stock_issue')) || [];
+            let existing = new Set(db.map(x => x.isnNum));
+            let year = new Date().getFullYear().toString().slice(-2);
+            let counter = db.length + 1;
+            let num;
+            do { num = `ISN-${year}-${String(counter).padStart(4,'0')}`; counter++; } while (existing.has(num));
+            return num;
+        }
+
+        // 🔐 حارس وقت التشغيل
+        function _guardAction(requireCanAdd = true, requireCanDelete = false) {
+            const u = JSON.parse(localStorage.getItem('bina_current_user'));
+            if (!u || (typeof validateSignature === 'function' && !validateSignature(u))) {
+                Swal.fire('جلسة منتهية', 'يرجى تسجيل الدخول من جديد.', 'error').then(() => window.location.href = 'login.html');
+                return false;
+            }
+            const _isAdmin = u.permissions.admin === true;
+            if (requireCanAdd && !(_isAdmin || u.permissions.actions?.add)) {
+                Swal.fire('مرفوض', 'لا تملك صلاحية إنشاء وثائق الصرف.', 'error');
+                return false;
+            }
+            if (requireCanDelete && !(_isAdmin || u.permissions.actions?.delete)) {
+                Swal.fire('مرفوض', 'لا تملك صلاحية الحذف.', 'error');
+                return false;
+            }
+            return true;
+        }
+
+        let stockIssueDB = JSON.parse(localStorage.getItem('bina_stock_issue')) || [];
+        let projectsDB = JSON.parse(localStorage.getItem('bina_projects')) || [];
+        let b2cDB = JSON.parse(localStorage.getItem('bina_b2c')) || [];
+        let inventoryDB = JSON.parse(localStorage.getItem('bina_inventory')) || [];
+        let currentISN = null;
+
+        function saveDB() { localStorage.setItem('bina_stock_issue', JSON.stringify(stockIssueDB)); renderGrid(); }
+
+        function initSelectors() {
+            let storeOpts = '<option value="المخزن الرئيسي">المخزن الرئيسي</option>';
+            projectsDB.forEach(p => storeOpts += `<option value="${p.name}">${p.name}</option>`);
+            document.getElementById('isn-from').innerHTML = storeOpts;
+
+            const projSel = document.getElementById('isn-project');
+            let opts = '<option value="">-- اختر المشروع --</option>';
+            opts += '<optgroup label="المقاولات العامة (B2B)">' + projectsDB.map(p => `<option value="b2b-${p.id}">${p.name}</option>`).join('') + '</optgroup>';
+            opts += '<optgroup label="التشطيبات (B2C)">' + b2cDB.map(p => `<option value="b2c-${p.id}">${p.projectName} (${p.clientName})</option>`).join('') + '</optgroup>';
+            projSel.innerHTML = opts;
+
+            if (!canAdd) document.getElementById('btnAddNew').style.display = 'none';
+        }
+
+        function renderGrid() {
+            let totalVal = 0, currentMonthCount = 0;
+            const currentMonth = new Date().getMonth();
+            const searchTerm = document.getElementById('issueSearch') ? document.getElementById('issueSearch').value.toLowerCase() : '';
+
+            let filteredDB = stockIssueDB;
+            if (searchTerm) {
+                filteredDB = filteredDB.filter(isn =>
+                    (isn.isnNum && isn.isnNum.toLowerCase().includes(searchTerm)) ||
+                    (isn.projectName && isn.projectName.toLowerCase().includes(searchTerm)) ||
+                    (isn.recipient && isn.recipient.toLowerCase().includes(searchTerm))
+                );
+            }
+
+            const gridHTML = filteredDB.map(isn => {
+                totalVal += isn.totalCost || 0;
+                if (new Date(isn.date).getMonth() === currentMonth) currentMonthCount++;
+                let statusBadge = isn.status === 'معتمد' ? '<span style="color:var(--danger);"><i class="bi bi-box-arrow-up-right"></i> تم الصرف</span>' : '<span style="color:var(--warning);"><i class="bi bi-clock-fill"></i> مسودة</span>';
+
+                return `
+                <div class="receipt-card" onclick="openWorkspace(${isn.id})">
+                    <span class="grn-num">${isn.isnNum}</span>
+                    <h3 style="margin-bottom:8px;"><i class="bi bi-person-fill" style="color:var(--text-muted); font-size:1rem;"></i> ${isn.recipient}</h3>
+                    <div style="font-size:0.85rem; font-weight:800; color:var(--blue); margin-bottom:10px;"><i class="bi bi-geo-alt-fill"></i> موجه لـ: ${isn.projectName}</div>
+                    <div class="receipt-meta">
+                        <div><span>تاريخ الصرف</span><b style="color:var(--primary);">${isn.date}</b></div>
+                        <div><span>التكلفة المُحملة</span><b style="color:var(--danger);">${(isn.totalCost || 0).toLocaleString()} ج.م</b></div>
+                        <div><span>عدد الأصناف</span><b>${isn.items ? isn.items.length : 0} صنف</b></div>
+                        <div><span>الحالة</span><b>${statusBadge}</b></div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('receiptsGrid').innerHTML = gridHTML || '<div style="grid-column:1/-1; text-align:center; padding:50px; color:var(--text-muted); font-weight:900;"><i class="bi bi-box-arrow-up-right" style="font-size:3rem; opacity:0.3; display:block;"></i> لا توجد أذونات صرف مطابقة.</div>';
+
+            let overallVal = stockIssueDB.reduce((sum, isn) => sum + (isn.totalCost || 0), 0);
+            document.getElementById('topKPIs').innerHTML = `
+                <div class="kpi-card"><div class="kpi-icon" style="background:#fef2f2; color:var(--danger);"><i class="bi bi-boxes"></i></div><div class="kpi-info"><span>إجمالي أذونات الصرف</span><b>${stockIssueDB.length} إذن</b></div></div>
+                <div class="kpi-card"><div class="kpi-icon" style="background:#fff7ed; color:var(--warning);"><i class="bi bi-wallet2"></i></div><div class="kpi-info"><span>إجمالي التكلفة المنصرفة</span><b>${overallVal.toLocaleString()} ج.م</b></div></div>
+                <div class="kpi-card"><div class="kpi-icon" style="background:#eff6ff; color:var(--blue);"><i class="bi bi-calendar-event"></i></div><div class="kpi-info"><span>منصرفات الشهر الحالي</span><b>${currentMonthCount} إذن</b></div></div>
+            `;
+        }
+
+        function openWorkspace(id = null) {
+            initSelectors();
+            document.getElementById('view-grid').classList.remove('active');
+            document.getElementById('view-workspace').classList.add('active');
+
+            if (id) {
+                currentISN = JSON.parse(JSON.stringify(stockIssueDB.find(x => x.id === id)));
+            } else {
+                currentISN = {
+                    id: Date.now(), isnNum: generateUniqueISN(),
+                    date: new Date().toISOString().split('T')[0], fromName: 'المخزن الرئيسي', projectId: '', projectName: '', projType: '', recipient: '', notes: '',
+                    items: [], status: 'مسودة', totalCost: 0
+                };
+            }
+            populateForm();
+        }
+
+        function closeWorkspace() { currentISN = null; document.getElementById('view-workspace').classList.remove('active'); document.getElementById('view-grid').classList.add('active'); renderGrid(); }
+
+        function populateForm() {
+            document.getElementById('isn-num').value = currentISN.isnNum;
+            document.getElementById('isn-date').value = currentISN.date;
+            document.getElementById('isn-from').value = currentISN.fromName || 'المخزن الرئيسي';
+            if (currentISN.projectId) document.getElementById('isn-project').value = `${currentISN.projType}-${currentISN.projectId}`;
+            else document.getElementById('isn-project').value = '';
+            document.getElementById('isn-recipient').value = currentISN.recipient || '';
+            document.getElementById('isn-notes').value = currentISN.notes || '';
+
+            const isApproved = currentISN.status === 'معتمد';
+            document.querySelectorAll('.form-header input, .form-header select').forEach(el => el.disabled = isApproved);
+
+            document.getElementById('btnAddRow').style.display = (!isApproved && canAdd) ? 'inline-flex' : 'none';
+            document.getElementById('btnSave').style.display = (!isApproved && canAdd) ? 'inline-flex' : 'none';
+            document.getElementById('btnApprove').style.display = (!isApproved && canApprove) ? 'inline-flex' : 'none';
+            document.getElementById('btnPrint').style.display = isApproved ? 'inline-flex' : 'none';
+
+            renderTable();
+        }
+
+        function resetItemsTable() {
+            if (currentISN.items && currentISN.items.length > 0) {
+                Swal.fire({ title: 'تغيير المخزن المصدر؟', text: 'سيتم مسح الخامات الحالية من الجدول لأنها قد لا تتوفر في المخزن الجديد.', icon: 'warning', showCancelButton: true, confirmButtonText: 'نعم، امسح' })
+                    .then((r) => {
+                        if (r.isConfirmed) {
+                            currentISN.fromName = document.getElementById('isn-from').value; // تحديث المصدر عند التأكيد
+                            currentISN.items = []; renderTable();
+                        } else {
+                            document.getElementById('isn-from').value = currentISN.fromName || 'المخزن الرئيسي';
+                        }
+                    });
+            } else {
+                // إذا لم تكن هناك عناصر، فقط حدّث اسم المصدر
+                currentISN.fromName = document.getElementById('isn-from').value;
+            }
+        }
+
+        function getInventoryOptions(selectedItemName) {
+            const storeName = document.getElementById('isn-from').value || 'المخزن الرئيسي';
+            let opts = '<option value="">-- اختر خامة --</option>';
+            inventoryDB.filter(i => i.store === storeName).forEach(item => {
+                let selected = (item.name === selectedItemName) ? 'selected' : '';
+                opts += `<option value="${item.name}" data-unit="${item.unit}" data-price="${item.avgPrice || 0}" data-avail="${item.qty}" ${selected}>${item.name} (متاح: ${item.qty} ${item.unit})</option>`;
+            });
+            return opts;
+        }
+
+        function addRow() {
+            const storeName = document.getElementById('isn-from').value;
+            let availableItems = inventoryDB.filter(i => i.store === storeName && i.qty > 0);
+            if (availableItems.length === 0) return Swal.fire('تنبيه', `لا توجد خامات برصيد متاح للصرف في (${storeName}).`, 'info');
+            currentISN.items.push({ id: Date.now() + Math.random(), name: '', unit: '-', qty: 0, cost: 0, available: 0, total: 0 });
+            renderTable();
+        }
+
+        function removeRow(itemId) {
+            if (!_guardAction(false, true)) return;
+            if (currentISN.status === 'معتمد') return Swal.fire('مرفوض', 'لا يمكن حذف عناصر من وثيقة معتمدة.', 'error');
+            currentISN.items = currentISN.items.filter(i => i.id !== itemId); renderTable();
+        }
+
+        function updateItemSelection(selectElem, itemId) {
+            const item = currentISN.items.find(i => i.id === itemId);
+            const opt = selectElem.options[selectElem.selectedIndex];
+            if (selectElem.value) { item.name = selectElem.value; item.unit = opt.dataset.unit; item.cost = Number(opt.dataset.price); item.available = Number(opt.dataset.avail); }
+            else { item.name = ''; item.unit = '-'; item.cost = 0; item.available = 0; }
+            item.qty = 0; item.total = 0; renderTable();
+        }
+
+        function updateItemQty(itemId, val) {
+            const item = currentISN.items.find(i => i.id === itemId);
+            item.qty = Number(val) || 0;
+            item.total = item.qty * item.cost;
+            const input = document.getElementById(`qty-${itemId}`);
+            if (item.qty > item.available) { input.style.borderColor = 'red'; input.style.background = '#fff1f2'; }
+            else { input.style.borderColor = 'var(--border)'; input.style.background = 'white'; }
+            document.getElementById(`tot-${itemId}`).innerText = item.total.toLocaleString();
+            calcTotals();
+        }
+
+        function renderTable() {
+            const body = document.getElementById('isnTableBody');
+            const isApproved = currentISN.status === 'معتمد';
+
+            if (currentISN.items.length === 0) {
+                body.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted); font-weight:800;">اضغط على "سطر جديد" لتحديد الخامات المنصرفة.</td></tr>`;
+                calcTotals(); return;
+            }
+
+            body.innerHTML = currentISN.items.map((item, idx) => `
+                <tr>
+                    <td style="font-weight:900; color:var(--text-muted);">${idx + 1}</td>
+                    <td><select class="td-select" onchange="updateItemSelection(this, ${item.id})" ${isApproved || !canAdd ? 'disabled' : ''}>${isApproved ? `<option value="${item.name}">${item.name}</option>` : getInventoryOptions(item.name)}</select></td>
+                    <td style="font-size:0.85rem; font-weight:800; color:var(--text-muted);">${item.unit}</td>
+                    <td>
+                        <div style="display:flex; flex-direction:column; gap:3px;">
+                            <input type="number" id="qty-${item.id}" min="0.1" step="0.1" class="td-input" style="color:var(--danger); font-weight:900;" placeholder="0" value="${item.qty || ''}" oninput="updateItemQty(${item.id}, this.value)" ${isApproved || !canAdd ? 'disabled' : ''}>
+                            ${!isApproved && item.name ? `<span style="font-size:0.7rem; color:var(--text-muted);">المتاح: ${item.available}</span>` : ''}
+                        </div>
+                    </td>
+                    <td style="color:var(--text-muted); font-weight:800; font-size:0.9rem;">${item.cost.toLocaleString()}</td>
+                    <td class="td-readonly" id="tot-${item.id}">${item.total.toLocaleString()}</td>
+                    <td>${(isApproved || !canDelete) ? '-' : `<button class="btn-mini-danger" style="border:none; border-radius:6px; cursor:pointer;" onclick="removeRow(${item.id})"><i class="bi bi-trash"></i></button>`}</td>
+                </tr>
+            `).join('');
+            calcTotals();
+        }
+
+        function calcTotals() {
+            let total = 0; currentISN.items.forEach(i => total += i.total); currentISN.totalCost = total;
+            document.getElementById('ftr-count').innerText = currentISN.items.length;
+            document.getElementById('ftr-total').innerText = total.toLocaleString() + ' ج.م';
+        }
+
+        function gatherFormData() {
+            const projSel = document.getElementById('isn-project');
+            const recipient = document.getElementById('isn-recipient').value;
+            const fromStore = document.getElementById('isn-from').value;
+
+            if (!fromStore) { Swal.fire('خطأ', 'برجاء تحديد المخزن المصدر', 'error'); return false; }
+            if (!projSel.value) { Swal.fire('خطأ', 'برجاء تحديد المشروع الموجه له الصرف', 'error'); return false; }
+            if (!recipient.trim()) { Swal.fire('خطأ', 'اسم المستلم إجباري לחفظ العهدة.', 'error'); return false; }
+            if (currentISN.items.length === 0) { Swal.fire('خطأ', 'يجب إضافة صنف واحد على الأقل', 'error'); return false; }
+
+            let hasEmptyItems = currentISN.items.some(i => i.name.trim() === '' || i.qty <= 0);
+            if (hasEmptyItems) { Swal.fire('خطأ', 'الرجاء اختيار الخامات وإدخال كمية صحيحة.', 'error'); return false; }
+
+            let exceededItems = currentISN.items.filter(i => i.qty > i.available);
+            if (exceededItems.length > 0) {
+                let msg = exceededItems.map(i => `${i.name} (طلبت: ${i.qty}, المتاح: ${i.available})`).join('<br>');
+                Swal.fire({ title: 'عجز في المخزون!', html: `لا يمكنك صرف كميات أكبر من المتاحة:<br><br><div style="text-align:right; color:red; font-size:0.9rem;">${msg}</div>`, icon: 'error' });
+                return false;
+            }
+
+            const projSplit = projSel.value.split('-');
+            currentISN.date = document.getElementById('isn-date').value;
+            currentISN.fromName = fromStore;
+            currentISN.projType = projSplit[0]; currentISN.projectId = projSplit[1];
+            currentISN.projectName = projSel.options[projSel.selectedIndex].text;
+            currentISN.recipient = recipient; currentISN.notes = document.getElementById('isn-notes').value;
+            return true;
+        }
+
+        function saveISN() {
+            if (!_guardAction(true, false)) return;
+            if (!gatherFormData()) return;
+            const existingIdx = stockIssueDB.findIndex(x => x.id === currentISN.id);
+            if (existingIdx >= 0) stockIssueDB[existingIdx] = currentISN; else stockIssueDB.push(currentISN);
+            saveDB(); Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم حفظ الإذن كمسودة', showConfirmButton: false, timer: 1500 });
+        }
+
+        function printSmartVoucher() {
+            document.getElementById('p-date').innerText = currentISN.date || '--';
+            document.getElementById('p-num').innerText = currentISN.isnNum || '--';
+            document.getElementById('p-project').innerText = currentISN.projectName || '--';
+            document.getElementById('p-recipient').innerText = currentISN.recipient || '--';
+            document.getElementById('p-notes').innerText = currentISN.notes || '--';
+            document.getElementById('print-tbody').innerHTML = currentISN.items.map((item, idx) => `<tr><td>${idx + 1}</td><td>${item.name}</td><td>${item.unit}</td><td>${item.qty}</td></tr>`).join('');
+            window.print();
+        }
+
+        // 💡 اللوجيك الحاسم: اعتماد الإذن وتوجيه التكلفة المباشرة (Direct into Cost Centers)
+        function approveISN() {
+            if (!_guardAction(true, false)) return;
+            if (!gatherFormData()) return;
+            Swal.fire({
+                title: 'تأكيد الاعتماد والصرف؟',
+                text: `سيتم خصم الخامات من (${currentISN.fromName}) وتحميل التكلفة على (مركز تكلفة) المشروع المختار.`,
+                icon: 'warning',
+                showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'نعم، اعتمد واخصم'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    currentISN.status = 'معتمد';
+
+                    // 1. خصم الكميات من المخزن
+                    currentISN.items.forEach(isnItm => {
+                        let invItm = inventoryDB.find(i => i.name === isnItm.name && i.store === currentISN.fromName);
+                        if (invItm) invItm.qty -= isnItm.qty;
+                    });
+                    localStorage.setItem('bina_inventory', JSON.stringify(inventoryDB));
+
+                    // 2. توجيه التكلفة لمركز التكلفة (Cost Centers) مباشرة
+                    const costDesc = `خامات منصرفة للموقع (إذن ${currentISN.isnNum})`;
+
+                    if (currentISN.projType === 'b2b') {
+                        let proj = projectsDB.find(p => p.id == currentISN.projectId);
+                        if (proj) {
+                            if (!proj.costCenters) proj.costCenters = [];
+                            let cc = proj.costCenters.find(c => c.name === 'خامات ومواد منصرفة');
+                            if (!cc) { cc = { id: Date.now(), name: 'خامات ومواد منصرفة', allocated: 0, expenses: [] }; proj.costCenters.push(cc); }
+                            if (!cc.expenses) cc.expenses = [];
+                            cc.expenses.push({ id: Date.now() + Math.random(), amount: currentISN.totalCost, date: currentISN.date, desc: costDesc });
+                            localStorage.setItem('bina_projects', JSON.stringify(projectsDB));
+                        }
+                    } else if (currentISN.projType === 'b2c') {
+                        let b2cProj = b2cDB.find(p => p.id == currentISN.projectId);
+                        if (b2cProj) {
+                            if (!b2cProj.costCenters) b2cProj.costCenters = [];
+                            let cc = b2cProj.costCenters.find(c => c.name === 'خامات ومواد منصرفة');
+                            if (!cc) { cc = { id: Date.now(), name: 'خامات ومواد منصرفة', allocated: 0, expenses: [] }; b2cProj.costCenters.push(cc); }
+                            if (!cc.expenses) cc.expenses = [];
+                            cc.expenses.push({ id: Date.now() + Math.random(), amount: currentISN.totalCost, date: currentISN.date, desc: costDesc });
+                            localStorage.setItem('bina_b2c', JSON.stringify(b2cDB));
+                        }
+                    }
+
+                    // 3. حفظ الإذن نفسه
+                    const existingIdx = stockIssueDB.findIndex(x => x.id === currentISN.id);
+                    if (existingIdx >= 0) stockIssueDB[existingIdx] = currentISN; else stockIssueDB.push(currentISN);
+
+                    saveDB(); populateForm();
+                    Swal.fire({
+                        title: 'تم الصرف بنجاح!', text: 'تم التحديث بالمخازن وتحميل التكلفة على (مركز التكلفة) للمشروع.', icon: 'success',
+                        showCancelButton: true, confirmButtonText: 'نعم، طباعة الإذن', cancelButtonText: 'إغلاق'
+                    }).then((res) => { if (res.isConfirmed) printSmartVoucher(); });
+                }
+            });
+        }
+
+        initSelectors(); renderGrid();
+    </script>
+</body>
+
+</html>

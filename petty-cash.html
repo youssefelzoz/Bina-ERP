@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | عهد الموقع وتسوياتها</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* ================= Soft UI Theme ================= */
+        :root {
+            --primary: #0f172a;
+            --blue: #2563eb;
+            --blue-light: #eff6ff;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --success-light: #dcfce7;
+            --danger: #ef4444;
+            --danger-light: #fee2e2;
+            --warning: #f59e0b;
+            --warning-light: #fef3c7;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        /* ================= Header & KPIs ================= */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-titles h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .header-titles p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 45px;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: white;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-box {
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            transition: 0.3s;
+            border: 1px solid var(--border);
+        }
+
+        .kpi-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .kpi-box.c-blue {
+            border-color: var(--blue);
+        }
+
+        .kpi-box.c-blue .kpi-icon {
+            color: var(--blue);
+            background: var(--blue-light);
+        }
+
+        .kpi-box.c-warning {
+            border-color: var(--warning);
+        }
+
+        .kpi-box.c-warning .kpi-icon {
+            color: var(--warning);
+            background: var(--warning-light);
+        }
+
+        .kpi-box.c-success {
+            border-color: var(--success);
+        }
+
+        .kpi-box.c-success .kpi-icon {
+            color: var(--success);
+            background: var(--success-light);
+        }
+
+        .kpi-data {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .kpi-data span {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .kpi-data b {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: flex;
+            align-items: baseline;
+            gap: 5px;
+        }
+
+        .kpi-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+        }
+
+        /* ================= Table ================= */
+        .data-panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .table-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fdfdfd;
+        }
+
+        .table-header h2 {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            min-width: 900px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--text-muted);
+            padding: 15px;
+            font-size: 0.85rem;
+            font-weight: 900;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+            font-size: 0.9rem;
+            vertical-align: middle;
+            color: var(--text-main);
+        }
+
+        tr:hover {
+            background-color: #fdfdfd;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bg-warning {
+            background: var(--warning-light);
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+
+        .bg-success {
+            background: var(--success-light);
+            color: #065f46;
+            border: 1px solid #86efac;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: var(--blue);
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+        }
+
+        .action-btn:hover {
+            background: var(--blue);
+            color: white;
+            border-color: var(--blue);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: var(--border);
+            color: var(--text-muted);
+            background: var(--bg);
+        }
+
+        /* ================= Modals ================= */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-box {
+            background: var(--panel);
+            width: 100%;
+            max-width: 900px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            max-height: 95vh;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border);
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .close-modal:hover {
+            color: var(--danger);
+            transform: scale(1.1);
+        }
+
+        .modal-body {
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .form-input {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: 'Cairo';
+            color: var(--primary);
+            outline: none;
+            background: white;
+            transition: 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Settlement Dynamic Table */
+        .settlement-container {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .settlement-header {
+            background: #fdfdfd;
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .settlement-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr 2fr auto;
+            gap: 10px;
+            padding: 10px 15px;
+            border-bottom: 1px dashed var(--border);
+            align-items: center;
+        }
+
+        .settlement-row:last-child {
+            border-bottom: none;
+        }
+
+        .btn-add-row {
+            background: var(--blue-light);
+            color: var(--blue);
+            border: 1px dashed var(--blue);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            margin: 15px;
+            display: block;
+        }
+
+        .btn-add-row:hover {
+            background: var(--blue);
+            color: white;
+        }
+
+        .summary-box {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-top: 10px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .summary-row.total {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--primary);
+            border-top: 2px solid var(--border);
+            padding-top: 10px;
+            margin-bottom: 0;
+        }
+
+        .modal-footer {
+            padding: 15px 25px;
+            border-top: 1px solid var(--border);
+            background: #f8fafc;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-radius: 0 0 16px 16px;
+        }
+
+        .swal2-popup {
+            font-family: 'Cairo', sans-serif !important;
+            border-radius: 16px !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+
+    <main class="main-wrapper">
+        <header class="page-header">
+            <div class="header-titles">
+                <h1><i class="bi bi-cash-coin" style="color: var(--blue);"></i> عهد الموقع وتسوياتها</h1>
+                <p>صرف عهد للمهندسين، تسجيل المصروفات، وتوجيه التكلفة للمشاريع</p>
+            </div>
+            <button class="btn btn-primary" id="btnIssueAdv" onclick="openIssueModal()"><i
+                    class="bi bi-plus-circle"></i> صرف عهدة جديدة</button>
+        </header>
+
+        <div class="kpi-grid">
+            <div class="kpi-box c-blue">
+                <div class="kpi-data">
+                    <span>إجمالي العهد المنصرفة</span>
+                    <b id="kpi-total">0 <small>ج.م</small></b>
+                </div>
+                <div class="kpi-icon"><i class="bi bi-wallet2"></i></div>
+            </div>
+            <div class="kpi-box c-warning">
+                <div class="kpi-data">
+                    <span>عهد معلقة (لم تسوى)</span>
+                    <b id="kpi-pending">0 <small>ج.م</small></b>
+                </div>
+                <div class="kpi-icon"><i class="bi bi-hourglass-split"></i></div>
+            </div>
+            <div class="kpi-box c-success">
+                <div class="kpi-data">
+                    <span>إجمالي العهد المسواة</span>
+                    <b id="kpi-settled">0 <small>ج.م</small></b>
+                </div>
+                <div class="kpi-icon"><i class="bi bi-check2-circle"></i></div>
+            </div>
+        </div>
+
+        <div class="data-panel">
+            <div class="table-header">
+                <h2><i class="bi bi-list-columns-reverse"></i> سجل عهد المهندسين</h2>
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th width="5%">م</th>
+                            <th width="20%">المهندس / المشرف</th>
+                            <th width="15%">تاريخ الصرف</th>
+                            <th width="15%">مبلغ العهدة (ج.م)</th>
+                            <th width="20%">الخزينة المنصرف منها</th>
+                            <th width="15%">الحالة</th>
+                            <th width="10%">إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="advancesBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div id="issueModal" class="modal-overlay">
+        <div class="modal-box" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3><i class="bi bi-box-arrow-up-right text-primary"></i> صرف عهدة موقع</h3>
+                <button class="close-modal" onclick="closeModal('issueModal')"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>المهندس / المشرف المستلم <span style="color:red">*</span></label>
+                    <select id="issue-emp" class="form-input"></select>
+                </div>
+                <div class="form-group">
+                    <label>مبلغ العهدة (ج.م) <span style="color:red">*</span></label>
+                    <input type="number" id="issue-amount" class="form-input" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label>تُصرف من خزينة/حساب <span style="color:red">*</span></label>
+                    <select id="issue-acc" class="form-input"></select>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ الصرف</label>
+                    <input type="date" id="issue-date" class="form-input">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('issueModal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="saveIssueAdvance()">تنفيذ الصرف</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="settleModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="bi bi-calculator text-primary"></i> تسوية عهدة: <span id="s-empName"
+                        style="color:var(--blue)"></span></h3>
+                <button class="close-modal" onclick="closeModal('settleModal')"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-body" style="padding-top: 15px;">
+                <input type="hidden" id="s-advId">
+                <input type="hidden" id="s-accId">
+
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                    <span style="font-size:1.1rem; font-weight:900;">قيمة العهدة الأصلية: <b
+                            style="color:var(--primary)" id="s-advAmount">0</b> ج.م</span>
+                    <span style="font-size:0.9rem; font-weight:800; color:var(--text-muted);">تاريخ الصرف: <span
+                            id="s-advDate"></span></span>
+                </div>
+
+                <div class="settlement-container">
+                    <div class="settlement-header">
+                        <h4 style="font-size:1rem; font-weight:900; margin:0;"><i class="bi bi-receipt"></i> فواتير
+                            المصروفات وتوجيه التكلفة</h4>
+                    </div>
+                    <div id="expenses-list"></div>
+                    <button class="btn-add-row" onclick="addExpenseRow()"><i class="bi bi-plus-lg"></i> إضافة فاتورة /
+                        مصروف جديد</button>
+                </div>
+
+                <div class="summary-box">
+                    <div class="summary-row">
+                        <span>إجمالي الفواتير المعتمدة:</span>
+                        <span id="s-totalExp" style="color:var(--danger)">0 ج.م</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>المتبقي (يُرد للخزنة):</span>
+                        <span id="s-remaining" style="color:var(--success)">0 ج.م</span>
+                    </div>
+                </div>
+
+                <div
+                    style="font-size:0.8rem; color:var(--text-muted); margin-top:10px; background:#eff6ff; padding:10px; border-radius:8px; font-weight:800;">
+                    <i class="bi bi-info-circle"></i> عند الاعتماد، سيتم خصم المصروفات مباشرة من أرباح المشاريع المختارة
+                    (مراكز التكلفة)، وإرجاع المبلغ المتبقي لخزينة الشركة.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('settleModal')">إلغاء</button>
+                <button class="btn btn-primary" onclick="confirmSettlement()"><i class="bi bi-check2-all"></i> اعتماد
+                    التسوية والإقفال</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="navbar.js"></script>
+    <script>
+        // 💡 --- Permissions Logic ---
+        const currentUser = JSON.parse(localStorage.getItem('bina_current_user')) || { permissions: { admin: false, actions: {}, keys: [] } };
+        const isAdmin = currentUser.permissions.admin === true;
+        const canAdd = isAdmin || currentUser.permissions.actions.add === true;
+        const canApprove = isAdmin || (currentUser.permissions.keys && currentUser.permissions.keys.includes('act_inv_approve'));
+
+        let employeesDB = JSON.parse(localStorage.getItem('bina_employees')) || [];
+        let accountsDB = JSON.parse(localStorage.getItem('bina_accounts')) || [];
+        let projectsDB = JSON.parse(localStorage.getItem('bina_projects')) || [];
+        let b2cDB = JSON.parse(localStorage.getItem('bina_b2c')) || [];
+        let workAdvancesDB = JSON.parse(localStorage.getItem('bina_work_advances')) || [];
+
+        let projectOptionsHTML = '';
+
+        function init() {
+            // إخفاء زر إنشاء العهدة لو مفيش صلاحية
+            if (!canAdd) {
+                document.getElementById('btnIssueAdv').style.display = 'none';
+            }
+
+            document.getElementById('issue-date').value = new Date().toISOString().split('T')[0];
+
+            // 💡 توحيد خيارات المشاريع B2B و B2C للربط مع مراكز التكلفة
+            projectOptionsHTML = '<optgroup label="المقاولات العامة (B2B)">' + projectsDB.map(p => `<option value="b2b-${p.id}">${p.name}</option>`).join('') + '</optgroup>';
+            projectOptionsHTML += '<optgroup label="تشطيبات الأهالي (B2C)">' + b2cDB.map(p => `<option value="b2c-${p.id}">${p.projectName} (${p.clientName})</option>`).join('') + '</optgroup>';
+
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('advancesBody');
+            let total = 0, pending = 0, settled = 0;
+
+            if (workAdvancesDB.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:40px; color:var(--text-muted); font-weight:800;">لا توجد عهد موقع مسجلة حالياً.</td></tr>`;
+            } else {
+                tbody.innerHTML = workAdvancesDB.map((adv, index) => {
+                    let emp = employeesDB.find(e => e.id === adv.empId);
+                    let empName = emp ? emp.name : 'موظف محذوف';
+
+                    total += adv.amount;
+                    if (adv.status === 'pending') pending += adv.amount;
+                    else settled += adv.amount;
+
+                    let badge = adv.status === 'pending'
+                        ? `<span class="badge bg-warning"><i class="bi bi-hourglass"></i> معلقة</span>`
+                        : `<span class="badge bg-success"><i class="bi bi-check-circle"></i> مسواة</span>`;
+
+                    // 💡 حماية زر التسوية بصلاحية الاعتماد المالي (canApprove)
+                    let actionBtn = '';
+                    if (adv.status === 'pending') {
+                        if (canApprove) {
+                            actionBtn = `<button class="action-btn" onclick="openSettleModal(${adv.id})"><i class="bi bi-calculator"></i> تقديم تسوية</button>`;
+                        } else {
+                            actionBtn = `<button class="action-btn" disabled title="تحتاج صلاحية اعتماد مالي"><i class="bi bi-lock-fill"></i> تقديم تسوية</button>`;
+                        }
+                    } else {
+                        actionBtn = `<button class="action-btn" disabled><i class="bi bi-lock"></i> مقفلة</button>`;
+                    }
+
+                    return `
+                    <tr>
+                        <td style="color:var(--text-muted); font-weight:900;">${index + 1}</td>
+                        <td><b>${empName}</b></td>
+                        <td>${adv.date}</td>
+                        <td><b style="color:var(--primary); font-size:1.05rem;">${adv.amount.toLocaleString()}</b></td>
+                        <td style="font-size:0.85rem; color:var(--text-muted);">${adv.accountName}</td>
+                        <td>${badge}</td>
+                        <td>${actionBtn}</td>
+                    </tr>`;
+                }).reverse().join('');
+            }
+
+            document.getElementById('kpi-total').innerText = total.toLocaleString();
+            document.getElementById('kpi-pending').innerText = pending.toLocaleString();
+            document.getElementById('kpi-settled').innerText = settled.toLocaleString();
+        }
+
+        // ==========================================
+        // 1. إصدار العهدة
+        // ==========================================
+        function openIssueModal() {
+            if (!canAdd) return Swal.fire('عفواً', 'ليس لديك صلاحية صرف عهد جديدة.', 'error');
+            if (employeesDB.length === 0 || accountsDB.length === 0) return Swal.fire('تنبيه', 'تأكد من وجود موظفين وحسابات خزينة مسجلة.', 'warning');
+
+            document.getElementById('issue-emp').innerHTML = employeesDB.map(e => `<option value="${e.id}">${e.name} (${e.jobTitle || 'موظف'})</option>`).join('');
+            document.getElementById('issue-acc').innerHTML = accountsDB.map(a => `<option value="${a.id}" data-bal="${a.balance}">${a.name} (متاح: ${a.balance.toLocaleString()})</option>`).join('');
+            document.getElementById('issue-amount').value = '';
+            document.getElementById('issueModal').classList.add('active');
+        }
+
+        function saveIssueAdvance() {
+            const empId = Number(document.getElementById('issue-emp').value);
+            const accSel = document.getElementById('issue-acc');
+            const accId = Number(accSel.value);
+            const accName = accSel.options[accSel.selectedIndex].text.split(' (')[0];
+            const accBal = Number(accSel.options[accSel.selectedIndex].getAttribute('data-bal'));
+            const amount = Number(document.getElementById('issue-amount').value);
+            const date = document.getElementById('issue-date').value;
+
+            if (!amount || amount <= 0) return Swal.fire('خطأ', 'مبلغ العهدة غير صحيح.', 'error');
+            if (amount > accBal) return Swal.fire('خطأ', 'رصيد الخزينة لا يكفي.', 'error');
+
+            let empName = employeesDB.find(e => e.id === empId)?.name || 'المهندس';
+
+            let acc = accountsDB.find(a => a.id === accId);
+            acc.balance -= amount;
+            localStorage.setItem('bina_accounts', JSON.stringify(accountsDB));
+
+            let financeTx = JSON.parse(localStorage.getItem('bina_finance_tx')) || [];
+            financeTx.push({ id: Date.now(), accountId: accId, type: 'out', amount: amount, desc: `صرف عهدة مهندس: ${empName}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: acc.balance });
+            localStorage.setItem('bina_finance_tx', JSON.stringify(financeTx));
+
+            let advId = Date.now() + 1;
+            workAdvancesDB.push({ id: advId, empId: empId, accountId: accId, accountName: accName, amount: amount, date: date, status: 'pending', expenses: [] });
+            localStorage.setItem('bina_work_advances', JSON.stringify(workAdvancesDB));
+
+            let vouchers = JSON.parse(localStorage.getItem('bina_vouchers_history')) || [];
+            vouchers.push({ id: Date.now() + 2, type: 'صرف', num: 'PV-ADV-' + Math.floor(1000 + Math.random() * 9000), date: date, amount: amount, contact: empName, project: 'عهدة مؤقتة', account: accName, desc: `صرف عهدة موقع (بانتظار التسوية)`, advId: advId });
+            localStorage.setItem('bina_vouchers_history', JSON.stringify(vouchers));
+
+            renderTable(); closeModal('issueModal');
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم صرف وتسجيل العهدة بنجاح', showConfirmButton: false, timer: 2000 });
+        }
+
+        // ==========================================
+        // 2. واجهة تقديم التسوية
+        // ==========================================
+        let currentAdvanceAmount = 0;
+
+        function openSettleModal(advId) {
+            if (!canApprove) return Swal.fire('عفواً', 'تحتاج لصلاحية الاعتماد المالي لتسوية العهد.', 'error');
+
+            let adv = workAdvancesDB.find(a => a.id === advId);
+            let emp = employeesDB.find(e => e.id === adv.empId);
+
+            document.getElementById('s-advId').value = adv.id;
+            document.getElementById('s-accId').value = adv.accountId;
+            document.getElementById('s-empName').innerText = emp?.name || 'المهندس';
+            document.getElementById('s-advAmount').innerText = adv.amount.toLocaleString();
+            document.getElementById('s-advDate').innerText = adv.date;
+
+            currentAdvanceAmount = adv.amount;
+            document.getElementById('expenses-list').innerHTML = '';
+            addExpenseRow(); calcSettlement();
+            document.getElementById('settleModal').classList.add('active');
+        }
+
+        function addExpenseRow() {
+            let rowId = Date.now() + Math.random();
+            let html = `
+                <div class="settlement-row" id="row-${rowId}">
+                    <input type="number" class="form-input exp-amount" placeholder="المبلغ (ج.م)" oninput="calcSettlement()">
+                    <select class="form-input exp-project">
+                        <option value="" disabled selected>-- المشروع الموجه له --</option>
+                        ${projectOptionsHTML}
+                        <option value="general">مصروفات إدارية عامة</option>
+                    </select>
+                    <input type="text" class="form-input exp-desc" placeholder="البيان (فاتورة أسمنت، نثريات...)">
+                    <button class="btn-icon" style="color:var(--danger); border:none; background:transparent; font-size:1.2rem; cursor:pointer;" onclick="document.getElementById('row-${rowId}').remove(); calcSettlement();"><i class="bi bi-trash"></i></button>
+                </div>
+            `;
+            document.getElementById('expenses-list').insertAdjacentHTML('beforeend', html);
+        }
+
+        function calcSettlement() {
+            let totalExp = 0;
+            document.querySelectorAll('.exp-amount').forEach(inp => totalExp += (Number(inp.value) || 0));
+            let remaining = currentAdvanceAmount - totalExp;
+
+            document.getElementById('s-totalExp').innerText = totalExp.toLocaleString() + ' ج.م';
+            document.getElementById('s-remaining').innerText = remaining.toLocaleString() + ' ج.م';
+            document.getElementById('s-remaining').style.color = remaining < 0 ? 'var(--danger)' : 'var(--success)';
+
+            return { totalExp, remaining };
+        }
+
+        function confirmSettlement() {
+            const { totalExp, remaining } = calcSettlement();
+            if (totalExp <= 0) return Swal.fire('خطأ', 'برجاء إدخال الفواتير أولاً.', 'error');
+
+            let isValid = true;
+            let expensesData = [];
+            document.querySelectorAll('.settlement-row').forEach(row => {
+                let amt = Number(row.querySelector('.exp-amount').value);
+                let projId = row.querySelector('.exp-project').value;
+                let desc = row.querySelector('.exp-desc').value;
+                if (!amt || !projId) isValid = false;
+                if (amt > 0) expensesData.push({ amount: amt, projectId: projId, desc: desc || 'نثريات موقع' });
+            });
+
+            if (!isValid) return Swal.fire('خطأ', 'أكمل بيانات كل الفواتير والمشاريع الموجهة إليها.', 'error');
+
+            Swal.fire({
+                title: 'اعتماد التسوية وإقفال العهدة؟',
+                text: remaining > 0 ? `سيتم إرجاع مبلغ ${remaining.toLocaleString()} ج.م إلى خزينة الشركة وتوجيه الباقي لمراكز تكلفة المشاريع.` : 'تم استهلاك العهدة بالكامل وتوجيهها لمراكز التكلفة.',
+                icon: 'question', showCancelButton: true, confirmButtonText: 'نعم، اعتماد', cancelButtonText: 'تراجع'
+            }).then((result) => {
+                if (result.isConfirmed) processSettlement(expensesData, remaining);
+            });
+        }
+
+        // ==========================================
+        // 3. المحرك المحاسبي لإقفال العهدة + 💡 توجيه التكلفة للمشاريع
+        // ==========================================
+        function processSettlement(expensesData, remaining) {
+            let advId = Number(document.getElementById('s-advId').value);
+            let adv = workAdvancesDB.find(a => a.id === advId);
+            let empName = employeesDB.find(e => e.id === adv.empId)?.name || 'المهندس';
+
+            adv.status = 'settled';
+            adv.expenses = expensesData;
+            adv.settleDate = new Date().toISOString().split('T')[0];
+            localStorage.setItem('bina_work_advances', JSON.stringify(workAdvancesDB));
+
+            let vouchers = JSON.parse(localStorage.getItem('bina_vouchers_history')) || [];
+            let financeTx = JSON.parse(localStorage.getItem('bina_finance_tx')) || [];
+
+            // مسح السند المؤقت
+            vouchers = vouchers.filter(v => v.advId !== advId);
+
+            // إرجاع الفلوس المتبقية للخزنة وتسجيلها
+            if (remaining > 0) {
+                let accId = Number(document.getElementById('s-accId').value);
+                let acc = accountsDB.find(a => a.id === accId);
+                if (acc) {
+                    acc.balance += remaining;
+                    localStorage.setItem('bina_accounts', JSON.stringify(accountsDB));
+
+                    vouchers.push({
+                        id: Date.now(), type: 'قبض', num: 'RV-RET-' + Math.floor(1000 + Math.random() * 9000),
+                        date: adv.settleDate, amount: remaining, contact: empName, project: 'مرتجع عهد',
+                        account: acc.name, desc: `متبقي من عهدة (تم إرجاعه للخزنة)`
+                    });
+
+                    financeTx.push({
+                        id: Date.now() + 1, accountId: acc.id, type: 'in', amount: remaining,
+                        desc: `توريد متبقي عهدة من: ${empName}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: acc.balance
+                    });
+                    localStorage.setItem('bina_finance_tx', JSON.stringify(financeTx));
+                }
+            }
+
+            // 💡 توجيه التكلفة لمراكز تكلفة المشاريع (B2B و B2C)
+            expensesData.forEach((exp, idx) => {
+                let projName = 'غير محدد';
+                const costDesc = `تسوية عهدة (${empName}): ${exp.desc}`;
+
+                if (exp.projectId === 'general') {
+                    projName = 'مصروفات إدارية عامة';
+                }
+                else if (exp.projectId.startsWith('b2b-')) {
+                    let pId = exp.projectId.replace('b2b-', '');
+                    let proj = projectsDB.find(p => p.id == pId);
+                    if (proj) {
+                        projName = proj.name;
+                        if (!proj.costCenters) proj.costCenters = [];
+                        let cc = proj.costCenters.find(c => c.name === 'عهد وتسويات موقع');
+                        if (!cc) { cc = { id: Date.now() + idx, name: 'عهد وتسويات موقع', allocated: 0, expenses: [] }; proj.costCenters.push(cc); }
+                        if (!cc.expenses) cc.expenses = [];
+                        cc.expenses.push({ id: Date.now() + Math.random(), amount: exp.amount, date: adv.settleDate, desc: costDesc, accId: adv.accountId, accName: adv.accountName });
+                    }
+                }
+                else if (exp.projectId.startsWith('b2c-')) {
+                    let pId = exp.projectId.replace('b2c-', '');
+                    let b2cProj = b2cDB.find(p => p.id == pId);
+                    if (b2cProj) {
+                        projName = b2cProj.projectName;
+                        if (!b2cProj.costCenters) b2cProj.costCenters = [];
+                        let cc = b2cProj.costCenters.find(c => c.name === 'عهد وتسويات موقع');
+                        if (!cc) { cc = { id: Date.now() + idx, name: 'عهد وتسويات موقع', allocated: 0, expenses: [] }; b2cProj.costCenters.push(cc); }
+                        if (!cc.expenses) cc.expenses = [];
+                        cc.expenses.push({ id: Date.now() + Math.random(), amount: exp.amount, date: adv.settleDate, desc: costDesc, accId: adv.accountId, accName: adv.accountName });
+                    }
+                }
+
+                // تسجيل فاتورة المصروف في سجل السندات
+                vouchers.push({
+                    id: Date.now() + 100 + idx, type: 'صرف', num: 'PV-EXP-' + Math.floor(1000 + Math.random() * 9000),
+                    date: adv.settleDate, amount: exp.amount, contact: empName, project: projName,
+                    account: adv.accountName, desc: exp.desc
+                });
+            });
+
+            // تحديث قواعد البيانات بعد توجيه التكلفة
+            localStorage.setItem('bina_projects', JSON.stringify(projectsDB));
+            localStorage.setItem('bina_b2c', JSON.stringify(b2cDB));
+            localStorage.setItem('bina_vouchers_history', JSON.stringify(vouchers));
+
+            renderTable();
+            closeModal('settleModal');
+
+            Swal.fire('نجاح التسوية', remaining > 0 ? `تم اعتماد الفواتير وإرجاع ${remaining.toLocaleString()} للخزنة، وتحميل التكلفة على المشاريع.` : 'تم إقفال العهدة بالكامل وتوجيه التكلفة للمشاريع بنجاح.', 'success');
+        }
+
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        window.onload = init;
+    </script>
+</body>
+
+</html>

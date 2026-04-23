@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | تشطيبات الأهالي (B2C)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --blue: #2563eb;
+            --gold: #d4af37;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --border: #cbd5e1;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .page-header h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-mini {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .sidebar {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .search-box {
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border);
+            background: white;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Cairo';
+            outline: none;
+        }
+
+        .search-box input:focus {
+            border-color: var(--blue);
+        }
+
+        .project-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .project-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            border-right: 4px solid transparent;
+        }
+
+        .project-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-color: var(--blue);
+        }
+
+        .project-card.active {
+            border-right-color: var(--blue);
+            background: #eff6ff;
+            border-color: var(--blue);
+        }
+
+        .project-card h3 {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .project-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .project-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px dashed var(--border);
+            padding-top: 10px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 900;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #065f46;
+        }
+
+        .status-closed {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .workspace {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .ws-header {
+            padding: 25px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            background: #f8fafc;
+        }
+
+        .ws-title h2 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .ws-title p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            display: flex;
+            gap: 15px;
+        }
+
+        .tabs {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 0 25px;
+            gap: 25px;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 15px 5px;
+            font-weight: 900;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: var(--blue);
+        }
+
+        .tab.active {
+            color: var(--blue);
+            border-bottom-color: var(--blue);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 25px;
+            flex: 1;
+            overflow-y: auto;
+            background: #fcfcfc;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .kpi-box {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.01);
+        }
+
+        .kpi-box span {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .kpi-box b {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .section-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-toolbar h3 {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        th {
+            background: #f1f5f9;
+            padding: 15px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 900;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .swal2-popup {
+            font-family: 'Cairo', sans-serif !important;
+            border-radius: 16px !important;
+        }
+
+        .swal-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        .swal-input-group label {
+            font-size: 0.85rem;
+            font-weight: 900;
+            color: var(--text-muted);
+        }
+
+        .swal2-input,
+        .swal2-select,
+        .swal2-textarea {
+            width: 100% !important;
+            margin: 0 !important;
+            font-size: 0.95rem !important;
+            border-radius: 8px !important;
+            border: 1px solid var(--border) !important;
+            font-weight: 700 !important;
+            font-family: 'Cairo', sans-serif !important;
+            outline: none;
+        }
+
+        .swal2-input:focus,
+        .swal2-select:focus,
+        .swal2-textarea:focus {
+            border-color: var(--blue) !important;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+    <main class="main-wrapper">
+        <header class="page-header">
+            <h1><i class="bi bi-house-heart-fill" style="color:var(--blue)"></i> إدارة عقود التشطيبات (B2C)</h1>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-outline" onclick="window.print()"><i class="bi bi-printer"></i> طباعة
+                    التقرير</button>
+                <button class="btn btn-primary" onclick="openProjectModal()"><i class="bi bi-plus-lg"></i> إنشاء عقد
+                    تشطيب جديد</button>
+            </div>
+        </header>
+
+        <div class="layout-grid">
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <span>العقود والوحدات</span>
+                    <b id="proj-count" style="color:var(--blue); font-size:1.2rem;">0</b>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="searchBox" placeholder="بحث باسم العميل أو المشروع..."
+                        oninput="renderList()">
+                </div>
+                <div class="project-list" id="projectList"></div>
+            </div>
+
+            <div class="workspace" id="workspace">
+                <div
+                    style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--text-muted);">
+                    <i class="bi bi-house-door" style="font-size: 6rem; margin-bottom: 20px; opacity:0.2;"></i>
+                    <h2 style="font-weight:900; color:var(--text-main);">الرجاء اختيار وحدة من القائمة</h2>
+                    <p style="font-weight:700;">لعرض المقايسات، مراكز التكلفة، الدفعات، والأرباح</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="navbar.js"></script>
+    <script>
+        // 💡 1. دالة الهجرة الذكية (Data Migration & NaN Fix)
+        let b2cDB = JSON.parse(localStorage.getItem('bina_b2c')) || [];
+        b2cDB.forEach(p => {
+            // توحيد المصفوفات والمسميات
+            if (!p.boq) p.boq = [];
+            if (!p.payments) p.payments = [];
+
+            // نقل الـ items القديمة لـ costCenters الجديدة بأمان
+            if (!p.costCenters) {
+                p.costCenters = [];
+                if (p.items && Array.isArray(p.items)) {
+                    p.items.forEach(oldItem => {
+                        p.costCenters.push({
+                            id: oldItem.id,
+                            name: oldItem.name,
+                            allocated: Number(oldItem.allocated || 0),
+                            expenses: oldItem.expenses || []
+                        });
+                    });
+                }
+            }
+
+            // تنظيف أي مصاريف تالفة جوه الـ costCenters
+            p.costCenters.forEach(cc => {
+                if (!cc.expenses) cc.expenses = [];
+                cc.expenses.forEach(exp => {
+                    exp.amount = Number(exp.amount || 0); // حماية ضد الـ NaN
+                });
+            });
+        });
+        localStorage.setItem('bina_b2c', JSON.stringify(b2cDB));
+
+        let accountsDB = JSON.parse(localStorage.getItem('bina_accounts')) || [];
+        let financeTxDB = JSON.parse(localStorage.getItem('bina_finance_tx')) || [];
+        let activeProjId = null;
+
+        // 🔐 صلاحيات الحذف (مستقلة عن canAdd)
+        const _b2cUser = JSON.parse(localStorage.getItem('bina_current_user')) || { permissions: { admin: false, actions: {}, keys: [] } };
+        const _isAdmin = _b2cUser.permissions.admin === true;
+        const canAdd = _isAdmin || _b2cUser.permissions.actions.add === true;
+        const canDelete = _isAdmin || _b2cUser.permissions.actions.delete === true;
+
+        function saveDB() {
+            localStorage.setItem('bina_b2c', JSON.stringify(b2cDB));
+            renderList();
+            if (activeProjId) renderWorkspace();
+        }
+
+        function saveFinanceDB() {
+            localStorage.setItem('bina_accounts', JSON.stringify(accountsDB));
+            localStorage.setItem('bina_finance_tx', JSON.stringify(financeTxDB));
+        }
+
+        // ====================================================================================
+        // 2. القائمة الجانبية (Sidebar)
+        // ====================================================================================
+        function renderList() {
+            const list = document.getElementById('projectList');
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase().trim();
+
+            let filteredDB = b2cDB;
+            if (searchTerm) {
+                filteredDB = b2cDB.filter(p =>
+                    p.projectName.toLowerCase().includes(searchTerm) ||
+                    p.clientName.toLowerCase().includes(searchTerm) ||
+                    (p.clientPhone && p.clientPhone.includes(searchTerm))
+                );
+            }
+
+            document.getElementById('proj-count').innerText = filteredDB.length;
+
+            if (filteredDB.length === 0) {
+                list.innerHTML = '<div style="text-align:center; padding:30px; font-weight:800; color:var(--text-muted);">لا توجد عقود مطابقة.</div>';
+                return;
+            }
+
+            list.innerHTML = filteredDB.map(p => `
+                <div class="project-card ${p.id === activeProjId ? 'active' : ''}" onclick="selectProject(${p.id})">
+                    <h3>${p.projectName}</h3>
+                    <p><i class="bi bi-person-fill"></i> ${p.clientName} ${p.clientPhone ? `(${p.clientPhone})` : ''}</p>
+                    <div class="project-card-footer">
+                        <b style="color:var(--primary); font-size:0.95rem;">${Number(p.value || 0).toLocaleString()} ج.م</b>
+                        <span class="status-badge ${p.status === 'جاري العمل' ? 'status-active' : 'status-closed'}">${p.status}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectProject(id) { activeProjId = id; renderList(); renderWorkspace(); }
+
+        // ====================================================================================
+        // 3. مساحة العمل (Workspace)
+        // ====================================================================================
+        function renderWorkspace() {
+            const p = b2cDB.find(x => x.id === activeProjId);
+            if (!p) return;
+
+            // حسابات آمنة 100%
+            let totalExpenses = 0;
+            if (p.costCenters) {
+                p.costCenters.forEach(cc => {
+                    if (cc.expenses) cc.expenses.forEach(exp => totalExpenses += Number(exp.amount || 0));
+                });
+            }
+
+            let totalPayments = 0;
+            if (p.payments) p.payments.forEach(pay => totalPayments += Number(pay.amount || 0));
+
+            let totalBOQ = 0;
+            if (p.boq) p.boq.forEach(b => totalBOQ += (Number(b.qty || 0) * Number(b.price || 0)));
+
+            let contractValue = Number(p.value || 0);
+            let profit = totalPayments - totalExpenses; // السيولة النقدية
+            let expectedProfit = contractValue - totalExpenses; // الربح الدفتري
+
+            document.getElementById('workspace').innerHTML = `
+                <div class="ws-header">
+                    <div class="ws-title">
+                        <h2>${p.projectName}</h2>
+                        <p>
+                            <span><i class="bi bi-person-vcard"></i> العميل: <b>${p.clientName}</b></span>
+                            <span><i class="bi bi-telephone"></i> <b>${p.clientPhone || 'غير مسجل'}</b></span>
+                            <span><i class="bi bi-calendar-check"></i> التعاقد: <b>${p.startDate || p.date || '-'}</b></span>
+                        </p>
+                        ${p.notes ? `<div style="margin-top:10px; font-size:0.85rem; color:var(--warning); background:#fffbeb; padding:8px 12px; border-radius:6px; border:1px solid #fde68a;"><i class="bi bi-exclamation-triangle"></i> <b>ملاحظات:</b> ${p.notes}</div>` : ''}
+                    </div>
+                    <div style="display:flex; gap:10px; flex-direction:column; align-items:flex-end;">
+                        <button class="btn btn-outline" onclick="openProjectModal(${p.id})"><i class="bi bi-pencil-square"></i> تعديل بيانات العقد</button>
+                        <button class="btn btn-danger btn-mini" onclick="deleteProject(${p.id})"><i class="bi bi-trash"></i> حذف العقد بالكامل</button>
+                    </div>
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab(this, 'tab-overview')"><i class="bi bi-speedometer2"></i> المؤشرات (P&L)</div>
+                    <div class="tab" onclick="switchTab(this, 'tab-boq')"><i class="bi bi-list-columns-reverse"></i> المقايسة (BOQ)</div>
+                    <div class="tab" onclick="switchTab(this, 'tab-expenses')"><i class="bi bi-cash-coin"></i> مراكز التكلفة (المصروفات)</div>
+                    <div class="tab" onclick="switchTab(this, 'tab-payments')"><i class="bi bi-safe2"></i> الدفعات والتحصيلات</div>
+                </div>
+
+                <div id="tab-overview" class="tab-content active">
+                    <div class="section-toolbar"><h3>الملخص المالي للمشروع</h3></div>
+                    <div class="kpi-grid">
+                        <div class="kpi-box" style="border-left: 4px solid var(--blue);">
+                            <span>قيمة العقد (المقايسة المعتمدة)</span><b style="color:var(--blue);">${contractValue.toLocaleString()} ج.م</b>
+                        </div>
+                        <div class="kpi-box" style="border-left: 4px solid var(--danger);">
+                            <span>إجمالي التكلفة المنفذة (المصروفات)</span><b style="color:var(--danger);">${totalExpenses.toLocaleString()} ج.م</b>
+                        </div>
+                        <div class="kpi-box" style="border-left: 4px solid var(--success);">
+                            <span>إجمالي المحصل من العميل</span><b style="color:var(--success);">${totalPayments.toLocaleString()} ج.م</b>
+                        </div>
+                        <div class="kpi-box" style="border-left: 4px solid var(--warning);">
+                            <span>المتبقي على العميل (المديونية)</span><b style="color:var(--warning);">${(contractValue - totalPayments).toLocaleString()} ج.م</b>
+                        </div>
+                        <div class="kpi-box" style="border-left: 4px solid var(--primary);">
+                            <span>صافي السيولة النقدية (الربح الفعلي)</span>
+                            <b style="color:${profit >= 0 ? 'var(--success)' : 'var(--danger)'};" dir="ltr">${profit.toLocaleString()} ج.م</b>
+                        </div>
+                        <div class="kpi-box" style="border-left: 4px solid var(--gold);">
+                            <span>الربح الدفتري المتوقع</span>
+                            <b style="color:${expectedProfit >= 0 ? 'var(--primary)' : 'var(--danger)'};" dir="ltr">${expectedProfit.toLocaleString()} ج.م</b>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-boq" class="tab-content">${renderBOQTab(p, totalBOQ)}</div>
+                <div id="tab-expenses" class="tab-content">${renderExpensesTab(p, totalExpenses)}</div>
+                <div id="tab-payments" class="tab-content">${renderPaymentsTab(p, totalPayments)}</div>
+            `;
+        }
+
+        function switchTab(btnElem, tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btnElem.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // ====================================================================================
+        // 4. المقايسة (BOQ Logic)
+        // ====================================================================================
+        function renderBOQTab(p, totalBOQ) {
+            let boqItems = p.boq || [];
+            let rows = boqItems.length === 0 ? '<tr><td colspan="7" style="text-align:center; padding:30px; color:var(--text-muted); font-weight:900;">لم يتم إدراج بنود مقايسة.</td></tr>' : boqItems.map((b, i) => `
+                <tr>
+                    <td>${i + 1}</td><td><b>${b.item}</b></td><td>${b.unit}</td><td>${b.qty}</td>
+                    <td>${Number(b.price || 0).toLocaleString()}</td>
+                    <td style="color:var(--primary); font-weight:900;">${(Number(b.qty || 0) * Number(b.price || 0)).toLocaleString()}</td>
+                    <td><button class="btn btn-danger btn-mini" onclick="deleteBOQ(${b.id})"><i class="bi bi-trash"></i></button></td>
+                </tr>
+            `).join('');
+
+            return `
+                <div class="section-toolbar">
+                    <h3>جدول الكميات والمواصفات (BOQ)</h3>
+                    <div style="display:flex; gap:15px; align-items:center;">
+                        <span style="font-weight:900; background:var(--bg); padding:8px 15px; border-radius:8px; border:1px solid var(--border);">إجمالي المقايسة: <span style="color:var(--success);">${totalBOQ.toLocaleString()} ج.م</span></span>
+                        <button class="btn btn-primary" onclick="addBOQ()"><i class="bi bi-plus-lg"></i> إضافة بند أعمال</button>
+                    </div>
+                </div>
+                <table>
+                    <thead><tr><th>م</th><th>بيان الأعمال</th><th>الوحدة</th><th>الكمية</th><th>الفئة (ج.م)</th><th>الإجمالي</th><th></th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        async function addBOQ() {
+            const { value: form } = await Swal.fire({
+                title: 'إضافة بند مقايسة',
+                html: `
+                    <div class="swal-input-group"><label>بيان الأعمال</label><input id="b-item" class="swal2-input" placeholder="مثال: توريد وتركيب سيراميك"></div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="swal-input-group"><label>الوحدة</label><input id="b-unit" class="swal2-input" placeholder="مثال: م2"></div>
+                        <div class="swal-input-group"><label>الكمية</label><input id="b-qty" type="number" class="swal2-input" value="1"></div>
+                    </div>
+                    <div class="swal-input-group"><label>سعر الوحدة</label><input id="b-price" type="number" class="swal2-input" placeholder="0"></div>
+                `,
+                preConfirm: () => ({ item: document.getElementById('b-item').value, unit: document.getElementById('b-unit').value, qty: Number(document.getElementById('b-qty').value || 0), price: Number(document.getElementById('b-price').value || 0) })
+            });
+
+            if (form && form.item) {
+                const p = b2cDB.find(x => x.id === activeProjId);
+                p.boq.push({ id: Date.now(), ...form });
+                saveDB();
+            }
+        }
+
+        function deleteBOQ(id) { const p = b2cDB.find(x => x.id === activeProjId); p.boq = p.boq.filter(b => b.id !== id); saveDB(); }
+
+        // ====================================================================================
+        // 5. التكاليف والمصروفات (Cost Centers Logic)
+        // ====================================================================================
+        function renderExpensesTab(p, totalExpenses) {
+            let ccArray = p.costCenters || [];
+            let rows = ccArray.length === 0 ? '<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted); font-weight:900;">لا توجد مراكز تكلفة مسجلة.</td></tr>' : ccArray.map((c, i) => {
+                let expTotal = 0;
+                if (c.expenses && Array.isArray(c.expenses)) {
+                    expTotal = c.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+                }
+                let allocatedVal = Number(c.allocated || 0);
+
+                return `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td><b style="color:var(--blue); font-size:1.05rem; cursor:pointer;" onclick="viewCCExpenses(${c.id})">${c.name} <i class="bi bi-box-arrow-up-right" style="font-size:0.7rem;"></i></b></td>
+                    <td>${allocatedVal.toLocaleString()}</td>
+                    <td style="color:var(--danger); font-weight:900; font-size:1.05rem;">${expTotal.toLocaleString()}</td>
+                    <td><button class="btn btn-success btn-mini" onclick="addExpense(${c.id})"><i class="bi bi-plus"></i> صرف نقدية</button></td>
+                    <td><button class="btn btn-danger btn-mini" onclick="deleteCostCenter(${c.id})"><i class="bi bi-trash"></i></button></td>
+                </tr>
+                `;
+            }).join('');
+
+            let safeTotalExp = Number(totalExpenses || 0);
+
+            return `
+                <div class="section-toolbar">
+                    <h3>مراكز التكلفة والمصروفات الفعلية</h3>
+                    <div style="display:flex; gap:15px; align-items:center;">
+                        <span style="font-weight:900; background:var(--bg); padding:8px 15px; border-radius:8px; border:1px solid var(--border);">إجمالي المنصرف: <span style="color:var(--danger);">${safeTotalExp.toLocaleString()} ج.م</span></span>
+                        <button class="btn btn-primary" onclick="addCostCenter()"><i class="bi bi-folder-plus"></i> إضافة مركز تكلفة</button>
+                    </div>
+                </div>
+                <table>
+                    <thead><tr><th>م</th><th>مركز التكلفة</th><th>الموازنة التقديرية</th><th>المنصرف الفعلي</th><th>عمليات النقدية</th><th></th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        async function addCostCenter() {
+            const { value: form } = await Swal.fire({
+                title: 'إضافة مركز تكلفة',
+                html: `<div class="swal-input-group"><label>اسم المركز</label><input id="cc-name" class="swal2-input" placeholder="مثال: مصنعيات، خامات..."></div>
+                       <div class="swal-input-group"><label>الميزانية التقديرية</label><input id="cc-alloc" type="number" class="swal2-input" value="0"></div>`,
+                preConfirm: () => ({ name: document.getElementById('cc-name').value, allocated: Number(document.getElementById('cc-alloc').value || 0) })
+            });
+
+            if (form && form.name) {
+                const p = b2cDB.find(x => x.id === activeProjId);
+                p.costCenters.push({ id: Date.now(), ...form, expenses: [] });
+                saveDB();
+            }
+        }
+
+        function deleteCostCenter(id) {
+            Swal.fire({ title: 'تحذير!', text: 'سيتم مسح المركز بكل مصروفاته ولن يمكن استرجاعها.', icon: 'error', showCancelButton: true, confirmButtonText: 'نعم، احذف' }).then(r => {
+                if (r.isConfirmed) { const p = b2cDB.find(x => x.id === activeProjId); p.costCenters = p.costCenters.filter(c => c.id !== id); saveDB(); }
+            });
+        }
+
+        async function addExpense(ccId) {
+            if (accountsDB.length === 0) return Swal.fire('خطأ', 'قم بإضافة خزائن في الإدارة المالية أولاً', 'error');
+            const p = b2cDB.find(x => x.id === activeProjId);
+            const cc = p.costCenters.find(c => c.id === ccId);
+
+            let accOptions = accountsDB.map(a => `<option value="${a.id}" data-bal="${a.balance}">${a.name} (متاح: ${a.balance.toLocaleString()})</option>`).join('');
+
+            const { value: form } = await Swal.fire({
+                title: `صرف نقدية لـ: ${cc.name}`,
+                html: `
+                    <div class="swal-input-group"><label>التاريخ</label><input id="e-date" type="date" class="swal2-input" value="${new Date().toISOString().split('T')[0]}"></div>
+                    <div class="swal-input-group"><label>المبلغ (ج.م)</label><input id="e-amount" type="number" class="swal2-input" placeholder="0"></div>
+                    <div class="swal-input-group"><label>سحب من الخزينة</label><select id="e-acc" class="swal2-select">${accOptions}</select></div>
+                    <div class="swal-input-group"><label>البيان / الوصف</label><textarea id="e-desc" class="swal2-textarea" rows="2" placeholder="اكتب التفاصيل..."></textarea></div>
+                `,
+                preConfirm: () => {
+                    const accSelect = document.getElementById('e-acc');
+                    const bal = Number(accSelect.options[accSelect.selectedIndex].getAttribute('data-bal'));
+                    const amount = Number(document.getElementById('e-amount').value);
+                    if (!amount || amount <= 0) { Swal.showValidationMessage('مبلغ غير صحيح'); return false; }
+                    if (amount > bal) { Swal.showValidationMessage('رصيد الخزينة لا يكفي'); return false; }
+                    return { date: document.getElementById('e-date').value, amount: amount, desc: document.getElementById('e-desc').value, accId: Number(accSelect.value), accName: accSelect.options[accSelect.selectedIndex].text.split(' (')[0] };
+                }
+            });
+
+            if (form) {
+                let acc = accountsDB.find(a => a.id === form.accId);
+                acc.balance -= form.amount;
+                const expId = Date.now();
+                financeTxDB.push({ id: expId, accountId: form.accId, type: 'out', amount: form.amount, desc: `تشطيبات (${p.projectName}): ${form.desc}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: acc.balance, costCenter: 'b2c', targetId: p.id });
+                
+                // ✅ إنشاء سند صرف في vouchers_history
+                let vouchersDB = JSON.parse(localStorage.getItem('bina_vouchers_history')) || [];
+                let vNum = 'PV-' + new Date().getFullYear().toString().slice(-2) + '-' + String(vouchersDB.filter(v => v.type === 'صرف').length + 1).padStart(4, '0');
+                // التحقق من عدم تكرار الرقم
+                while (vouchersDB.find(v => v.num === vNum)) { vNum = vNum + 'X'; }
+                vouchersDB.push({ id: expId + 2, type: 'صرف', num: vNum, date: form.date, amount: form.amount, contact: p.clientName, project: p.projectName, account: form.accName, desc: `تشطيبات – ${cc.name}: ${form.desc}`, sourceType: 'b2c', sourceId: p.id });
+                localStorage.setItem('bina_vouchers_history', JSON.stringify(vouchersDB));
+                
+                cc.expenses.push({ id: expId + 1, amount: form.amount, date: form.date, desc: form.desc, accId: form.accId, accName: form.accName });
+                saveFinanceDB(); saveDB();
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم الصرف بنجاح', showConfirmButton: false, timer: 1500 });
+            }
+        }
+
+        function viewCCExpenses(ccId) {
+            const p = b2cDB.find(x => x.id === activeProjId); const cc = p.costCenters.find(c => c.id === ccId);
+            let rows = cc.expenses && cc.expenses.length > 0 ? [...cc.expenses].reverse().map(e => `
+                <tr>
+                    <td style="font-size:0.8rem; white-space:nowrap;">${e.date}</td>
+                    <td style="color:var(--danger); font-weight:900;">${Number(e.amount).toLocaleString()}</td>
+                    <td style="font-size:0.8rem;">${e.accName || 'تسوية (مخازن)'}</td>
+                    <td>${e.desc}</td>
+                    <td><button class="btn btn-danger btn-mini" onclick="deleteExpense(${ccId}, ${e.id}, ${e.amount}, ${e.accId || null})"><i class="bi bi-trash"></i></button></td>
+                </tr>
+            `).join('') : '<tr><td colspan="5" style="text-align:center;">لا توجد حركات</td></tr>';
+
+            Swal.fire({
+                title: `تفاصيل مصروفات: ${cc.name}`, width: 800,
+                html: `<div style="max-height:400px; overflow-y:auto;"><table><thead><tr><th>التاريخ</th><th>المبلغ</th><th>الخزينة/المصدر</th><th>البيان</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`,
+                showConfirmButton: false, showCloseButton: true
+            });
+        }
+
+        function deleteExpense(ccId, expId, amount, accId) {
+            // 🔐 التحقق من صلاحية الحذف
+            if (!canDelete) return Swal.fire('رفض', 'ليس لديك صلاحية حذف المصروفات', 'error');
+            Swal.fire({ title: 'حذف المصروف؟', text: 'سيتم مسح المصروف وعكس حركته في الخزينة.', icon: 'warning', showCancelButton: true, confirmButtonText: 'نعم، استرجاع' }).then(r => {
+                if (r.isConfirmed) {
+                    const p = b2cDB.find(x => x.id === activeProjId);
+                    const cc = p.costCenters.find(c => c.id === ccId);
+                    if (accId) {
+                        let acc = accountsDB.find(a => a.id === accId);
+                        if (acc) {
+                            acc.balance += amount;
+                            // ✅ إضافة قيد عكسي في finance_tx مع وصف واضح
+                            financeTxDB.push({ id: Date.now(), accountId: accId, type: 'in', amount: amount, desc: `عكس مصروف – تشطيبات (${p.projectName}) / ${cc.name}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: acc.balance, isReversal: true });
+                            saveFinanceDB();
+                        }
+                    }
+                    cc.expenses = cc.expenses.filter(e => e.id !== expId);
+                    saveDB(); Swal.close(); viewCCExpenses(ccId);
+                }
+            });
+        }
+
+        // ====================================================================================
+        // 6. التحصيلات (Payments Logic)
+        // ====================================================================================
+        function renderPaymentsTab(p, totalPayments) {
+            let payments = p.payments || [];
+            let rows = payments.length === 0 ? '<tr><td colspan="6" style="text-align:center; padding:30px; color:var(--text-muted); font-weight:900;">لم يتم تسجيل دفعات.</td></tr>' : [...payments].reverse().map((pay, i) => `
+                <tr>
+                    <td>${payments.length - i}</td>
+                    <td>${pay.date}</td>
+                    <td style="color:var(--success); font-weight:900; font-size:1.1rem;">${Number(pay.amount).toLocaleString()}</td>
+                    <td>${pay.method} <br><small style="color:var(--text-muted)">${pay.accName || '-'}</small></td>
+                    <td>${pay.desc}</td>
+                    <td><button class="btn btn-danger btn-mini" onclick="deletePayment(${pay.id}, ${pay.amount}, ${pay.accId})"><i class="bi bi-trash"></i></button></td>
+                </tr>
+            `).join('');
+
+            let safeTotalPay = Number(totalPayments || 0);
+
+            return `
+                <div class="section-toolbar">
+                    <h3>سجل التحصيلات والدفعات من العميل</h3>
+                    <div style="display:flex; gap:15px; align-items:center;">
+                        <span style="font-weight:900; background:var(--bg); padding:8px 15px; border-radius:8px; border:1px solid var(--border);">إجمالي المحصل: <span style="color:var(--success);">${safeTotalPay.toLocaleString()} ج.م</span></span>
+                        <button class="btn btn-success" onclick="addPayment()"><i class="bi bi-plus-lg"></i> تسجيل دفعة</button>
+                    </div>
+                </div>
+                <table>
+                    <thead><tr><th>م</th><th>تاريخ التحصيل</th><th>المبلغ المحصل</th><th>الطريقة / الخزينة</th><th>البيان</th><th></th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        async function addPayment() {
+            if (accountsDB.length === 0) return Swal.fire('خطأ', 'قم بإضافة خزائن في الإدارة المالية أولاً', 'error');
+            const p = b2cDB.find(x => x.id === activeProjId);
+            let accOptions = accountsDB.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+
+            const { value: form } = await Swal.fire({
+                title: 'تسجيل دفعة محصلة',
+                html: `
+                    <div class="swal-input-group"><label>تاريخ التحصيل</label><input id="py-date" type="date" class="swal2-input" value="${new Date().toISOString().split('T')[0]}"></div>
+                    <div class="swal-input-group"><label>المبلغ (ج.م)</label><input id="py-amount" type="number" class="swal2-input" placeholder="0"></div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="swal-input-group"><label>طريقة الدفع</label><select id="py-method" class="swal2-select"><option>كاش</option><option>تحويل بنكي</option><option>شيك</option></select></div>
+                        <div class="swal-input-group"><label>إيداع في الخزينة</label><select id="py-acc" class="swal2-select">${accOptions}</select></div>
+                    </div>
+                    <div class="swal-input-group"><label>البيان / الوصف</label><input id="py-desc" class="swal2-input" placeholder="دفعة مقدمة، استكمال دفعة..."></div>
+                `,
+                preConfirm: () => {
+                    const amount = Number(document.getElementById('py-amount').value);
+                    if (!amount || amount <= 0) { Swal.showValidationMessage('مبلغ غير صحيح'); return false; }
+                    const accSelect = document.getElementById('py-acc');
+                    return { date: document.getElementById('py-date').value, amount: amount, method: document.getElementById('py-method').value, desc: document.getElementById('py-desc').value, accId: Number(accSelect.value), accName: accSelect.options[accSelect.selectedIndex].text };
+                }
+            });
+
+            if (form) {
+                let acc = accountsDB.find(a => a.id === form.accId);
+                acc.balance += form.amount;
+                financeTxDB.push({ id: Date.now(), accountId: form.accId, type: 'in', amount: form.amount, desc: `تحصيل من عميل (${p.clientName}): ${form.desc}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: acc.balance, costCenter: 'b2c', targetId: p.id });
+                p.payments.push({ id: Date.now() + 2, ...form });
+                saveFinanceDB(); saveDB();
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم التحصيل والإيداع', showConfirmButton: false, timer: 1500 });
+            }
+        }
+
+        function deletePayment(payId, amount, accId) {
+            Swal.fire({ title: 'إلغاء التحصيل؟', text: 'سيتم مسح الدفعة وخصم المبلغ من الخزينة التي أودع بها.', icon: 'warning', showCancelButton: true, confirmButtonText: 'نعم، إلغاء' }).then(r => {
+                if (r.isConfirmed) {
+                    const p = b2cDB.find(x => x.id === activeProjId);
+                    if (accId) {
+                        let acc = accountsDB.find(a => a.id === accId);
+                        if (acc) {
+                            acc.balance -= amount;
+                            financeTxDB.push({ id: Date.now(), accountId: accId, type: 'out', amount: amount, desc: `إلغاء دفعة محصلة: عميل (${p.clientName})`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: acc.balance });
+                            saveFinanceDB();
+                        }
+                    }
+                    p.payments = p.payments.filter(pay => pay.id !== payId); saveDB();
+                }
+            });
+        }
+
+        // ====================================================================================
+        // 7. إدارة بيانات العقد الأساسية
+        // ====================================================================================
+        async function openProjectModal(id = null) {
+            let p = id ? b2cDB.find(x => x.id === id) : { projectName: '', clientName: '', clientPhone: '', value: '', startDate: '', notes: '', status: 'جاري العمل' };
+            const { value: form } = await Swal.fire({
+                title: id ? 'تعديل بيانات العقد' : 'إنشاء عقد تشطيب جديد',
+                html: `
+                    <div class="swal-input-group"><label>اسم الوحدة / المشروع <span style="color:red">*</span></label><input id="f-name" class="swal2-input" placeholder="مثال: شقة 12 عمارة 5 التجمع" value="${p.projectName}"></div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="swal-input-group"><label>اسم العميل المالك</label><input id="f-client" class="swal2-input" placeholder="اسم العميل" value="${p.clientName}"></div>
+                        <div class="swal-input-group"><label>رقم الهاتف</label><input id="f-phone" class="swal2-input" placeholder="رقم الهاتف" value="${p.clientPhone || ''}"></div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="swal-input-group"><label>تاريخ التعاقد</label><input id="f-date" type="date" class="swal2-input" value="${p.startDate || new Date().toISOString().split('T')[0]}"></div>
+                        <div class="swal-input-group"><label>قيمة العقد المتفق عليها (ج.م)</label><input id="f-val" type="number" class="swal2-input" placeholder="القيمة" value="${p.value}"></div>
+                    </div>
+                    <div class="swal-input-group"><label>حالة التنفيذ</label><select id="f-status" class="swal2-select"><option value="جاري العمل" ${p.status === 'جاري العمل' ? 'selected' : ''}>جاري العمل</option><option value="معلق" ${p.status === 'معلق' ? 'selected' : ''}>معلق</option><option value="مُسلم نهائياً" ${p.status === 'مُسلم نهائياً' ? 'selected' : ''}>مُسلم نهائياً (مغلق)</option></select></div>
+                    <div class="swal-input-group"><label>ملاحظات العقد</label><textarea id="f-notes" class="swal2-textarea" rows="2">${p.notes || ''}</textarea></div>
+                `,
+                preConfirm: () => {
+                    const name = document.getElementById('f-name').value;
+                    if (!name) { Swal.showValidationMessage('اسم الوحدة إجباري'); return false; }
+                    return { projectName: name, clientName: document.getElementById('f-client').value, clientPhone: document.getElementById('f-phone').value, value: Number(document.getElementById('f-val').value || 0), startDate: document.getElementById('f-date').value, status: document.getElementById('f-status').value, notes: document.getElementById('f-notes').value };
+                }
+            });
+
+            if (form) {
+                if (id) {
+                    let idx = b2cDB.findIndex(x => x.id === id);
+                    b2cDB[idx] = { ...b2cDB[idx], ...form };
+                } else {
+                    b2cDB.push({ id: Date.now(), ...form, costCenters: [], boq: [], payments: [] });
+                }
+                saveDB(); Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم الحفظ بنجاح', showConfirmButton: false, timer: 1500 });
+            }
+        }
+
+        function deleteProject(id) {
+            // 🔐 التحقق من صلاحية الحذف
+            if (!canDelete) return Swal.fire('رفض', 'ليس لديك صلاحية حذف العقود', 'error');
+            const proj = b2cDB.find(x => x.id === id);
+            // ✅ التحقق من وجود معاملات مرتبطة
+            let totalExp = 0;
+            if (proj && proj.costCenters) proj.costCenters.forEach(cc => { if (cc.expenses) cc.expenses.forEach(e => totalExp += Number(e.amount || 0)); });
+            let totalPay = proj && proj.payments ? proj.payments.reduce((s, p) => s + Number(p.amount || 0), 0) : 0;
+            const hasTransactions = totalExp > 0 || totalPay > 0;
+            const warnText = hasTransactions
+                ? `⚠️ تحذير: هذا العقد يحتوي على معاملات مالية (مصروفات: ${totalExp.toLocaleString()} ج.م، تحصيلات: ${totalPay.toLocaleString()} ج.م). سيتم مسح كل البيانات نهائياً ولا يمكن استرجاعها!`
+                : 'سيتم مسح كل بيانات العقد (مقايسات، مراكز التكلفة، الدفعات) نهائياً.';
+            Swal.fire({ title: 'حذف العقد بالكامل؟', html: warnText, icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'نعم، احذف نهائياً', cancelButtonText: 'إلغاء' }).then(r => {
+                if (r.isConfirmed) {
+                    b2cDB = b2cDB.filter(x => x.id !== id);
+                    activeProjId = null; saveDB();
+                    document.getElementById('workspace').innerHTML = '<div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--danger);"><i class="bi bi-trash" style="font-size: 6rem; margin-bottom: 20px;"></i><h2 style="font-weight:900;">تم مسح العقد بنجاح</h2></div>';
+                }
+            });
+        }
+
+        window.onload = renderList;
+    </script>
+</body>
+
+</html>

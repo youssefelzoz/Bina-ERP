@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | دفتر اليوميات والحضور</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --blue: #2563eb;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-titles h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 42px;
+        }
+
+        .btn-primary {
+            background: var(--blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg);
+            border-color: var(--blue);
+            color: var(--blue);
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-box {
+            background: var(--panel);
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            transition: 0.3s;
+        }
+
+        .kpi-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05);
+            border-color: var(--blue);
+        }
+
+        .kpi-box .kpi-data {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .kpi-box .kpi-data span {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .kpi-box .kpi-data b {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .kpi-box i {
+            font-size: 2.2rem;
+            opacity: 0.8;
+        }
+
+        .toolbar-card {
+            background: var(--panel);
+            border-radius: 12px;
+            padding: 15px 20px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .date-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .date-box label {
+            font-weight: 900;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .date-box input {
+            padding: 8px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: 'Cairo';
+            font-weight: 700;
+            outline: none;
+            background: var(--bg);
+            color: var(--primary);
+            transition: 0.3s;
+        }
+
+        .date-box input:focus {
+            border-color: var(--blue);
+            background: white;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0 15px;
+            height: 42px;
+            width: 300px;
+            transition: 0.3s;
+        }
+
+        .search-box:focus-within {
+            border-color: var(--blue);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: 'Cairo';
+            font-weight: 700;
+            width: 100%;
+            padding-right: 10px;
+            color: var(--text-main);
+        }
+
+        .table-card {
+            background: var(--panel);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--text-muted);
+            padding: 15px;
+            font-size: 0.85rem;
+            font-weight: 900;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background-color: #fdfdfd;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .badge-in {
+            background: #dcfce7;
+            color: #065f46;
+            border: 1px solid #86efac;
+        }
+
+        .badge-out {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .badge-half {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: none;
+            color: var(--danger);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            padding: 5px;
+            border-radius: 6px;
+        }
+
+        .btn-icon:hover {
+            background: rgba(239, 68, 68, 0.1);
+            transform: scale(1.1);
+        }
+
+        .swal2-popup {
+            font-family: 'Cairo', sans-serif !important;
+            border-radius: 16px !important;
+            padding: 25px !important;
+        }
+
+        .swal-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        .swal-input-group label {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .swal2-input,
+        .swal2-select {
+            width: 100% !important;
+            margin: 0 !important;
+            font-size: 0.95rem !important;
+            height: 45px !important;
+            border-radius: 8px !important;
+            border: 1px solid var(--border) !important;
+            background: var(--bg) !important;
+            font-weight: 700 !important;
+            outline: none;
+        }
+
+        .swal2-input:focus,
+        .swal2-select:focus {
+            border-color: var(--blue) !important;
+            background: white !important;
+        }
+
+        /* =============================================
+   Responsive Styles - Bina ERP | HR Page
+   ============================================= */
+
+        /* للأجهزة اللوحية (عرض أقل من 992px) */
+        @media (max-width: 992px) {
+            .main-wrapper {
+                padding: 15px;
+            }
+
+            .toolbar-card {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .date-box {
+                flex-wrap: wrap;
+                justify-content: space-between;
+            }
+
+            .date-box label,
+            .date-box input,
+            .date-box .search-box {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .search-box {
+                width: 100%;
+                margin-top: 5px;
+            }
+
+            .btn-primary {
+                width: 100%;
+                justify-content: center;
+            }
+
+            /* تحسين عرض الجدول */
+            .table-wrapper {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            table {
+                min-width: 700px;
+            }
+
+            th,
+            td {
+                padding: 10px 8px;
+                font-size: 0.8rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .kpi-box {
+                padding: 12px 15px;
+            }
+
+            .kpi-box .kpi-data b {
+                font-size: 1.2rem;
+            }
+
+            .kpi-box i {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* للهواتف (عرض أقل من 576px) */
+        @media (max-width: 576px) {
+            .main-wrapper {
+                padding: 10px;
+            }
+
+            .page-header h1 {
+                font-size: 1.3rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .kpi-box {
+                padding: 10px 12px;
+            }
+
+            .kpi-box .kpi-data span {
+                font-size: 0.75rem;
+            }
+
+            .kpi-box .kpi-data b {
+                font-size: 1.1rem;
+            }
+
+            .kpi-box i {
+                font-size: 1.5rem;
+            }
+
+            .toolbar-card {
+                padding: 12px;
+            }
+
+            .date-box {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+
+            .date-box label {
+                margin-bottom: 0;
+            }
+
+            .date-box input,
+            .date-box .search-box {
+                width: 100%;
+            }
+
+            .btn-primary {
+                height: 40px;
+                font-size: 0.85rem;
+                padding: 6px 12px;
+            }
+
+            .btn-outline {
+                height: 36px;
+                font-size: 0.8rem;
+                padding: 4px 10px;
+            }
+
+            th,
+            td {
+                padding: 8px 6px;
+                font-size: 0.75rem;
+            }
+
+            .badge {
+                font-size: 0.65rem;
+                padding: 2px 6px;
+            }
+
+            .btn-icon {
+                font-size: 0.9rem;
+                padding: 3px;
+            }
+
+            /* تحسين مودال SweetAlert للهواتف */
+            .swal2-popup {
+                width: 95% !important;
+                padding: 15px !important;
+            }
+
+            .swal2-input,
+            .swal2-select {
+                height: 38px !important;
+                font-size: 0.85rem !important;
+            }
+
+            .swal-input-group label {
+                font-size: 0.75rem;
+            }
+        }
+
+        /* للشاشات المتوسطة (لضمان عدم تكسر الجدول) */
+        @media (min-width: 993px) and (max-width: 1200px) {
+            .table-wrapper {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 800px;
+            }
+
+            th,
+            td {
+                font-size: 0.85rem;
+                padding: 12px 10px;
+            }
+        }
+
+        /* تحسين شريط التمرير في الجدول */
+        .table-wrapper::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .table-wrapper::-webkit-scrollbar-track {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        .table-wrapper::-webkit-scrollbar-thumb {
+            background: var(--blue);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+    <main class="main-wrapper">
+        <header class="page-header">
+            <div class="header-titles">
+                <h1><i class="bi bi-calendar-check-fill" style="color: var(--blue);"></i> دفتر الحضور واليوميات</h1>
+            </div>
+            <button class="btn btn-outline" onclick="window.print()"><i class="bi bi-printer"></i> طباعة الكشف</button>
+        </header>
+
+        <div class="kpi-grid">
+            <div class="kpi-box">
+                <div class="kpi-data"><span>إجمالي الحضور (لليوم)</span><b id="kpi-pres">0</b></div><i
+                    class="bi bi-person-check-fill" style="color:var(--success);"></i>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-data"><span>إجمالي الغياب (لليوم)</span><b id="kpi-abs">0</b></div><i
+                    class="bi bi-person-x-fill" style="color:var(--danger);"></i>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-data"><span>ساعات العمل الإضافية</span><b id="kpi-over">0 س</b></div><i
+                    class="bi bi-clock-history" style="color:var(--warning);"></i>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-data"><span>تكلفة اليوميات المُحملة</span><b id="kpi-cost">0 ج.م</b></div><i
+                    class="bi bi-wallet2" style="color:var(--blue);"></i>
+            </div>
+        </div>
+
+        <div class="toolbar-card">
+            <div class="date-box">
+                <label>تاريخ الدفتر:</label>
+                <input type="date" id="attendanceDate" onchange="saveFiltersAndRender()">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="hrSearch" placeholder="بحث بالاسم أو رقم الهاتف..."
+                        oninput="saveFiltersAndRender()">
+                </div>
+            </div>
+            <button class="btn btn-primary action-btn btn-add" id="addAttendanceBtn" onclick="openAttendanceModal()"><i
+                    class="bi bi-pencil-square"></i> إدراج حركة حضور</button>
+        </div>
+
+        <div class="table-card">
+            <div class="table-wrapper">
+                <table id="attendanceTable">
+                    <thead>
+                        <tr>
+                            <th width="5%">م</th>
+                            <th width="20%">اسم العامل / الموظف</th>
+                            <th width="15%">نظام التعاقد</th>
+                            <th width="20%">موقع العمل (التوجيه)</th>
+                            <th width="10%">حالة الحضور</th>
+                            <th width="10%">إضافي (س)</th>
+                            <th width="15%">التكلفة اليومية</th>
+                            <th width="5%" id="actionsHeader">إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timesheetBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="navbar.js"></script>
+    <script>
+        let employeesDB = JSON.parse(localStorage.getItem('bina_employees')) || [];
+        let attendanceDB = JSON.parse(localStorage.getItem('bina_attendance')) || [];
+        let projectsDB = JSON.parse(localStorage.getItem('bina_projects')) || [];
+
+        // ==========================================================================
+        // 1. صلاحيات المستخدم الحالي
+        // ==========================================================================
+        const currentUser = JSON.parse(localStorage.getItem('bina_current_user')) || { permissions: { admin: false, actions: {} } };
+        const isAdmin = currentUser.permissions.admin === true;
+        const canAdd = isAdmin || currentUser.permissions.actions?.add === true;
+        const canDelete = isAdmin || currentUser.permissions.actions?.delete === true;
+
+        // إخفاء زر الإضافة إذا لا توجد صلاحية
+        if (!canAdd) {
+            const addBtn = document.getElementById('addAttendanceBtn');
+            if (addBtn) addBtn.style.display = 'none';
+        }
+
+        // إخفاء عمود الإجراءات بالكامل إذا لا توجد صلاحية حذف
+        if (!canDelete) {
+            const actionsHeader = document.getElementById('actionsHeader');
+            if (actionsHeader) actionsHeader.style.display = 'none';
+        }
+
+        // ==========================================================================
+        // 2. دوال الحفظ والتحميل
+        // ==========================================================================
+        function loadFilters() {
+            const savedSearch = sessionStorage.getItem('hr_search_term');
+            const savedDate = sessionStorage.getItem('hr_target_date');
+            if (savedSearch !== null) document.getElementById('hrSearch').value = savedSearch;
+            if (savedDate !== null) document.getElementById('attendanceDate').value = savedDate;
+            else document.getElementById('attendanceDate').value = new Date().toISOString().split('T')[0];
+            renderTimesheet();
+        }
+
+        function saveFiltersAndRender() {
+            sessionStorage.setItem('hr_search_term', document.getElementById('hrSearch').value);
+            sessionStorage.setItem('hr_target_date', document.getElementById('attendanceDate').value);
+            renderTimesheet();
+        }
+
+        // ==========================================================================
+        // 3. حساب التكلفة اليومية
+        // ==========================================================================
+        function calculateDailyCost(emp, status, overtimeHours) {
+            if (emp.type === 'شهري') return 0;
+            let baseDailyWage = Number(emp.wage) || 0;
+            let workHours = Number(emp.workHours) || 8;
+            let cost = 0;
+            if (status === 'حضور') cost = baseDailyWage;
+            else if (status === 'نصف يوم') cost = baseDailyWage / 2;
+            if (overtimeHours > 0) {
+                let hourlyRate = baseDailyWage / workHours;
+                cost += (hourlyRate * 1.5 * overtimeHours);
+            }
+            return Math.round(cost);
+        }
+
+        // ==========================================================================
+        // 4. عرض الجدول
+        // ==========================================================================
+        function renderTimesheet() {
+            const targetDate = document.getElementById('attendanceDate').value;
+            const searchTerm = document.getElementById('hrSearch').value.trim().toLowerCase();
+            const tbody = document.getElementById('timesheetBody');
+
+            let todaysRecords = attendanceDB.filter(a => a.date === targetDate);
+            let pres = 0, over = 0, totalCost = 0;
+
+            let enrichedRecords = todaysRecords.map(record => {
+                let emp = employeesDB.find(e => e.id === record.empId);
+                return { ...record, empDetails: emp };
+            }).filter(r => r.empDetails);
+
+            enrichedRecords.forEach(record => {
+                if (record.status === 'حضور') pres++;
+                else if (record.status === 'نصف يوم') pres += 0.5;
+                over += (record.overtime || 0);
+                if (record.empDetails.type === 'يومي') totalCost += record.dailyCost;
+            });
+
+            let activeEmpsCount = employeesDB.filter(e => e.status !== 'terminated').length;
+            let abs = activeEmpsCount > 0 ? (activeEmpsCount - pres) : 0;
+
+            if (searchTerm) {
+                enrichedRecords = enrichedRecords.filter(r => {
+                    let name = r.empDetails.name ? r.empDetails.name.toLowerCase() : '';
+                    let phone = r.empDetails.phone ? r.empDetails.phone.toLowerCase() : '';
+                    return name.includes(searchTerm) || phone.includes(searchTerm);
+                });
+            }
+
+            if (enrichedRecords.length === 0) {
+                tbody.innerHTML = `<td><td colspan="8" style="padding:50px; color:var(--text-muted); text-align:center; font-weight:800; font-size:1.1rem;">الدفتر فارغ أو لا توجد نتائج مطابقة.<\/td><\/tr>`;
+            } else {
+                tbody.innerHTML = enrichedRecords.map((record, index) => {
+                    let emp = record.empDetails;
+                    let stClass = ''; let icon = '';
+
+                    if (record.status === 'حضور') { stClass = 'badge-in'; icon = 'bi-check-circle-fill'; }
+                    else if (record.status === 'غياب') { stClass = 'badge-out'; icon = 'bi-x-circle-fill'; }
+                    else { stClass = 'badge-half'; icon = 'bi-clock-fill'; }
+
+                    let costDisplay = emp.type === 'يومي'
+                        ? `<b style="color:var(--blue); font-size:1.05rem;">${record.dailyCost.toLocaleString()}</b> <span style="font-size:0.75rem; color:var(--text-muted);">ج.م</span>`
+                        : `<span style="font-size:0.8rem; color:var(--text-muted); background:var(--bg); padding:4px 8px; border-radius:6px; border:1px solid var(--border);">راتب شهري</span>`;
+
+                    // عرض زر الحذف فقط إذا كانت صلاحية الحذف موجودة
+                    let deleteButton = canDelete ? `<button class="btn-icon" onclick="deleteRecord(${record.id})" title="حذف الحركة"><i class="bi bi-trash3-fill"></i></button>` : '';
+
+                    return `
+                    <tr>
+                        <td style="color:var(--text-muted); font-weight:900;">${index + 1}</td>
+                        <td><b style="color:var(--primary); font-size:1rem; display:block;">${emp.name}</b><span style="font-size:0.75rem; color:var(--text-muted); font-weight:800;">${emp.jobTitle || 'عامل'}</span></td>
+                        <td><span style="font-size:0.85rem; font-weight:900; color:var(--blue);">${emp.type}</span><br><span style="font-size:0.7rem; color:var(--text-muted);">ساعات: ${emp.workHours || 8}</span></td>
+                        <td style="font-size:0.9rem; font-weight:800;"><i class="bi bi-geo-alt-fill text-muted"></i> ${record.projectName || 'الإدارة المركزية'}</td>
+                        <td><span class="badge ${stClass}"><i class="bi ${icon}"></i> ${record.status}</span></td>
+                        <td style="font-weight:900; color:var(--warning); font-size:1rem;">${record.overtime > 0 ? '+' + record.overtime + ' س' : '-'}</td>
+                        <td>${costDisplay}</td>
+                        <td style="${!canDelete ? 'display:none;' : ''}">${deleteButton}</td>
+                    </tr>`;
+                }).join('');
+            }
+
+            document.getElementById('kpi-pres').innerText = pres;
+            document.getElementById('kpi-abs').innerText = abs;
+            document.getElementById('kpi-over').innerText = over + ' س';
+            document.getElementById('kpi-cost').innerText = totalCost.toLocaleString() + ' ج.م';
+        }
+
+        // ==========================================================================
+        // 5. فتح مودال إضافة حضور
+        // ==========================================================================
+        async function openAttendanceModal() {
+            let activeEmps = employeesDB.filter(e => e.status !== 'terminated');
+            if (activeEmps.length === 0) return Swal.fire('تنبيه', 'برجاء إضافة موظفين نشطين أولاً.', 'warning');
+
+            const targetDate = document.getElementById('attendanceDate').value;
+            let recordedEmpIds = attendanceDB.filter(a => a.date === targetDate).map(a => a.empId);
+            let availableEmps = activeEmps.filter(e => !recordedEmpIds.includes(e.id));
+
+            if (availableEmps.length === 0) return Swal.fire('ممتاز', 'تم تسجيل الدوام لجميع الموظفين والعمال لهذا اليوم.', 'success');
+
+            let empOptions = availableEmps.map(e => `<option value="${e.id}">${e.name} (${e.type})</option>`).join('');
+
+            let b2cDB = JSON.parse(localStorage.getItem('bina_b2c')) || [];
+            let projOptions = '<option value="">الإدارة / المقر الرئيسي</option>';
+            projOptions += '<optgroup label="مشاريع مقاولات (B2B)">' + projectsDB.map(p => `<option value="b2b-${p.id}">${p.name}</option>`).join('') + '</optgroup>';
+            projOptions += '<optgroup label="مشاريع تشطيب (B2C)">' + b2cDB.map(p => `<option value="b2c-${p.id}">${p.projectName}</option>`).join('') + '</optgroup>';
+
+            const { value: form } = await Swal.fire({
+                title: `تسجيل دوام يوم: ${targetDate}`,
+                width: 600,
+                html: `
+                    <div class="swal-input-group">
+                        <label>اختر العامل / الموظف</label>
+                        <select id="m-emp" class="swal2-select">${empOptions}</select>
+                    </div>
+                    <div class="swal-input-group">
+                        <label>موقع العمل (مركز التكلفة)</label>
+                        <select id="m-proj" class="swal2-select">${projOptions}</select>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                        <div class="swal-input-group"><label>حالة الحضور</label><select id="m-status" class="swal2-select"><option value="حضور">حضور كامل</option><option value="نصف يوم">نصف يوم</option><option value="غياب">غياب</option></select></div>
+                        <div class="swal-input-group"><label>إضافي (ساعات)</label><input type="number" id="m-overtime" class="swal2-input" min="0" value="0"></div>
+                    </div>
+                `,
+                confirmButtonText: 'إدراج بالدفتر', showCancelButton: true, cancelButtonText: 'إلغاء',
+                preConfirm: () => {
+                    const empId = Number(document.getElementById('m-emp').value);
+                    const projVal = document.getElementById('m-proj').value;
+                    const status = document.getElementById('m-status').value;
+                    const overtime = Number(document.getElementById('m-overtime').value) || 0;
+                    if (!empId) { Swal.showValidationMessage('يجب اختيار موظف'); return false; }
+
+                    let projType = '', projId = '', projName = 'الإدارة';
+                    if (projVal) {
+                        let spl = projVal.split('-'); projType = spl[0]; projId = spl[1];
+                        projName = document.getElementById('m-proj').options[document.getElementById('m-proj').selectedIndex].text;
+                    }
+                    return { empId, status, overtime, projType, projectId: projId, projectName: projName };
+                }
+            });
+
+            if (form) {
+                let emp = employeesDB.find(e => e.id === form.empId);
+                let dailyCost = calculateDailyCost(emp, form.status, form.overtime);
+
+                attendanceDB.push({ id: Date.now(), date: targetDate, ...form, dailyCost: dailyCost });
+                localStorage.setItem('bina_attendance', JSON.stringify(attendanceDB));
+                saveFiltersAndRender();
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم التسجيل', showConfirmButton: false, timer: 1500 });
+            }
+        }
+
+        // ==========================================================================
+        // 6. حذف حركة
+        // ==========================================================================
+        function deleteRecord(id) {
+            Swal.fire({ title: 'تأكيد الحذف؟', text: "سيتم إلغاء تسجيل هذه الحركة.", icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', confirmButtonText: 'نعم، احذف', cancelButtonText: 'تراجع' })
+                .then((result) => {
+                    if (result.isConfirmed) {
+                        attendanceDB = attendanceDB.filter(a => a.id !== id);
+                        localStorage.setItem('bina_attendance', JSON.stringify(attendanceDB));
+                        saveFiltersAndRender();
+                    }
+                });
+        }
+
+        window.onload = loadFilters;
+    </script>
+</body>
+
+</html>

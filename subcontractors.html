@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | إدارة مقاولي الباطن</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --blue: #2563eb;
+            --gold: #d4af37;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --border: #cbd5e1;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow: hidden;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .page-header h1 {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 15px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* القائمة الجانبية */
+        .sidebar-list {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .search-area {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .search-area input {
+            width: 100%;
+            padding: 10px 10px 10px 35px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            outline: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: var(--bg);
+            transition: 0.3s;
+        }
+
+        .search-area input:focus {
+            border-color: var(--blue);
+            background: white;
+        }
+
+        .search-area i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .list-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .sub-card {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            background: var(--panel);
+            border: 1px solid var(--border);
+        }
+
+        .sub-card:hover {
+            border-color: var(--blue);
+            transform: translateY(-1px);
+        }
+
+        .sub-card.active {
+            background: #eff6ff;
+            border-color: var(--blue);
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.05);
+        }
+
+        .sub-card h3 {
+            font-size: 0.95rem;
+            font-weight: 900;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .sub-card .meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 800;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* مساحة العمل */
+        .workspace {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .ws-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            background: #f8fafc;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .ws-header-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .ws-header-info h2 {
+            font-weight: 900;
+            color: var(--primary);
+            font-size: 1.3rem;
+            margin: 0;
+        }
+
+        .ws-header-info .badge {
+            background: #e0f2fe;
+            color: #0284c7;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .ws-header-info .meta-text {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .ws-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            background: white;
+            flex-shrink: 0;
+        }
+
+        .tab {
+            padding: 12px 25px;
+            font-weight: 800;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .tab.active {
+            color: var(--blue);
+            border-bottom-color: var(--blue);
+        }
+
+        .tab-content {
+            flex: 1;
+            padding: 15px;
+            display: none;
+            background: white;
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        /* الأرصدة والجدول */
+        .balance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        .balance-box {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .balance-box span {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 800;
+            margin-bottom: 3px;
+        }
+
+        .balance-box b {
+            font-size: 1.1rem;
+            font-weight: 900;
+        }
+
+        .b-work {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+            color: #166534;
+        }
+
+        .b-paid {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+
+        .b-net {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+            color: #1e40af;
+        }
+
+        .table-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f1f5f9;
+            padding: 10px;
+            text-align: right;
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 900;
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--bg);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .type-work {
+            color: var(--success);
+            background: #dcfce7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+
+        .type-payment {
+            color: var(--danger);
+            background: #fee2e2;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+
+        /* المرفقات والبيانات */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+
+        .info-card {
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .info-card h4 {
+            font-size: 0.9rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-weight: 900;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 5px;
+        }
+
+        .info-card p {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .info-card b {
+            color: var(--text-main);
+        }
+
+        .attachments-area {
+            flex: 1;
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+
+        .attachment-item {
+            background: white;
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .attachment-item:hover {
+            border-color: var(--blue);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .attachment-item span.file-name {
+            color: var(--blue);
+            text-decoration: underline;
+        }
+
+        /* الأزرار */
+        .btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 800;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-blue {
+            background: var(--blue);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            padding: 5px 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        /* SweetAlert */
+        .swal2-popup {
+            font-family: 'Cairo', sans-serif !important;
+            border-radius: 16px !important;
+            padding: 20px !important;
+        }
+
+        .swal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            text-align: right;
+        }
+
+        .swal-input-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .swal2-input,
+        .swal2-select {
+            width: 100% !important;
+            margin: 0 !important;
+            font-size: 0.85rem !important;
+            height: 38px !important;
+            border-radius: 8px !important;
+            border: 1px solid var(--border) !important;
+            background: var(--bg) !important;
+            font-weight: 700 !important;
+        }
+
+        .swal2-file {
+            width: 100% !important;
+            padding: 5px !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 8px !important;
+            font-family: 'Cairo' !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+    <main class="main-wrapper">
+        <header class="page-header">
+            <div>
+                <h1>إدارة مقاولي الباطن والعمالة</h1>
+            </div>
+            <button class="btn btn-primary" id="btnAddNew" onclick="openSubModal()"><i
+                    class="bi bi-person-plus-fill"></i> إضافة
+                مقاول</button>
+        </header>
+
+        <div class="layout-grid">
+            <div class="sidebar-list">
+                <div class="search-area">
+                    <input type="text" id="searchInput" placeholder="بحث بالاسم أو التخصص..."
+                        oninput="renderSubsList()">
+                    <i class="bi bi-search"></i>
+                </div>
+                <div class="list-scroll" id="subsList"></div>
+            </div>
+
+            <div class="workspace" id="workspace">
+                <div
+                    style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--text-muted);">
+                    <i class="bi bi-person-lines-fill" style="font-size: 4rem; margin-bottom: 15px; opacity: 0.3;"></i>
+                    <h2 style="font-weight:900;">اختر مقاولاً من القائمة</h2>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="navbar.js"></script>
+    <script>
+        // 💡 --- Permissions & Authorization Logic ---
+        const currentUser = JSON.parse(localStorage.getItem('bina_current_user')) || { permissions: { admin: false, actions: {}, keys: [] } };
+        const isAdmin = currentUser.permissions.admin === true;
+        const canAdd = isAdmin || currentUser.permissions.actions.add === true;
+        const canDelete = isAdmin || currentUser.permissions.actions.delete === true;
+        const canApprove = isAdmin || (currentUser.permissions.keys && currentUser.permissions.keys.includes('act_inv_approve'));
+
+        // --- Database & State ---
+        let subsDB = JSON.parse(localStorage.getItem('bina_subcontractors')) || [];
+        let uiState = JSON.parse(localStorage.getItem('bina_ui_subs')) || { activeId: null, activeTab: 'tab-ledger' };
+        let projectsDB = JSON.parse(localStorage.getItem('bina_projects')) || [];
+
+        function save() {
+            localStorage.setItem('bina_subcontractors', JSON.stringify(subsDB));
+            saveUIState();
+            renderSubsList();
+            if (uiState.activeId) loadWorkspace(uiState.activeId);
+        }
+
+        function saveUIState() {
+            localStorage.setItem('bina_ui_subs', JSON.stringify(uiState));
+        }
+
+        // --- Render List ---
+        function renderSubsList() {
+            // 💡 إخفاء زر إضافة مقاول في حال عدم وجود صلاحية
+            if (!canAdd) {
+                let btnAdd = document.getElementById('btnAddNew');
+                if (btnAdd) btnAdd.style.display = 'none';
+            }
+
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            const list = document.getElementById('subsList');
+            if (subsDB.length === 0) return list.innerHTML = '<div style="text-align:center; padding:20px; font-size:0.8rem; font-weight:800; color:var(--text-muted);">لا يوجد مقاولين.</div>';
+
+            list.innerHTML = subsDB.filter(s => s.name.toLowerCase().includes(term) || (s.specialty && s.specialty.toLowerCase().includes(term))).map(s => {
+                let net = 0;
+                if (s.transactions) {
+                    s.transactions.forEach(t => {
+                        let workVal = t.type === 'work' ? (t.netAmount || t.amount || 0) : 0;
+                        let payVal = t.type === 'payment' ? (t.amount || 0) : 0;
+                        net += workVal;
+                        net -= payVal;
+                    });
+                }
+                let balanceColor = net >= 0 ? 'var(--success)' : 'var(--danger)';
+
+                return `
+                <div class="sub-card ${uiState.activeId === s.id ? 'active' : ''}" onclick="loadWorkspace(${s.id})">
+                    <h3>${s.name}</h3>
+                    <div class="meta">
+                        <span style="background:var(--bg); padding:2px 6px; border-radius:4px;">${s.specialty || 'عام'}</span>
+                        <b style="color:${balanceColor}; font-size:0.85rem;" dir="ltr">${net.toLocaleString()} ج.م</b>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        window.toggleCustomSpec = function () {
+            const val = document.getElementById('s-spec').value;
+            document.getElementById('s-spec-custom').style.display = val === 'other' ? 'block' : 'none';
+        }
+
+        async function openSubModal(editId = null) {
+            // 💡 حماية إضافية للزر المربوط بالدالة
+            if (!canAdd) return Swal.fire('عفواً', 'ليس لديك صلاحية لإضافة أو تعديل المقاولين', 'error');
+
+            const sub = editId ? subsDB.find(s => s.id === editId) : {};
+            const isCustomSpec = sub.specialty && !['أعمال خرسانات', 'أعمال مباني ومحارة', 'تأسيس سباكة وكهرباء', 'أعمال تشطيبات وديكور', 'مورد خامات عام'].includes(sub.specialty);
+
+            const html = `
+                <div class="swal-grid">
+                    <div class="swal-input-group"><label>اسم المقاول <span style="color:red">*</span></label><input id="s-name" class="swal2-input" value="${sub.name || ''}"></div>
+                    <div class="swal-input-group"><label>التخصص</label>
+                        <select id="s-spec" class="swal2-select" onchange="toggleCustomSpec()">
+                            <option value="أعمال خرسانات" ${sub.specialty === 'أعمال خرسانات' ? 'selected' : ''}>أعمال خرسانات</option>
+                            <option value="أعمال مباني ومحارة" ${sub.specialty === 'أعمال مباني ومحارة' ? 'selected' : ''}>أعمال مباني ومحارة</option>
+                            <option value="تأسيس سباكة وكهرباء" ${sub.specialty === 'تأسيس سباكة وكهرباء' ? 'selected' : ''}>سباكة وكهرباء</option>
+                            <option value="أعمال تشطيبات وديكور" ${sub.specialty === 'أعمال تشطيبات وديكور' ? 'selected' : ''}>تشطيبات وديكور</option>
+                            <option value="other" ${isCustomSpec ? 'selected' : ''}>أخرى... (تحديد يدوي)</option>
+                        </select>
+                        <input id="s-spec-custom" class="swal2-input" placeholder="اكتب التخصص..." style="display:${isCustomSpec ? 'block' : 'none'}; margin-top:5px;" value="${isCustomSpec ? sub.specialty : ''}">
+                    </div>
+                    <div class="swal-input-group"><label>رقم الهاتف</label><input id="s-phone" class="swal2-input" value="${sub.phone || ''}"></div>
+                    <div class="swal-input-group"><label>الرقم القومي / السجل</label><input id="s-nid" class="swal2-input" value="${sub.nid || ''}"></div>
+                    <div class="swal-input-group"><label>العنوان</label><input id="s-address" class="swal2-input" value="${sub.address || ''}"></div>
+                    <div class="swal-input-group"><label>حساب بنكي / محفظة</label><input id="s-bank" class="swal2-input" value="${sub.bankInfo || ''}"></div>
+                </div>
+            `;
+
+            const { value: form } = await Swal.fire({
+                title: editId ? 'تعديل بيانات المقاول' : 'إضافة مقاول جديد', width: 650, html: html, showCancelButton: true, confirmButtonText: 'حفظ', cancelButtonText: 'إلغاء', preConfirm: () => {
+                    const name = document.getElementById('s-name').value;
+                    if (!name) { Swal.showValidationMessage('الاسم مطلوب'); return false; }
+                    let specVal = document.getElementById('s-spec').value === 'other' ? document.getElementById('s-spec-custom').value : document.getElementById('s-spec').value;
+                    return { name, specialty: specVal || 'غير محدد', phone: document.getElementById('s-phone').value, nid: document.getElementById('s-nid').value, address: document.getElementById('s-address').value, bankInfo: document.getElementById('s-bank').value };
+                }
+            });
+
+            if (form) {
+                if (editId) { const idx = subsDB.findIndex(s => s.id === editId); subsDB[idx] = { ...subsDB[idx], ...form }; }
+                else { subsDB.push({ id: Date.now(), ...form, transactions: [], attachments: [] }); uiState.activeId = subsDB[subsDB.length - 1].id; }
+                save();
+            }
+        }
+
+        // --- Load Workspace ---
+        function loadWorkspace(id) {
+            uiState.activeId = id; saveUIState();
+            renderSubsList();
+            const s = subsDB.find(x => x.id === id);
+            if (!s.attachments) s.attachments = [];
+
+            let totalWork = 0; let totalPaid = 0;
+            if (s.transactions) {
+                s.transactions.forEach(t => {
+                    let workVal = t.type === 'work' ? (t.netAmount || t.amount || 0) : 0;
+                    let payVal = t.type === 'payment' ? (t.amount || 0) : 0;
+                    totalWork += workVal;
+                    totalPaid += payVal;
+                });
+            }
+            let netBalance = totalWork - totalPaid;
+
+            document.getElementById('workspace').innerHTML = `
+                <div class="ws-header">
+                    <div class="ws-header-info">
+                        <h2>${s.name}</h2>
+                        <span class="badge">${s.specialty || 'عام'}</span>
+                        <span class="meta-text"><i class="bi bi-telephone"></i> ${s.phone || 'لا يوجد رقم'}</span>
+                        <span class="meta-text"><i class="bi bi-person-vcard"></i> ${s.nid || 'بدون رقم قومي'}</span>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        ${canAdd ? `
+                        <button class="btn btn-outline" onclick="openSubModal(${s.id})" style="border: 1px solid var(--border); background: transparent;"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-danger" onclick="deleteSub(${s.id})"><i class="bi bi-trash"></i></button>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <div class="ws-tabs">
+                    <div class="tab ${uiState.activeTab === 'tab-ledger' ? 'active' : ''}" onclick="switchTab(this, 'tab-ledger')">كشف الحساب</div>
+                    <div class="tab ${uiState.activeTab === 'tab-info' ? 'active' : ''}" onclick="switchTab(this, 'tab-info')">المرفقات والبيانات</div>
+                </div>
+
+                <div id="tab-ledger" class="tab-content ${uiState.activeTab === 'tab-ledger' ? 'active' : ''}">
+                    <div class="balance-grid">
+                        <div class="balance-box b-work"><span>صافي أعمال (دائن)</span><b>${totalWork.toLocaleString()} ج.م</b></div>
+                        <div class="balance-box b-paid"><span>إجمالي مدفوعات (مدين)</span><b>${totalPaid.toLocaleString()} ج.م</b></div>
+                        <div class="balance-box b-net"><span>الرصيد المستحق</span><b dir="ltr">${netBalance.toLocaleString()} ج.م</b></div>
+                    </div>
+
+                    <div style="display:flex; gap:10px; margin-bottom:10px; flex-shrink:0;">
+                        ${canApprove ? `
+                        <button class="btn btn-success" onclick="addTransaction('work')"><i class="bi bi-plus-circle"></i> مستخلص أعمال (دائن)</button>
+                        <button class="btn btn-danger" onclick="addTransaction('payment')" style="background:var(--danger); color:white;"><i class="bi bi-dash-circle"></i> صرف دفعة (مدين)</button>
+                        ` : ''}
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>التاريخ</th><th>نوع الحركة</th><th style="width:40%;">البيان / المشروع</th><th>دائن (له)</th><th>مدين (عليه)</th><th>الرصيد</th></tr></thead>
+                            <tbody>${renderTransactionsTable(s.transactions)}</tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-info" class="tab-content ${uiState.activeTab === 'tab-info' ? 'active' : ''}">
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <h4><i class="bi bi-geo-alt"></i> تفاصيل الاتصال</h4>
+                            <p>العنوان: <b>${s.address || 'لم يتم التسجيل'}</b></p>
+                        </div>
+                        <div class="info-card">
+                            <h4><i class="bi bi-bank"></i> الحسابات المالية</h4>
+                            <p>محفظة / بنك: <b style="color:var(--blue);">${s.bankInfo || 'لم يتم التسجيل'}</b></p>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                        <h4 style="font-weight:900; color:var(--primary);"><i class="bi bi-paperclip"></i> المستندات المرفقة للمقاول</h4>
+                        ${canAdd ? `<button class="btn btn-blue" onclick="openUploadModal()"><i class="bi bi-cloud-arrow-up"></i> رفع مرفق جديد</button>` : ''}
+                    </div>
+                    
+                    <div class="attachments-area" id="attachmentsArea">
+                        ${s.attachments.length > 0 ? s.attachments.map((att, idx) => `
+                            <div class="attachment-item">
+                                <div onclick="openAttachment(${idx})" style="flex:1;">
+                                    <i class="bi bi-file-earmark-text"></i> 
+                                    <span class="file-name">${att.name}</span> 
+                                    <span style="font-size:0.75rem; color:var(--text-muted); margin-right:10px;">(${att.date})</span>
+                                </div>
+                                ${canAdd ? `<button class="btn btn-danger" style="padding:4px 8px;" onclick="deleteAttachment(${idx})"><i class="bi bi-trash"></i></button>` : ''}
+                            </div>
+                        `).join('') : '<div style="text-align:center; color:var(--text-muted); margin-top:30px; font-weight:800;">لا توجد مرفقات. اضغط على الزر بالأعلى للرفع.</div>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Render Table ---
+        function renderTransactionsTable(transactions) {
+            if (!transactions || transactions.length === 0) return '<tr><td colspan="6" style="text-align:center; padding:30px; font-weight:800; color:var(--text-muted);">لا توجد حركات مسجلة.</td></tr>';
+            let rows = ''; let runningBalance = 0;
+            let sorted = [...transactions].sort((a, b) => new Date(a.date) - new Date(b.date));
+            sorted.forEach(t => {
+                let workVal = t.type === 'work' ? (t.netAmount || t.amount || 0) : 0;
+                let payVal = t.type === 'payment' ? (t.amount || 0) : 0;
+
+                if (t.type === 'work') runningBalance += workVal; else runningBalance -= payVal;
+
+                let detailsHtml = t.type === 'work' && t.grossAmount
+                    ? `<br><span style="font-size:0.7rem; color:var(--warning);">إجمالي: ${t.grossAmount.toLocaleString()} | تأمين أعمال: ${(t.retention || 0).toLocaleString()} | ضرائب: ${(t.tax || 0).toLocaleString()}</span>`
+                    : '';
+
+                rows += `<tr>
+                            <td>${t.date}</td>
+                            <td>${t.type === 'work' ? '<span class="type-work">أعمال منفذة</span>' : '<span class="type-payment">صرف نقدي</span>'}</td>
+                            <td><b style="color:var(--primary); font-size:0.8rem;">${t.project || 'عام'}</b><br><span style="font-size:0.75rem; color:var(--text-muted);">${t.desc}</span>${detailsHtml}</td>
+                            <td>${t.type === 'work' ? `<span style="color:var(--success); font-weight:900;">${workVal.toLocaleString()}</span>` : '-'}</td>
+                            <td>${t.type === 'payment' ? `<span style="color:var(--danger); font-weight:900;">${payVal.toLocaleString()}</span>` : '-'}</td>
+                            <td style="font-weight:900; color:var(--blue);" dir="ltr">${runningBalance.toLocaleString()}</td>
+                         </tr>`;
+            });
+            return rows.split('</tr>').reverse().join('</tr>');
+        }
+
+        // --- Add Transaction ---
+        async function addTransaction(type) {
+            // 💡 حماية إضافية للزر المربوط بالدالة
+            if (!canApprove) return Swal.fire('عفواً', 'ليس لديك صلاحية لاعتماد وصرف الدفعات للمقاولين', 'error');
+
+            const s = subsDB.find(x => x.id === uiState.activeId);
+
+            let projOptions = '<option value="">بدون مشروع محدد (عام)</option>';
+            projectsDB.forEach(p => projOptions += `<option value="${p.name}">${p.name}</option>`);
+
+            let accountsDB = JSON.parse(localStorage.getItem('bina_accounts')) || [];
+            let accOptions = '';
+            accountsDB.forEach(a => accOptions += `<option value="${a.id}">${a.name} (متاح: ${(a.balance || 0).toLocaleString()})</option>`);
+
+            let html = '';
+            if (type === 'work') {
+                html = `
+                    <div class="swal-grid" style="grid-template-columns: 1fr;">
+                        <div class="swal-input-group"><label>إجمالي قيمة الأعمال (ج.م) <span style="color:red">*</span></label><input id="t-gross" type="number" min="0" class="swal2-input"></div>
+                        <div class="swal-grid" style="grid-template-columns: 1fr 1fr; margin-top:10px;">
+                            <div class="swal-input-group"><label>تأمين أعمال (%)</label><input id="t-ret" type="number" min="0" value="5" class="swal2-input"></div>
+                            <div class="swal-input-group"><label>ضرائب (%)</label><input id="t-tax" type="number" min="0" value="1" class="swal2-input"></div>
+                        </div>
+                        <div class="swal-input-group" style="margin-top:10px;"><label>التاريخ</label><input id="t-date" type="date" class="swal2-input" value="${new Date().toISOString().split('T')[0]}"></div>
+                        <div class="swal-input-group" style="margin-top:10px;"><label>مرتبط بمشروع</label><select id="t-proj" class="swal2-select">${projOptions}</select></div>
+                        <div class="swal-input-group" style="margin-top:10px;"><label>البيان / الوصف</label><input id="t-desc" class="swal2-input" placeholder="مثال: مصنعيات نجارة سقف الدور الأول"></div>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div class="swal-grid" style="grid-template-columns: 1fr;">
+                        <div class="swal-input-group"><label>قيمة الدفعة (ج.م) <span style="color:red">*</span></label><input id="t-amount" type="number" min="0" class="swal2-input"></div>
+                        <div class="swal-input-group" style="margin-top:10px;"><label>تصرف من (خزينة/حساب) <span style="color:red">*</span></label><select id="t-acc" class="swal2-select">${accOptions}</select></div>
+                        <div class="swal-input-group" style="margin-top:10px;"><label>التاريخ</label><input id="t-date" type="date" class="swal2-input" value="${new Date().toISOString().split('T')[0]}"></div>
+                        <div class="swal-input-group" style="margin-top:10px;"><label>مرتبط بمشروع</label><select id="t-proj" class="swal2-select">${projOptions}</select></div>
+                        <div class="swal-input-group" style="margin-top:10px;"><label>البيان / الوصف</label><input id="t-desc" class="swal2-input" placeholder="مثال: دفعة تحت الحساب"></div>
+                    </div>
+                `;
+            }
+
+            const { value: form } = await Swal.fire({
+                title: type === 'work' ? 'تسجيل مستخلص أعمال' : 'صرف دفعة نقدية',
+                html: html,
+                confirmButtonText: 'اعتماد',
+                showCancelButton: true,
+                cancelButtonText: 'إلغاء',
+                preConfirm: () => {
+                    let date = document.getElementById('t-date').value;
+                    let project = document.getElementById('t-proj').value;
+                    let desc = document.getElementById('t-desc').value;
+
+                    if (type === 'work') {
+                        let gross = Number(document.getElementById('t-gross').value) || 0;
+                        let retP = Number(document.getElementById('t-ret').value) || 0;
+                        let taxP = Number(document.getElementById('t-tax').value) || 0;
+                        if (gross <= 0) { Swal.showValidationMessage('أدخل إجمالي أعمال صحيح'); return false; }
+
+                        let retVal = gross * (retP / 100);
+                        let taxVal = gross * (taxP / 100);
+                        let net = gross - retVal - taxVal;
+
+                        return { type: 'work', date, project, desc, grossAmount: gross, retention: retVal, tax: taxVal, netAmount: net, amount: net }; // amount mapped to net for compat
+                    } else {
+                        let amount = Number(document.getElementById('t-amount').value) || 0;
+                        let accId = Number(document.getElementById('t-acc').value);
+                        if (amount <= 0) { Swal.showValidationMessage('أدخل مبلغ الدفعة'); return false; }
+                        if (!accId) { Swal.showValidationMessage('اختر الخزينة'); return false; }
+
+                        let acc = accountsDB.find(a => a.id === accId);
+                        if (acc.balance < amount) { Swal.showValidationMessage('رصيد الخزينة المحددة لا يكفي'); return false; }
+
+                        return { type: 'payment', date, project, desc, amount, accountId: accId, accName: acc.name };
+                    }
+                }
+            });
+
+            if (form) {
+                if (form.type === 'payment') {
+                    let financeTx = JSON.parse(localStorage.getItem('bina_finance_tx')) || [];
+                    let vouchers = JSON.parse(localStorage.getItem('bina_vouchers_history')) || [];
+
+                    let accIdx = accountsDB.findIndex(a => a.id === form.accountId);
+                    accountsDB[accIdx].balance -= form.amount;
+                    localStorage.setItem('bina_accounts', JSON.stringify(accountsDB));
+
+                    financeTx.push({ id: Date.now(), accountId: form.accountId, type: 'out', amount: form.amount, desc: `دفعة لمقاول الباطن: ${s.name}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: accountsDB[accIdx].balance });
+                    localStorage.setItem('bina_finance_tx', JSON.stringify(financeTx));
+
+                    vouchers.push({ id: Date.now() + 1, type: 'صرف', num: 'PV-SUB-' + Math.floor(1000 + Math.random() * 9000), date: form.date, amount: form.amount, contact: s.name, project: form.project || 'مقاولي باطن', account: form.accName, desc: form.desc || 'دفعة تحت الحساب' });
+                    localStorage.setItem('bina_vouchers_history', JSON.stringify(vouchers));
+                }
+
+                if (!s.transactions) s.transactions = [];
+                s.transactions.push({ id: Date.now(), ...form });
+                save();
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم التسجيل بنجاح', showConfirmButton: false, timer: 2000 });
+            }
+        }
+
+        // --- Upload Modal Logic ---
+        async function openUploadModal() {
+            // 💡 حماية إضافية للزر المربوط بالدالة
+            if (!canAdd) return Swal.fire('عفواً', 'ليس لديك صلاحية لرفع المرفقات', 'error');
+
+            const { value: fileData } = await Swal.fire({
+                title: 'إضافة مرفق جديد',
+                html: `
+                    <div class="swal-grid" style="grid-template-columns: 1fr;">
+                        <div class="swal-input-group">
+                            <label>عنوان / وصف المرفق <span style="color:red">*</span></label>
+                            <input id="att-title" class="swal2-input" placeholder="مثال: صورة عقد الاتفاق، صورة البطاقة">
+                        </div>
+                        <div class="swal-input-group">
+                            <label>اختر الملف (صورة أو PDF)</label>
+                            <input type="file" id="att-file" class="swal2-file" accept="image/*,.pdf">
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true, confirmButtonText: 'حفظ ورفع', cancelButtonText: 'إلغاء',
+                preConfirm: () => {
+                    const title = document.getElementById('att-title').value;
+                    const fileInput = document.getElementById('att-file');
+
+                    if (!title) { Swal.showValidationMessage('يرجى إدخال عنوان للمرفق'); return false; }
+                    if (!fileInput.files.length) { Swal.showValidationMessage('يرجى اختيار ملف لرفعه'); return false; }
+
+                    const file = fileInput.files[0];
+                    if (file.size > 1536 * 1024) { Swal.showValidationMessage('عفواً، أقصى حجم للملف 1.5 ميجا بايت.'); return false; }
+
+                    return new Promise((resolve) => {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            resolve({ name: title, date: new Date().toISOString().split('T')[0], data: e.target.result, type: file.type });
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
+            });
+
+            if (fileData) {
+                const s = subsDB.find(x => x.id === uiState.activeId);
+                s.attachments.push(fileData);
+                save();
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم حفظ المرفق', showConfirmButton: false, timer: 1500 });
+            }
+        }
+
+        // --- Open Saved File ---
+        function openAttachment(idx) {
+            const s = subsDB.find(x => x.id === uiState.activeId);
+            const file = s.attachments[idx];
+            let win = window.open();
+            win.document.write(`<iframe src="${file.data}" frameborder="0" style="border:0; top:0px; left:0px; bottom:0px; right:0px; width:100%; height:100%;" allowfullscreen></iframe>`);
+        }
+
+        function deleteAttachment(idx) {
+            if (!canDelete) return;
+            const s = subsDB.find(x => x.id === uiState.activeId);
+            s.attachments.splice(idx, 1); save();
+        }
+
+        function deleteSub(id) {
+            // 🔐 استخدام canDelete بدلاً من canAdd
+            if (!canDelete) return Swal.fire('رفض', 'ليس لديك صلاحية حذف المقاولين', 'error');
+            Swal.fire({ title: 'مسح المقاول؟', icon: 'warning', showCancelButton: true, confirmButtonText: 'نعم' }).then((r) => {
+                if (r.isConfirmed) { subsDB = subsDB.filter(x => x.id !== id); uiState.activeId = null; save(); document.getElementById('workspace').innerHTML = ''; }
+            });
+        }
+
+        function switchTab(el, id) {
+            document.querySelectorAll('.tab, .tab-content').forEach(x => x.classList.remove('active'));
+            el.classList.add('active'); document.getElementById(id).classList.add('active');
+            uiState.activeTab = id; saveUIState();
+        }
+
+        // --- Init ---
+        renderSubsList();
+        if (uiState.activeId) loadWorkspace(uiState.activeId);
+    </script>
+</body>
+
+</html>

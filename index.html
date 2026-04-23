@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | مركز العمليات والتحكم المالي المتقدم</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        /* ========================================================================== */
+        /* 1. متغيرات الألوان (Theme Variables) */
+        /* ========================================================================== */
+        :root {
+            --primary-dark: #0f172a;
+            --accent-gold: #d4af37;
+            --blue-600: #2563eb;
+            --slate-100: #f1f5f9;
+            --panel: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --border: #cbd5e1;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--slate-100);
+            color: var(--text-dark);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--slate-100);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .dashboard-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* Header */
+        .dash-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .dash-title h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary-dark);
+        }
+
+        .dash-title p {
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-primary-action {
+            background: var(--accent-gold);
+            color: var(--primary-dark);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        .btn-primary-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .btn-secondary-action {
+            background: var(--panel);
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-secondary-action:hover {
+            background: var(--slate-100);
+        }
+
+        /* KPIs Row */
+        .kpi-row-extended {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .kpi-row-extended {
+                display: flex;
+                flex-direction: column;
+            }
+        }
+
+        .kpi-card-premium {
+            background: var(--panel);
+            padding: 12px 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s;
+        }
+
+        .kpi-card-premium:hover {
+            transform: translateY(-2px);
+        }
+
+        .kpi-card-premium.c-blue {
+            border: 1px solid var(--blue-600);
+        }
+
+        .kpi-card-premium.c-warn {
+            border: 1px solid var(--warning);
+        }
+
+        .kpi-card-premium.c-succ {
+            border: 1px solid var(--success);
+        }
+
+        .kpi-card-premium.c-gold {
+            border: 1px solid var(--accent-gold);
+        }
+
+        .kpi-card-premium.c-dang {
+            border: 1px solid var(--danger);
+        }
+
+        .kpi-icon-wrap {
+            font-size: 1.4rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .kpi-data span {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .kpi-data b {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--primary-dark);
+            display: block;
+        }
+
+        /* Main Grid */
+        .faddan-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 900px) {
+            .faddan-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .faddan-col {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            min-width: 0;
+        }
+
+        .data-panel {
+            background: var(--panel);
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-heading {
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+        }
+
+        .badge-tag {
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 800;
+        }
+
+        .badge-gov {
+            background: #e0f2fe;
+            color: #0284c7;
+        }
+
+        .badge-priv {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-sub {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        /* Bank List */
+        .bank-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .bank-row {
+            background: var(--slate-100);
+            padding: 10px 12px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bank-row div span {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        .bank-row div small {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .bank-row b {
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: var(--blue-600);
+        }
+
+        /* Transfer Log */
+        .transfer-log {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .log-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .log-icon.in {
+            background: var(--success);
+        }
+
+        .log-icon.out {
+            background: var(--danger);
+        }
+
+        .log-details {
+            flex: 1;
+        }
+
+        .log-details b {
+            font-size: 0.8rem;
+            display: block;
+        }
+
+        .log-details span {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .log-amount {
+            font-weight: 900;
+            font-size: 0.85rem;
+        }
+
+        /* Project Cards */
+        .project-super-card {
+            background: var(--slate-100);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .ps-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .ps-title h3 {
+            font-size: 0.95rem;
+            font-weight: 900;
+        }
+
+        .risk-status {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 8px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .risk-safe {
+            background: #dcfce7;
+            color: var(--success);
+        }
+
+        .risk-danger {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .ps-bar-container {
+            margin: 10px 0;
+        }
+
+        .ps-bar-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .ps-bar-bg {
+            height: 5px;
+            background: #cbd5e1;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .ps-bar-fill {
+            height: 100%;
+            background: var(--blue-600);
+            border-radius: 10px;
+        }
+
+        .ps-finances {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .psf-item span {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .psf-item b {
+            font-size: 0.85rem;
+            font-weight: 900;
+        }
+
+        /* Subcontractors */
+        .subcontractor-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sub-card {
+            background: var(--slate-100);
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
+        .sub-name {
+            font-weight: 800;
+            font-size: 0.85rem;
+        }
+
+        .sub-name small {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .sub-balance b {
+            font-weight: 900;
+            font-size: 0.9rem;
+            color: var(--danger);
+        }
+
+        /* HR Stats */
+        .hr-stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .hr-box {
+            background: var(--slate-100);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .hr-box i {
+            font-size: 1.3rem;
+            color: var(--blue-600);
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .hr-box span {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .hr-box b {
+            font-size: 0.95rem;
+            font-weight: 900;
+            display: block;
+        }
+
+        /* Links & Icons */
+        .detail-link {
+            color: var(--blue-600);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: 0.2s;
+        }
+
+        .detail-link:hover {
+            color: var(--primary-dark);
+            transform: translateX(-3px);
+        }
+
+        /* Chart */
+        .chart-container {
+            height: 220px;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--panel);
+            width: 90%;
+            max-width: 550px;
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            font-weight: 900;
+            font-size: 1.2rem;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            font-weight: 800;
+            font-size: 0.85rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--slate-100);
+            font-family: 'Cairo';
+            font-weight: 700;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+
+    <main class="dashboard-container">
+        <header class="dash-header">
+            <div class="dash-title">
+                <h1>غرفة العمليات المركزية (Bina ERP)</h1>
+                <p>مراقبة حية للمستخلصات، عزل المشاريع، الخزائن البنكية، والعمالة</p>
+            </div>
+            <div class="quick-actions">
+                <button class="btn-secondary-action" onclick="openModal('transferModal')">
+                    <i class="bi bi-arrow-left-right"></i> تحويل نقدية
+                </button>
+                <button class="btn-primary-action" onclick="openModal('invoiceModal')">
+                    <i class="bi bi-file-earmark-plus-fill"></i> إضافة مستخلص
+                </button>
+            </div>
+        </header>
+
+        <div class="kpi-row-extended">
+            <div class="kpi-card-premium c-blue">
+                <div class="kpi-icon-wrap" style="background:#eff6ff; color:var(--blue-600)"><i class="bi bi-bank"></i>
+                </div>
+                <div class="kpi-data">
+                    <span>إجمالي سيولة الخزائن</span>
+                    <b id="kpiTotalCash">0 <small style="font-size: 0.5em;">ج.م</small></b>
+                </div>
+            </div>
+            <div class="kpi-card-premium c-warn">
+                <div class="kpi-icon-wrap" style="background:#fef3c7; color:var(--warning)"><i
+                        class="bi bi-person-badge"></i></div>
+                <div class="kpi-data">
+                    <span>العهد غير المسواة</span>
+                    <b id="kpiTotalAdvances">0 <small style="font-size: 0.5em;">ج.م</small></b>
+                </div>
+            </div>
+            <div class="kpi-card-premium c-succ">
+                <div class="kpi-icon-wrap" style="background:#dcfce7; color:var(--success)"><i
+                        class="bi bi-graph-up-arrow"></i></div>
+                <div class="kpi-data">
+                    <span>الإيرادات المُحصلة</span>
+                    <b id="kpiTotalRevenue">0 <small style="font-size: 0.5em;">ج.م</small></b>
+                </div>
+            </div>
+            <div class="kpi-card-premium c-gold">
+                <div class="kpi-icon-wrap" style="background:#fef9c3; color:var(--accent-gold)"><i
+                        class="bi bi-pie-chart-fill"></i></div>
+                <div class="kpi-data">
+                    <span>السيولة المتبقية (الصافي)</span>
+                    <b id="kpiTotalEquity">0 <small style="font-size: 0.5em;">ج.م</small></b>
+                </div>
+            </div>
+            <div class="kpi-card-premium c-dang">
+                <div class="kpi-icon-wrap" style="background:#fee2e2; color:var(--danger)"><i class="bi bi-tools"></i>
+                </div>
+                <div class="kpi-data">
+                    <span>مستحقات مقاولي الباطن</span>
+                    <b id="kpiTotalSubDebts">0 <small style="font-size: 0.5em;">ج.م</small></b>
+                </div>
+            </div>
+        </div>
+
+        <div class="faddan-grid">
+            <div class="faddan-col">
+                <div class="data-panel">
+                    <div class="panel-heading">
+                        <span>أرصدة البنوك والخزائن</span>
+                        <a href="banks.html" class="detail-link"><i class="bi bi-chevron-left"></i> التفاصيل</a>
+                    </div>
+                    <div class="bank-list" id="bankList"></div>
+                </div>
+                <div class="data-panel">
+                    <div class="panel-heading">
+                        <span>سجل الخزائن والتحويلات</span>
+                        <a href="vouchers-history.html" class="detail-link"><i class="bi bi-chevron-left"></i> السجل
+                            الكامل</a>
+                    </div>
+                    <div class="transfer-log" id="transferLog"></div>
+                </div>
+                <div class="data-panel">
+                    <div class="panel-heading">
+                        <span>تحليل التدفق النقدي (آخر 6 أسابيع)</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="cashflowChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="faddan-col">
+                <div class="data-panel">
+                    <div class="panel-heading">
+                        <span>المقاولات العامة (جهات إسناد) <span class="badge-tag badge-gov">B2B</span></span>
+                        <a href="projects.html" class="detail-link"><i class="bi bi-chevron-left"></i> إدارة
+                            المشاريع</a>
+                    </div>
+                    <div id="projectsContainer"></div>
+                </div>
+                <div class="data-panel">
+                    <div class="panel-heading">
+                        <span>التشطيبات الخاصة <span class="badge-tag badge-priv">B2C أهالي</span></span>
+                        <a href="finishing.html" class="detail-link"><i class="bi bi-chevron-left"></i> إدارة العقود</a>
+                    </div>
+                    <div id="b2cContainer"></div>
+                </div>
+                <div class="data-panel">
+                    <div class="panel-heading">
+                        <span>مقاولي الباطن <span class="badge-tag badge-sub">أرصدة مستحقة</span></span>
+                        <a href="subcontractors.html" class="detail-link"><i class="bi bi-chevron-left"></i> السجل
+                            الكامل</a>
+                    </div>
+                    <div class="subcontractor-list" id="subcontractorsList"></div>
+                </div>
+                <div class="data-panel">
+                    <div class="panel-heading">
+                        <span>العمالة (اليوم)</span>
+                        <a href="payroll.html" class="detail-link"><i class="bi bi-chevron-left"></i> إدارة الرواتب</a>
+                    </div>
+                    <div class="hr-stats-grid" id="hrStats"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="invoiceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة مستخلص جديد</h2>
+                <button class="close-modal" onclick="closeModal('invoiceModal')"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group"><label>المشروع</label><select id="invoiceProjectSelect"
+                        class="form-control"></select></div>
+                <div class="form-group"><label>قيمة المستخلص</label><input type="number" min="0" id="invoiceAmount"
+                        class="form-control"></div>
+                <div class="form-group"><label>تأمين مسترد (%)</label><input type="number" min="0" id="invoiceRetention"
+                        class="form-control" value="0"></div>
+                <div class="form-group"><label>ضرائب (%)</label><input type="number" min="0" id="invoiceTax"
+                        class="form-control" value="0"></div>
+                <button class="btn-primary-action" style="width:100%; justify-content:center;"
+                    onclick="addInvoice()">اعتماد المستخلص</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="transferModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>تحويل نقدية / عهدة</h2>
+                <button class="close-modal" onclick="closeModal('transferModal')"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group"><label>من حساب</label><select id="transferFrom" class="form-control"></select>
+                </div>
+                <div class="form-group"><label>إلى حساب</label><select id="transferTo" class="form-control"></select>
+                </div>
+                <div class="form-group"><label>المبلغ</label><input type="number" min="0" id="transferAmount"
+                        class="form-control"></div>
+                <div class="form-group"><label>البيان</label><input type="text" id="transferDesc" class="form-control">
+                </div>
+                <button class="btn-primary-action"
+                    style="width:100%; justify-content:center; background:var(--blue-600); color:white;"
+                    onclick="executeTransfer()">تنفيذ التحويل</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="navbar.js"></script>
+    <script>
+        // في index.html أو أي صفحة رئيسية، أضف هذا الكود داخل <script>
+        (function initDemoData() {
+            // التحقق من وجود أي بيانات (مشاريع أو خزائن)
+            const projects = localStorage.getItem('bina_projects');
+            const accounts = localStorage.getItem('bina_accounts');
+            if (projects && JSON.parse(projects).length > 0) return; // يوجد بيانات بالفعل
+
+            console.log("📦 إنشاء بيانات تجريبية للنظام...");
+
+            // 1. خزائن وحسابات بنكية
+            const accountsDB = [
+                { id: 1001, name: "خزينة الشركة الرئيسية", type: "خزنة كاش", accNum: "CASH-001", balance: 250000 },
+                { id: 1002, name: "بنك مصر", type: "بنك", accNum: "123456789", balance: 750000 },
+                { id: 1003, name: "بنك QNB", type: "بنك", accNum: "987654321", balance: 500000 },
+                { id: 1004, name: "محفظة فودافون كاش", type: "محفظة إلكترونية", accNum: "01001234567", balance: 50000 }
+            ];
+            localStorage.setItem('bina_accounts', JSON.stringify(accountsDB));
+
+            // 2. مشاريع مقاولات (B2B)
+            const projectsDB = [
+                {
+                    id: 2001, name: "مشروع إنشاء مدرسة السلام", client: "هيئة الأبنية التعليمية", value: 5000000,
+                    date: "2024-01-15", duration: 12, status: "جاري العمل", notes: "نسبة الإنجاز 40%",
+                    boq: [
+                        { id: 3001, item: "أعمال حفر وردم", unit: "م³", qty: 5000, price: 45 },
+                        { id: 3002, item: "خرسانة مسلحة", unit: "م³", qty: 1200, price: 1200 },
+                        { id: 3003, item: "حديد تسليح", unit: "طن", qty: 80, price: 45000 }
+                    ],
+                    costCenters: [
+                        { id: 4001, name: "خامات ومواد", allocated: 2000000, expenses: [] },
+                        { id: 4002, name: "أجور عمالة", allocated: 800000, expenses: [] }
+                    ]
+                },
+                {
+                    id: 2002, name: "مشروع تطوير طريق النصر", client: "وزارة النقل", value: 12000000,
+                    date: "2024-03-01", duration: 18, status: "جاري العمل", notes: "",
+                    boq: [
+                        { id: 3004, item: "طبقات أساس", unit: "م³", qty: 20000, price: 85 },
+                        { id: 3005, item: "أسفلت", unit: "طن", qty: 3000, price: 950 }
+                    ],
+                    costCenters: [{ id: 4003, name: "معدات وتشغيل", allocated: 3000000, expenses: [] }]
+                }
+            ];
+            localStorage.setItem('bina_projects', JSON.stringify(projectsDB));
+
+            // 3. عقود تشطيبات (B2C)
+            const b2cDB = [
+                {
+                    id: 5001, projectName: "شقة 12 عمارة 3 التجمع", clientName: "أحمد محمد", clientPhone: "01234567890",
+                    value: 350000, startDate: "2024-02-01", status: "جاري العمل", notes: "",
+                    payments: [{ id: 6001, amount: 100000, date: "2024-02-10", method: "كاش", desc: "دفعة مقدمة" }],
+                    costCenters: [{ id: 7001, name: "مواد تشطيب", allocated: 200000, expenses: [] }]
+                },
+                {
+                    id: 5002, projectName: "فيلا 5 حي الملقا", clientName: "سارة عبدالله", clientPhone: "01123456789",
+                    value: 650000, startDate: "2024-01-20", status: "جاري العمل", notes: "",
+                    payments: [{ id: 6002, amount: 200000, date: "2024-01-25", method: "تحويل", desc: "دفعة أولى" }],
+                    costCenters: [{ id: 7002, name: "أعمال سباكة وكهرباء", allocated: 150000, expenses: [] }]
+                }
+            ];
+            localStorage.setItem('bina_b2c', JSON.stringify(b2cDB));
+
+            // 4. عملاء وموردين
+            const contactsDB = [
+                { id: 8001, name: "شركة السويدي للمقاولات", type: "client", activity: "مقاولات", phone: "0223456789", address: "القاهرة", transactions: [{ id: 9001, dr: true, amount: 500000, date: "2024-03-01", desc: "دفعة مستخلص" }] },
+                { id: 8002, name: "مصنع الأسمنت المصري", type: "supplier", activity: "مواد بناء", phone: "0321456789", transactions: [{ id: 9002, dr: false, amount: 150000, date: "2024-03-05", desc: "فاتورة أسمنت" }] }
+            ];
+            localStorage.setItem('bina_contacts', JSON.stringify(contactsDB));
+
+            // 5. سندات مالية (قبض وصرف)
+            const vouchersDB = [
+                { id: 10001, type: "قبض", num: "RV-1001", date: "2024-03-01", amount: 500000, contact: "شركة السويدي", project: "مشروع مدرسة السلام", account: "بنك مصر", desc: "دفعة مستخلص رقم 1" },
+                { id: 10002, type: "صرف", num: "PV-2001", date: "2024-03-05", amount: 150000, contact: "مصنع الأسمنت", project: "مشروع طريق النصر", account: "خزينة الشركة", desc: "سداد فاتورة أسمنت" },
+                { id: 10003, type: "قبض", num: "RV-1002", date: "2024-03-10", amount: 100000, contact: "أحمد محمد", project: "شقة 12 التجمع", account: "خزينة الشركة", desc: "دفعة مقدمة تشطيب" }
+            ];
+            localStorage.setItem('bina_vouchers_history', JSON.stringify(vouchersDB));
+
+            // 6. حركات الخزائن (finance_tx)
+            const financeTx = [
+                { id: 11001, accountId: 1001, type: "in", amount: 100000, desc: "دفعة تشطيب", dateTime: "2024-03-10 14:30:00", afterBal: 350000 },
+                { id: 11002, accountId: 1002, type: "in", amount: 500000, desc: "مستخلص مدرسة", dateTime: "2024-03-01 10:00:00", afterBal: 1250000 },
+                { id: 11003, accountId: 1001, type: "out", amount: 150000, desc: "سداد مورد", dateTime: "2024-03-05 12:00:00", afterBal: 100000 }
+            ];
+            localStorage.setItem('bina_finance_tx', JSON.stringify(financeTx));
+
+            // 7. موظفين (مع حساب تجريبي)
+            const employeesDB = [
+                {
+                    id: 12001, name: "مدير النظام", username: "admin@bina.com", password: "admin123", hasAccess: true,
+                    jobTitle: "مدير عام", jobRoleCode: "admin", type: "شهري", wage: 15000, status: "active",
+                    permissions: { admin: true, actions: { add: true, edit: true, delete: true }, pages: ["ALL"] },
+                    homePage: "index.html"
+                },
+                {
+                    id: 12002, name: "محاسب", username: "accountant", password: "acc123", hasAccess: true,
+                    jobTitle: "محاسب مالي", jobRoleCode: "accountant", type: "شهري", wage: 8000, status: "active",
+                    permissions: { admin: false, actions: { add: true, edit: true, delete: false }, pages: ["index.html", "receipt.html", "payment.html", "vouchers-history.html", "banks.html", "reports.html"] },
+                    homePage: "index.html"
+                }
+            ];
+            localStorage.setItem('bina_employees', JSON.stringify(employeesDB));
+
+            // 8. حضور وغياب (لآخر شهر)
+            const attendanceDB = [
+                { id: 13001, empId: 12001, date: "2024-03-01", status: "حضور", overtime: 0, dailyCost: 0, projectName: "الإدارة" },
+                { id: 13002, empId: 12002, date: "2024-03-01", status: "حضور", overtime: 2, dailyCost: 0, projectName: "المالية" }
+            ];
+            localStorage.setItem('bina_attendance', JSON.stringify(attendanceDB));
+
+            // 9. مخزون (خامات)
+            const inventoryDB = [
+                { id: 14001, name: "أسمنت بورتلاند", store: "المخزن الرئيسي", unit: "كيس", qty: 500, avgPrice: 120 },
+                { id: 14002, name: "حديد تسليح 16 مم", store: "مشروع مدرسة السلام", unit: "طن", qty: 15, avgPrice: 45000 },
+                { id: 14003, name: "طوب أحمر", store: "المخزن الرئيسي", unit: "ألف", qty: 30, avgPrice: 1800 }
+            ];
+            localStorage.setItem('bina_inventory', JSON.stringify(inventoryDB));
+
+            // 10. إعدادات الشركة
+            localStorage.setItem('bina_settings', JSON.stringify({
+                companyName: "أركان للمقاولات",
+                currency: "ج.م",
+                taxId: "123-456-789",
+                companyAddress: "القاهرة - مدينة نصر"
+            }));
+
+            console.log("✅ تم إنشاء جميع البيانات التجريبية بنجاح!");
+            alert("تم إضافة بيانات تجريبية (مشاريع، خزائن، سندات، عملاء، إلخ). قم بتحديث الصفحة.");
+            location.reload();
+        })();
+        // ===================== Helper Functions =====================
+        function getFromStorage(key, defaultValue = []) {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultValue;
+        }
+
+        function saveToStorage(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        // ===================== Main Render Engine =====================
+        function runDashboard() {
+            const DB = {
+                accounts: getFromStorage('bina_accounts'),
+                financeTx: getFromStorage('bina_finance_tx'),
+                vouchers: getFromStorage('bina_vouchers_history'),
+                projects: getFromStorage('bina_projects'),
+                invoices: getFromStorage('bina_invoices'),
+                b2c: getFromStorage('bina_b2c'),
+                subs: getFromStorage('bina_subcontractors'),
+                attendance: getFromStorage('bina_attendance'),
+                advances: getFromStorage('bina_advances'),
+                workAdvances: getFromStorage('bina_work_advances')
+            };
+
+            // 1. Update KPIs
+            let tCash = DB.accounts.reduce((s, a) => s + (Number(a.balance) || 0), 0);
+            let empAdvances = DB.advances.filter(a => a.status === 'unpaid').reduce((s, a) => s + (Number(a.amount) || 0), 0);
+            let workAdvances = DB.workAdvances.filter(a => a.status === 'pending').reduce((s, a) => s + (Number(a.amount) || 0), 0);
+            let tAdvances = empAdvances + workAdvances;
+
+            let tRevenue = 0, tExpense = 0;
+            DB.vouchers.forEach(v => {
+                if (v.type === 'قبض' && !v.isPartnerTx) tRevenue += Number(v.amount);
+                if (v.type === 'صرف' && !v.isPartnerTx && !v.isPartnerWithdrawal) tExpense += Number(v.amount);
+            });
+            let tEquity = tRevenue - tExpense;
+
+            let tSubDebts = 0;
+            DB.subs.forEach(sub => {
+                let work = 0, paid = 0;
+                if (sub.transactions) {
+                    sub.transactions.forEach(t => {
+                        if (t.type === 'work') work += t.amount;
+                        else if (t.type === 'payment') paid += t.amount;
+                    });
+                }
+                let net = work - paid;
+                if (net > 0) tSubDebts += net;
+            });
+
+            document.getElementById('kpiTotalCash').innerHTML = `${tCash.toLocaleString()} <small style="font-size: 0.5em;">ج.م</small>`;
+            document.getElementById('kpiTotalAdvances').innerHTML = `${tAdvances.toLocaleString()} <small style="font-size: 0.5em;">ج.م</small>`;
+            document.getElementById('kpiTotalRevenue').innerHTML = `${tRevenue.toLocaleString()} <small style="font-size: 0.5em;">ج.م</small>`;
+            document.getElementById('kpiTotalEquity').innerHTML = `${tEquity.toLocaleString()} <small style="font-size: 0.5em;">ج.م</small>`;
+            document.getElementById('kpiTotalSubDebts').innerHTML = `${tSubDebts.toLocaleString()} <small style="font-size: 0.5em;">ج.م</small>`;
+
+            // 2. Update Bank List
+            let bankHtml = DB.accounts.map(a => `
+                <div class="bank-row">
+                    <div><span>${a.name}</span><small>${a.accNum || 'حساب جاري'}</small></div>
+                    <b>${(Number(a.balance) || 0).toLocaleString()}</b>
+                </div>
+            `).join('');
+            document.getElementById('bankList').innerHTML = bankHtml || '<div class="bank-row"><span>لا توجد حسابات</span></div>';
+
+            // 3. Update Transfer Log (من سجل الحركات عشان يقرأ تسوية العهد صح)
+            let txHtml = [...DB.financeTx].sort((a, b) => b.id - a.id).slice(0, 6).map(t => {
+                let isRv = t.type === 'in';
+                let iconClass = isRv ? 'in' : 'out';
+                let iconBi = isRv ? 'bi-arrow-down-left' : 'bi-arrow-up-right';
+                let title = isRv ? 'وارد/إيداع' : 'منصرف/سحب';
+                let sign = isRv ? '+' : '-';
+                let valColor = isRv ? 'var(--success)' : 'var(--danger)';
+
+                return `
+                <div class="log-entry">
+                    <div class="log-icon ${iconClass}"><i class="bi ${iconBi}"></i></div>
+                    <div class="log-details"><b>${title}</b><span>${t.desc || 'حركة مالية'}</span></div>
+                    <div class="log-amount" style="color:${valColor}">${sign} ${(Number(t.amount) || 0).toLocaleString()}</div>
+                </div>
+                `;
+            }).join('');
+            document.getElementById('transferLog').innerHTML = txHtml || '<div class="log-entry">لا توجد حركات</div>';
+
+            // 4. Update Projects B2B
+            let projHtml = DB.projects.slice(0, 2).map(p => {
+                const projInvoices = DB.invoices.filter(inv => inv.projectId === p.id);
+                const totalInvoiced = projInvoices.reduce((s, inv) => s + (inv.currentWork || 0), 0);
+                const val = Number(p.value) || 0;
+                let progress = val > 0 ? ((totalInvoiced / val) * 100) : 0;
+                let isDanger = progress > 100;
+
+                return `
+                <div class="project-super-card">
+                    <div class="ps-title">
+                        <h3>${p.name}</h3>
+                        <span class="risk-status ${isDanger ? 'risk-danger' : 'risk-safe'}"><i class="bi bi-${isDanger ? 'exclamation-triangle-fill' : 'check-circle-fill'}"></i> ${isDanger ? 'تجاوز' : 'في الميزانية'}</span>
+                    </div>
+                    <div class="ps-bar-container">
+                        <div class="ps-bar-labels">
+                            <span>قيمة العقد: ${val.toLocaleString()}</span>
+                            <span>إنجاز مالي: ${Math.min(progress, 100).toFixed(0)}%</span>
+                        </div>
+                        <div class="ps-bar-bg">
+                            <div class="ps-bar-fill" style="width: ${Math.min(progress, 100)}%; background: ${isDanger ? 'var(--danger)' : 'var(--blue-600)'}"></div>
+                        </div>
+                    </div>
+                    <div class="ps-finances">
+                        <div class="psf-item"><span>قيمة العقد</span><b>${val.toLocaleString()} ج.م</b></div>
+                        <div class="psf-item"><span>مستخلصات معتمدة</span><b style="color:var(--success)">${totalInvoiced.toLocaleString()} ج.م</b></div>
+                        <div class="psf-item"><span>متبقي (غير محصل)</span><b style="color:var(--danger)">${Math.max(0, val - totalInvoiced).toLocaleString()} ج.م</b></div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+            document.getElementById('projectsContainer').innerHTML = projHtml || '<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.9rem;">لا توجد مشاريع حالية</div>';
+
+            // 5. Update B2C
+            let b2cHtml = DB.b2c.slice(0, 1).map(c => {
+                let val = Number(c.contractValue) || 0;
+                const totalPaid = c.payments ? c.payments.reduce((s, pay) => s + pay.amount, 0) : 0;
+                const totalSpent = c.items ? c.items.reduce((s, item) => s + (item.expenses ? item.expenses.reduce((s2, e) => s2 + e.amount, 0) : 0), 0) : 0;
+
+                return `
+                <div class="project-super-card" style="background: white;">
+                    <div class="ps-title" style="margin-bottom: 5px;">
+                        <h3 style="font-size:0.95rem;">${c.projectName}</h3>
+                        <b class="text-success" style="font-size: 1rem;">متبقي: ${Math.max(0, val - totalPaid).toLocaleString()}</b>
+                    </div>
+                    <span style="font-size:0.7rem; color:var(--text-muted); font-weight:700;">العميل: ${c.clientName}</span>
+
+                    <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:0.8rem; font-weight:800;">
+                        <span>محصل: ${totalPaid.toLocaleString()}</span>
+                        <span style="color:var(--danger)">منصرف: ${totalSpent.toLocaleString()}</span>
+                    </div>
+
+                    <div style="display: flex; gap: 5px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);">
+                        <span style="background:#eff6ff; padding:4px 6px; border-radius:6px; font-size:0.65rem; font-weight:800; color:var(--blue-600)">صافي: ${(totalPaid - totalSpent).toLocaleString()} ج.م</span>
+                    </div>
+                </div>
+                `;
+            }).join('');
+            document.getElementById('b2cContainer').innerHTML = b2cHtml || '<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.9rem;">لا توجد تعاقدات تشطيبات</div>';
+
+            // 6. Update Subcontractors
+            let subsHtml = DB.subs.slice(0, 3).map(s => {
+                let work = 0, paid = 0;
+                if (s.transactions) {
+                    s.transactions.forEach(t => {
+                        if (t.type === 'work') work += t.amount;
+                        else if (t.type === 'payment') paid += t.amount;
+                    });
+                }
+                const balance = work - paid;
+                return `
+                <div class="sub-card">
+                    <div class="sub-name">${s.name}<small>${s.specialty || 'مقاول'}</small></div>
+                    <div class="sub-balance"><b style="color:var(--danger)">مستحق: ${balance.toLocaleString()}</b></div>
+                </div>
+                `;
+            }).join('');
+            document.getElementById('subcontractorsList').innerHTML = subsHtml || '<div style="text-align:center; padding:10px; color:var(--text-muted); font-size:0.8rem;">لا يوجد مقاولين</div>';
+
+            // 7. Update HR Stats
+            let todayStr = new Date().toISOString().split('T')[0];
+            let todayAtt = DB.attendance.filter(a => a.date === todayStr).reduce((s, a) => s + (a.dailyCost || 0), 0);
+            let todayAdv = DB.advances.filter(a => a.date === todayStr).reduce((s, a) => s + (a.amount || 0), 0);
+
+            document.getElementById('hrStats').innerHTML = `
+                <div class="hr-box"><i class="bi bi-people-fill"></i><span>اليوميات (اليوم)</span><b>${todayAtt.toLocaleString()} ج.م</b></div>
+                <div class="hr-box"><i class="bi bi-cash-stack" style="color:var(--danger)"></i><span>سلف مسحوبة</span><b style="color:var(--danger)">${todayAdv.toLocaleString()} ج.م</b></div>
+            `;
+
+            // Fill Modals
+            if (DB.projects.length) document.getElementById('invoiceProjectSelect').innerHTML = DB.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            if (DB.accounts.length) {
+                let accOpts = DB.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+                document.getElementById('transferFrom').innerHTML = accOpts;
+                document.getElementById('transferTo').innerHTML = accOpts;
+            }
+
+            renderCashflowChart(DB.vouchers);
+        }
+
+        // ===================== Chart =====================
+        let cashflowChart;
+        function renderCashflowChart(vouchers) {
+            Chart.defaults.font.family = 'Cairo';
+            Chart.defaults.font.weight = 800;
+            Chart.defaults.color = '#1e293b';
+
+            const today = new Date();
+            const currentDay = today.getDay();
+            const startOfWeek = new Date(today);
+            startOfWeek.setDate(today.getDate() - currentDay);
+            startOfWeek.setHours(0, 0, 0, 0);
+
+            const weeks = [];
+            for (let i = 5; i >= 0; i--) {
+                const weekStart = new Date(startOfWeek);
+                weekStart.setDate(startOfWeek.getDate() - (i * 7));
+                const weekEnd = new Date(weekStart);
+                weekEnd.setDate(weekStart.getDate() + 6);
+                weeks.push({ label: `${weekStart.getDate()}/${weekStart.getMonth() + 1}`, start: weekStart, end: weekEnd });
+            }
+
+            const incomeData = new Array(6).fill(0);
+            const expenseData = new Array(6).fill(0);
+            vouchers.forEach(v => {
+                const vDate = new Date(v.date);
+                for (let i = 0; i < weeks.length; i++) {
+                    if (vDate >= weeks[i].start && vDate <= weeks[i].end) {
+                        if (v.type === 'قبض') incomeData[i] += v.amount;
+                        else if (v.type === 'صرف') expenseData[i] += v.amount;
+                        break;
+                    }
+                }
+            });
+
+            const ctx = document.getElementById('cashflowChart').getContext('2d');
+            if (cashflowChart) cashflowChart.destroy();
+            cashflowChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: weeks.map(w => w.label),
+                    datasets: [
+                        { label: 'مقبوضات', data: incomeData, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.05)', borderWidth: 2, tension: 0.3, fill: true, pointRadius: 2 },
+                        { label: 'مدفوعات', data: expenseData, borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,0.05)', borderWidth: 2, tension: 0.3, fill: true, pointRadius: 2 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: { x: { grid: { display: false }, ticks: { font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } },
+                    plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 } } } }
+                }
+            });
+        }
+
+        // ===================== Modals =====================
+        function openModal(modalId) {
+            document.getElementById('transferAmount').value = '';
+            document.getElementById('transferDesc').value = '';
+            document.getElementById('invoiceAmount').value = '';
+            document.getElementById(modalId).classList.add('active');
+        }
+        function closeModal(modalId) { document.getElementById(modalId).classList.remove('active'); }
+        window.onclick = function (e) { if (e.target.classList.contains('modal-overlay')) e.target.classList.remove('active'); }
+
+        function executeTransfer() {
+            const fromId = parseInt(document.getElementById('transferFrom').value);
+            const toId = parseInt(document.getElementById('transferTo').value);
+            const amount = parseFloat(document.getElementById('transferAmount').value);
+            const desc = document.getElementById('transferDesc').value || 'تحويل داخلي';
+            if (isNaN(amount) || amount <= 0) { Swal.fire('خطأ', 'مبلغ غير صحيح', 'error'); return; }
+            if (fromId === toId) { Swal.fire('خطأ', 'لا يمكن التحويل لنفس الحساب', 'error'); return; }
+
+            let accounts = getFromStorage('bina_accounts');
+            const fromAcc = accounts.find(a => a.id === fromId);
+            const toAcc = accounts.find(a => a.id === toId);
+            if (!fromAcc || !toAcc) return;
+            if (fromAcc.balance < amount) { Swal.fire('خطأ', 'الرصيد غير كافٍ', 'error'); return; }
+
+            fromAcc.balance -= amount;
+            toAcc.balance += amount;
+            saveToStorage('bina_accounts', accounts);
+
+            const financeTx = getFromStorage('bina_finance_tx');
+            financeTx.push({ id: Date.now(), accountId: fromId, type: 'out', amount, desc: `تحويل منصرف إلى ${toAcc.name}: ${desc}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: fromAcc.balance });
+            financeTx.push({ id: Date.now() + 1, accountId: toId, type: 'in', amount, desc: `تحويل وارد من ${fromAcc.name}: ${desc}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: toAcc.balance });
+            saveToStorage('bina_finance_tx', financeTx);
+
+            closeModal('transferModal');
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم التحويل بنجاح', showConfirmButton: false, timer: 1500 });
+            runDashboard();
+        }
+
+        function addInvoice() {
+            const projectId = parseInt(document.getElementById('invoiceProjectSelect').value);
+            const amount = parseFloat(document.getElementById('invoiceAmount').value);
+            const retentionPercent = parseFloat(document.getElementById('invoiceRetention').value) || 0;
+            const taxPercent = parseFloat(document.getElementById('invoiceTax').value) || 0;
+            if (isNaN(amount) || amount <= 0) { Swal.fire('خطأ', 'أدخل قيمة صحيحة', 'error'); return; }
+
+            const projects = getFromStorage('bina_projects');
+            const project = projects.find(p => p.id === projectId);
+            if (!project) return;
+
+            const invoices = getFromStorage('bina_invoices');
+            const newInvoice = {
+                id: Date.now(), projectId: projectId, projName: project.name,
+                invNumber: invoices.filter(i => i.projectId === projectId).length + 1,
+                date: new Date().toISOString().slice(0, 10),
+                currentWork: amount, retention: amount * (retentionPercent / 100),
+                tax: amount * (taxPercent / 100), netValue: amount - (amount * (retentionPercent / 100)) - (amount * (taxPercent / 100)),
+                status: 'معتمد'
+            };
+            invoices.push(newInvoice);
+            saveToStorage('bina_invoices', invoices);
+
+            closeModal('invoiceModal');
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم اعتماد المستخلص', showConfirmButton: false, timer: 1500 });
+            runDashboard();
+        }
+
+        window.onload = runDashboard;
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,424 @@
+/* --- Bina ERP Sidebar (Professional Accordion) --- */
+:root {
+    --sidebar-collapsed: 70px;
+    --sidebar-expanded: 260px;
+    --sidebar-bg: #0f172a;
+    --sidebar-active: #2563eb;
+    --sidebar-text: #94a3b8;
+    --sidebar-text-light: #ffffff;
+    --border-grey: #cbd5e1;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.preload-transitions * {
+    transition: none !important;
+}
+
+#navbar-container {
+    height: 100vh;
+    background: var(--sidebar-bg);
+    width: var(--sidebar-collapsed);
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 15px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+/* التوسع عند الهوفر */
+#navbar-container:hover {
+    width: var(--sidebar-expanded);
+}
+
+/* ===== Header (اللوجو) ===== */
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    padding: 6px 0;
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.sidebar-header i {
+    font-size: 1.8rem;
+    color: #d4af37;
+    width: var(--sidebar-collapsed);
+    min-width: var(--sidebar-collapsed);
+    text-align: center;
+    transition: 0.2s;
+}
+
+.sidebar-header span {
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: white;
+    margin-right: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s;
+}
+
+#navbar-container:hover .sidebar-header span {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* ===== منطقة القوائم ===== */
+.sidebar-menu {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 0;
+    scrollbar-width: thin;
+    scrollbar-color: #334155 #0f172a;
+}
+
+.sidebar-menu::-webkit-scrollbar {
+    width: 4px;
+}
+
+.sidebar-menu::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+.sidebar-menu::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 4px;
+}
+
+/* ===== العناصر الرئيسية ===== */
+.nav-header,
+.single-link,
+.submenu-item {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    cursor: pointer;
+    color: var(--sidebar-text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+/* الرابط العادي (single) */
+.single-link {
+    margin: 4px 8px;
+    padding: 8px 0;
+}
+
+.single-link i,
+.nav-header i.icon-main,
+.submenu-item i {
+    width: 54px;
+    min-width: 54px;
+    text-align: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.single-link span.txt,
+.nav-header span.txt,
+.submenu-item span.txt {
+    opacity: 0;
+    visibility: hidden;
+    padding-right: 8px;
+    transition: opacity 0.2s ease, visibility 0.2s;
+}
+
+#navbar-container:hover .single-link span.txt,
+#navbar-container:hover .nav-header span.txt,
+#navbar-container:hover .submenu-item span.txt {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* زر القسم الرئيسي (الأكورديون) */
+.nav-header {
+    margin: 2px 8px;
+    padding: 4px 0;
+    position: relative;
+}
+
+.nav-header i.chevron {
+    font-size: 0.8rem;
+    position: absolute;
+    left: 10px;
+    transition: transform 0.3s ease;
+    opacity: 0;
+    visibility: hidden;
+}
+
+#navbar-container:hover .nav-header i.chevron {
+    opacity: 1;
+    visibility: visible;
+}
+
+.nav-group.open .nav-header i.chevron {
+    transform: rotate(-90deg);
+}
+
+.nav-header:hover,
+.single-link:hover,
+.submenu-item:hover {
+    background: #1e293b;
+    color: white;
+}
+
+.nav-group.open .nav-header {
+    color: white;
+}
+
+/* ===== القوائم الفرعية (الأكورديون) ===== */
+.nav-submenu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    margin: 0 12px;
+    padding: 0;
+}
+
+.nav-group.open .nav-submenu {
+    max-height: 600px;
+    /* كافية لظهور كل العناصر */
+    padding: 4px 0;
+    margin-bottom: 4px;
+}
+
+.submenu-item {
+    margin: 2px 0;
+    padding: 4px 0;
+}
+
+.submenu-item i {
+    font-size: 1rem;
+    width: 46px;
+    min-width: 46px;
+}
+
+.submenu-item span.txt {
+    font-size: 0.85rem;
+}
+
+/* ===== العنصر النشط ===== */
+.single-link.active,
+.submenu-item.active {
+    background: var(--sidebar-active) !important;
+    color: white !important;
+}
+
+/* ===== الفوتر (الإعدادات والخروج) ===== */
+.sidebar-footer {
+    padding: 2px 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    gap: 10px;
+}
+
+.settings-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.6rem;
+    border-radius: 8px;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.settings-link i {
+    font-size: 26px;
+    text-align: center;
+    flex-shrink: 0;
+    color: #cbd5e1;
+    transition: all 0.2s ease-in-out;
+}
+
+.settings-link:hover {
+    background: #1e293b;
+}
+
+.settings-link:hover i {
+    color: #ffffff;
+    transform: rotate(90deg);
+}
+
+
+
+#navbar-container:hover .settings-link span {
+    opacity: 1;
+    visibility: visible;
+}
+
+
+.logout-link {
+    display: flex;
+    align-items: center;
+    /* gap: 10px; */
+    padding: 0 10px;
+    color: #ef4444;
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 0.9rem;
+    border-radius: 8px;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.logout-link i {
+    font-size: 1.3rem;
+    padding: 0 8px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.logout-link span {
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.2s;
+}
+
+#navbar-container:hover .logout-link span {
+    opacity: 1;
+    visibility: visible;
+}
+
+.logout-link:hover {
+    background: rgba(239, 68, 68, 0.1);
+}
+
+/* =============================================
+   هامبرجر مينو للشاشات الصغيرة (Mobile)
+   ============================================= */
+
+/* زر الهامبرجر - يظهر فقط على الموبايل */
+.mobile-menu-toggle {
+    display: none;
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    z-index: 1100;
+    background: var(--sidebar-bg);
+    border: none;
+    border-radius: 12px;
+    width: 48px;
+    height: 48px;
+    font-size: 1.6rem;
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    transition: all 0.2s ease;
+    align-items: center;
+    justify-content: center;
+}
+
+.mobile-menu-toggle:hover {
+    background: var(--sidebar-active);
+    transform: scale(1.02);
+}
+
+/* للشاشات التي عرضها 768px أو أقل */
+@media (max-width: 768px) {
+    .mobile-menu-toggle {
+        display: flex;
+    }
+
+    /* القائمة الجانبية تصبح منسدلة من اليمين */
+    #navbar-container {
+        position: fixed;
+        top: 0;
+        right: 0;
+        left: auto;
+        width: 280px;
+        height: 100vh;
+        transform: translateX(100%);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 1050;
+        box-shadow: none;
+        overflow-y: auto;
+    }
+
+    /* عند فتح القائمة */
+    #navbar-container.mobile-open {
+        transform: translateX(0);
+        box-shadow: -8px 0 25px rgba(0, 0, 0, 0.3);
+    }
+
+    /* طبقة الخلفية المعتمة (overlay) */
+    .mobile-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(3px);
+        z-index: 1040;
+        display: none;
+    }
+
+    .mobile-overlay.active {
+        display: block;
+    }
+
+    /* منع تمرير الصفحة خلف القائمة المفتوحة */
+    body.menu-open {
+        overflow: hidden;
+    }
+
+    /* في القائمة المفتوحة، تظهر النصوص دائماً (بدون حاجة هوفر) */
+    #navbar-container.mobile-open .sidebar-header span,
+    #navbar-container.mobile-open .single-link span.txt,
+    #navbar-container.mobile-open .nav-header span.txt,
+    #navbar-container.mobile-open .submenu-item span.txt,
+    #navbar-container.mobile-open .logout-link span {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* إظهار السهم في القائمة المفتوحة */
+    #navbar-container.mobile-open .nav-header i.chevron {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* إبقاء عرض العناصر ثابتاً */
+    .sidebar-header i {
+        width: 54px;
+        min-width: 54px;
+    }
+
+    .single-link i,
+    .nav-header i.icon-main,
+    .submenu-item i {
+        width: 54px;
+        min-width: 54px;
+    }
+
+    /* جعل القائمة قابلة للتمرير داخلياً */
+    .sidebar-menu {
+        overflow-y: auto;
+        max-height: calc(100vh - 120px);
+    }
+
+    /* إلغاء تأثير التوسع بالهوفر على الموبايل */
+    #navbar-container:hover {
+        width: 280px;
+    }
+}

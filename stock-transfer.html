@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | تحويل خامات ومواقع</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --blue: #2563eb;
+            --gold: #d4af37;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --border: #d9e1eb;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --purple: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .view-section {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .view-section.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+            flex-shrink: 0;
+        }
+
+        .header-main h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .kpi-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .kpi-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+        }
+
+        .kpi-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .kpi-info span {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .kpi-info b {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .transfers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            padding-bottom: 30px;
+        }
+
+        .transfer-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+        }
+
+        .transfer-card:hover {
+            border-color: var(--purple);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(139, 92, 246, 0.08);
+        }
+
+        .transfer-card .trn-num {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            background: #f3e8ff;
+            color: var(--purple);
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .transfer-card h3 {
+            font-size: 1rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 0;
+            padding-left: 70px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .transfer-route {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-main);
+            background: var(--bg);
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .transfer-route i {
+            color: var(--purple);
+            font-size: 1rem;
+        }
+
+        .transfer-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .transfer-meta div {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .transfer-meta span {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .transfer-meta b {
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .ws-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel);
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .back-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: 900;
+            color: var(--primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #e2e8f0;
+            color: var(--purple);
+        }
+
+        .form-header {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            font-weight: 900;
+            color: var(--text-muted);
+        }
+
+        .input-group input,
+        .input-group select {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-family: 'Cairo';
+            font-weight: 700;
+            outline: none;
+            background: var(--bg);
+            transition: 0.2s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            border-color: var(--purple);
+            background: white;
+        }
+
+        .input-group input:disabled,
+        .input-group select:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .table-container {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-header-tools {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+        }
+
+        .table-scroll {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f1f5f9;
+            padding: 12px;
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 900;
+            border-bottom: 2px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--bg);
+            vertical-align: middle;
+        }
+
+        .td-input,
+        .td-select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: 'Cairo';
+            font-weight: 700;
+            font-size: 0.85rem;
+            outline: none;
+            background: white;
+        }
+
+        .td-input:focus,
+        .td-select:focus {
+            border-color: var(--purple);
+        }
+
+        .trn-footer {
+            background: #1e293b;
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .trn-footer div {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .trn-footer span {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 800;
+        }
+
+        .trn-footer b {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #ddd6fe;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 900;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-blue {
+            background: var(--blue);
+            color: white;
+        }
+
+        .btn-purple {
+            background: var(--purple);
+            color: white;
+        }
+
+        .btn-outline-purple {
+            background: white;
+            border: 1px solid var(--purple);
+            color: var(--purple);
+        }
+
+        .btn-mini-danger {
+            padding: 6px 12px;
+            border-radius: 6px;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: none;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .guard-alert {
+            background: #f5f3ff;
+            border: 1px solid #d8b4fe;
+            color: #5b21b6;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* 💡 الطباعة الذكية */
+        #print-area {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 15mm;
+            }
+
+            html,
+            body {
+                width: 100%;
+                height: 100%;
+                background: #fff !important;
+                margin: 0;
+                padding: 0;
+                display: block !important;
+            }
+
+            body>*:not(main) {
+                display: none !important;
+            }
+
+            .main-wrapper>*:not(#print-area) {
+                display: none !important;
+            }
+
+            .main-wrapper {
+                display: block !important;
+                padding: 0 !important;
+                background: white !important;
+                overflow: visible !important;
+            }
+
+            #print-area {
+                display: block !important;
+                width: 100%;
+                direction: rtl;
+                font-family: 'Cairo', sans-serif;
+                color: #000;
+            }
+
+            .print-voucher {
+                border: 2px solid #000;
+                padding: 40px;
+                border-radius: 12px;
+                width: 100%;
+                box-sizing: border-box;
+                background: #fff !important;
+            }
+
+            .print-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 3px double #000;
+                padding-bottom: 25px;
+                margin-bottom: 30px;
+            }
+
+            .print-logo {
+                font-size: 1.8rem;
+                font-weight: 900;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                flex-shrink: 0;
+            }
+
+            .print-title {
+                font-size: 1.4rem;
+                font-weight: 900;
+                border: 2px solid #000;
+                padding: 12px 35px;
+                border-radius: 10px;
+                background-color: #f1f5f9 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                white-space: nowrap !important;
+                text-align: center;
+                margin: 0 15px;
+            }
+
+            .print-date-num {
+                text-align: left;
+                font-size: 1rem;
+                font-weight: 700;
+                line-height: 1.6;
+                white-space: nowrap !important;
+                flex-shrink: 0;
+            }
+
+            .print-row {
+                display: flex;
+                margin-bottom: 20px;
+                font-size: 1.1rem;
+                align-items: flex-end;
+            }
+
+            .print-label {
+                font-weight: 900;
+                white-space: nowrap !important;
+                margin-left: 15px;
+            }
+
+            .print-val {
+                font-weight: 700;
+                border-bottom: 1px dashed #000;
+                flex-grow: 1;
+                padding-bottom: 5px;
+            }
+
+            table.print-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 30px;
+                margin-top: 20px;
+            }
+
+            table.print-table th,
+            table.print-table td {
+                border: 1px solid #000;
+                padding: 10px;
+                text-align: center;
+                font-weight: 700;
+            }
+
+            table.print-table th {
+                background-color: #f1f5f9 !important;
+                -webkit-print-color-adjust: exact !important;
+                font-weight: 900;
+            }
+
+            .print-footer {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 50px;
+                font-weight: 900;
+                font-size: 1.1rem;
+            }
+
+            .sign-box {
+                width: 25%;
+                text-align: center;
+                border-top: 2px dashed #000;
+                padding-top: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+
+    <main class="main-wrapper">
+        <div id="view-grid" class="view-section active">
+            <header class="header-main">
+                <div>
+                    <h1>تحويل خامات (Transfer Note)</h1>
+                    <p style="font-size:0.9rem; color:var(--text-muted); font-weight:700; margin-top:5px;">إدارة نقل
+                        الخامات والعُهد بين المواقع والمخازن</p>
+                </div>
+                <button class="btn btn-purple" id="btnAddNew" onclick="openWorkspace(null)"><i
+                        class="bi bi-arrow-left-right"></i> إنشاء إذن تحويل جديد</button>
+            </header>
+            <div class="kpi-row" id="topKPIs"></div>
+            <div class="transfers-grid" id="transfersGrid"></div>
+        </div>
+
+        <div id="view-workspace" class="view-section">
+            <div class="ws-toolbar">
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <button class="back-btn" onclick="closeWorkspace()"><i class="bi bi-arrow-right-short"
+                            style="font-size:1.5rem;"></i> رجوع</button>
+                    <h2 style="font-weight:900; color:var(--primary); margin:0; font-size:1.3rem;">تفاصيل إذن التحويل
+                    </h2>
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn btn-outline-purple" id="btnSave" onclick="saveTransfer()"><i
+                            class="bi bi-save"></i> حفظ كمسودة</button>
+                    <button class="btn btn-purple" id="btnApprove" onclick="approveTransfer()"><i
+                            class="bi bi-check2-all"></i> اعتماد النقل وتحديث المخازن</button>
+                    <button class="btn btn-outline" id="btnPrint" style="display:none;" onclick="printSmartVoucher()"><i
+                            class="bi bi-printer"></i> طباعة الإذن</button>
+                </div>
+            </div>
+
+            <div class="guard-alert">
+                <i class="bi bi-shield-lock-fill" style="font-size:1.2rem;"></i>
+                نظام الحماية مفعل: الخامات المتاحة للاختيار هي فقط الموجودة فعلياً في "موقع السحب المختار".
+            </div>
+
+            <div class="form-header">
+                <div class="input-group">
+                    <label>رقم الإذن</label><input type="text" id="trn-num" disabled placeholder="TRN-XXXX">
+                </div>
+                <div class="input-group">
+                    <label>تاريخ التحويل <span style="color:red">*</span></label><input type="date" id="trn-date">
+                </div>
+                <div class="input-group">
+                    <label>سحب من (مخزن / مشروع) <span style="color:red">*</span></label><select id="trn-from"
+                        onchange="resetItemsTable()"></select>
+                </div>
+                <div class="input-group">
+                    <label>إلى (مخزن / مشروع) <span style="color:red">*</span></label><select id="trn-to"></select>
+                </div>
+                <div class="input-group" style="grid-column: span 2;">
+                    <label>بيانات الناقل (سائق ورقم سيارة) <span style="color:red">*</span></label><input type="text"
+                        id="trn-driver" placeholder="مثال: محمد سعيد - سيارة 1234">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header-tools">
+                    <h3 style="font-weight:900; font-size:1.1rem; color:var(--primary);"><i class="bi bi-boxes"></i>
+                        الخامات المحولة</h3>
+                    <button class="btn btn-purple" style="padding:6px 12px; font-size:0.8rem;" id="btnAddRow"
+                        onclick="addRow()"><i class="bi bi-plus"></i> إضافة صنف</button>
+                </div>
+                <div class="table-scroll">
+                    <table id="transferTable">
+                        <thead>
+                            <tr>
+                                <th style="width:5%;">م</th>
+                                <th style="width:40%;">الصنف / الخامة المحولة</th>
+                                <th style="width:20%;">الوحدة</th>
+                                <th style="width:25%;">الكمية المحولة</th>
+                                <th style="width:10%;">إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transferTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="trn-footer">
+                <div><span>إجمالي الأصناف المحولة</span><b id="ftr-count" style="color:white; font-size:1.2rem;">0</b>
+                </div>
+            </div>
+        </div>
+
+        <div id="print-area">
+            <div class="print-voucher">
+                <div class="print-header">
+                    <div class="print-logo"><i class="bi bi-buildings-fill"></i> أركان للمقاولات</div>
+                    <div class="print-date-num">
+                        <div>التاريخ: <b id="p-date">--</b></div>
+                        <div>رقم الإذن: <b id="p-num">--</b></div>
+                    </div>
+                </div>
+
+                <div class="print-row">
+                    <div class="print-label">صُرفت من المخزن/الموقع:</div>
+                    <div class="print-val" id="p-from">--</div>
+                </div>
+                <div class="print-row">
+                    <div class="print-label">مرسلة إلى (الوجهة):</div>
+                    <div class="print-val" id="p-to">--</div>
+                </div>
+                <div class="print-row">
+                    <div class="print-label">اسم الناقل ورقم السيارة:</div>
+                    <div class="print-val" id="p-driver">--</div>
+                </div>
+
+                <table class="print-table">
+                    <thead>
+                        <tr>
+                            <th>م</th>
+                            <th>الصنف / الخامة المحولة</th>
+                            <th>الوحدة</th>
+                            <th>الكمية المنقولة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="print-tbody"></tbody>
+                </table>
+
+                <div class="print-footer">
+                    <div class="sign-box">أمين مخزن الصرف</div>
+                    <div class="sign-box">توقيع الناقل (السائق)</div>
+                    <div class="sign-box">أمين مخزن الاستلام</div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="navbar.js"></script>
+    <script>
+        // 💡 فحص الصلاحيات
+        const currentUser = JSON.parse(localStorage.getItem('bina_current_user')) || { permissions: { admin: false, actions: {}, keys: [] } };
+        const isAdmin = currentUser.permissions.admin === true;
+        const canAdd = isAdmin || currentUser.permissions.actions.add === true;
+        const canDelete = isAdmin || currentUser.permissions.actions.delete === true;
+        const canApprove = isAdmin || (currentUser.permissions.specificKeys && currentUser.permissions.specificKeys.includes('act_inv_approve'));
+
+        // 🔢 دالة توليد رقم TRN فريد
+        function generateUniqueTRN() {
+            let db = JSON.parse(localStorage.getItem('bina_stock_transfer')) || [];
+            let existing = new Set(db.map(x => x.trnNum));
+            let year = new Date().getFullYear().toString().slice(-2);
+            let counter = db.length + 1;
+            let num;
+            do { num = `TRN-${year}-${String(counter).padStart(4,'0')}`; counter++; } while (existing.has(num));
+            return num;
+        }
+
+        // 🔐 حارس وقت التشغيل
+        function _guardAction(requireCanAdd = true, requireCanDelete = false) {
+            const u = JSON.parse(localStorage.getItem('bina_current_user'));
+            if (!u || (typeof validateSignature === 'function' && !validateSignature(u))) {
+                Swal.fire('جلسة منتهية', 'يرجى تسجيل الدخول من جديد.', 'error').then(() => window.location.href = 'login.html');
+                return false;
+            }
+            const _isAdmin = u.permissions.admin === true;
+            if (requireCanAdd && !(_isAdmin || u.permissions.actions?.add)) {
+                Swal.fire('مرفوض', 'لا تملك صلاحية إنشاء وثائق التحويل.', 'error');
+                return false;
+            }
+            if (requireCanDelete && !(_isAdmin || u.permissions.actions?.delete)) {
+                Swal.fire('مرفوض', 'لا تملك صلاحية الحذف.', 'error');
+                return false;
+            }
+            return true;
+        }
+
+        let stockTransferDB = JSON.parse(localStorage.getItem('bina_stock_transfer')) || [];
+        let projectsDB = JSON.parse(localStorage.getItem('bina_projects')) || [];
+        let inventoryDB = JSON.parse(localStorage.getItem('bina_inventory')) || [];
+        let currentTRN = null;
+
+        function saveDB() { localStorage.setItem('bina_stock_transfer', JSON.stringify(stockTransferDB)); renderGrid(); }
+
+        function initSelectors() {
+            let options = '<option value="المخزن الرئيسي">المخزن الرئيسي</option>';
+            projectsDB.forEach(p => options += `<option value="${p.name}">${p.name}</option>`);
+            let b2cDB = JSON.parse(localStorage.getItem('bina_b2c')) || [];
+            b2cDB.forEach(p => options += `<option value="${p.projectName}">${p.projectName} (${p.clientName})</option>`);
+
+            document.getElementById('trn-from').innerHTML = '<option value="">-- اختر المصدر --</option>' + options;
+            document.getElementById('trn-to').innerHTML = '<option value="">-- اختر الوجهة --</option>' + options;
+
+            if (!canAdd) document.getElementById('btnAddNew').style.display = 'none';
+        }
+
+        function renderGrid() {
+            let currentMonthCount = 0; const currentMonth = new Date().getMonth();
+            const gridHTML = stockTransferDB.map(trn => {
+                let itemsCount = trn.items ? trn.items.length : 0;
+                if (new Date(trn.date).getMonth() === currentMonth) currentMonthCount++;
+                let statusBadge = trn.status === 'معتمد' ? '<span style="color:var(--purple);"><i class="bi bi-check-all"></i> تم النقل</span>' : '<span style="color:var(--warning);"><i class="bi bi-clock-fill"></i> مسودة</span>';
+
+                return `
+                <div class="transfer-card" onclick="openWorkspace(${trn.id})">
+                    <span class="trn-num">${trn.trnNum}</span>
+                    <h3 style="margin-top:5px;"><i class="bi bi-truck" style="color:var(--text-muted); font-size:1rem;"></i> الناقل: ${trn.driver}</h3>
+                    <div class="transfer-route"><div style="flex:1;">${trn.fromName}</div><i class="bi bi-arrow-left"></i><div style="flex:1;">${trn.toName}</div></div>
+                    <div class="transfer-meta">
+                        <div><span>تاريخ التحويل</span><b style="color:var(--primary);">${trn.date}</b></div>
+                        <div><span>حالة الإذن</span><b>${statusBadge}</b></div>
+                        <div><span>عدد الأصناف</span><b>${itemsCount} صنف</b></div>
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('transfersGrid').innerHTML = gridHTML || '<div style="grid-column:1/-1; text-align:center; padding:50px; color:var(--text-muted); font-weight:900;"><i class="bi bi-arrow-left-right" style="font-size:3rem; opacity:0.3; display:block;"></i> لا توجد أذونات تحويل.</div>';
+            document.getElementById('topKPIs').innerHTML = `
+                <div class="kpi-card"><div class="kpi-icon" style="background:#f3e8ff; color:var(--purple);"><i class="bi bi-files"></i></div><div class="kpi-info"><span>إجمالي أذونات التحويل</span><b>${stockTransferDB.length} إذن</b></div></div>
+                <div class="kpi-card"><div class="kpi-icon" style="background:#e0f2fe; color:var(--blue);"><i class="bi bi-calendar-event"></i></div><div class="kpi-info"><span>تحويلات الشهر الحالي</span><b>${currentMonthCount} إذن</b></div></div>
+            `;
+        }
+
+        function openWorkspace(id = null) {
+            initSelectors();
+            document.getElementById('view-grid').classList.remove('active');
+            document.getElementById('view-workspace').classList.add('active');
+
+            if (id) {
+                currentTRN = JSON.parse(JSON.stringify(stockTransferDB.find(x => x.id === id)));
+            } else {
+                currentTRN = { id: Date.now(), trnNum: generateUniqueTRN(), date: new Date().toISOString().split('T')[0], fromName: '', toName: '', driver: '', items: [], status: 'مسودة' };
+            }
+            populateForm();
+        }
+
+        function closeWorkspace() { currentTRN = null; document.getElementById('view-workspace').classList.remove('active'); document.getElementById('view-grid').classList.add('active'); renderGrid(); }
+
+        function populateForm() {
+            document.getElementById('trn-num').value = currentTRN.trnNum;
+            document.getElementById('trn-date').value = currentTRN.date;
+            document.getElementById('trn-from').value = currentTRN.fromName;
+            document.getElementById('trn-to').value = currentTRN.toName;
+            document.getElementById('trn-driver').value = currentTRN.driver || '';
+
+            const isApproved = currentTRN.status === 'معتمد';
+            document.querySelectorAll('.form-header input, .form-header select').forEach(el => el.disabled = isApproved);
+
+            // 💡 الصلاحيات
+            document.getElementById('btnAddRow').style.display = (!isApproved && canAdd) ? 'inline-flex' : 'none';
+            document.getElementById('btnSave').style.display = (!isApproved && canAdd) ? 'inline-flex' : 'none';
+            document.getElementById('btnApprove').style.display = (!isApproved && canApprove) ? 'inline-flex' : 'none';
+            document.getElementById('btnPrint').style.display = isApproved ? 'inline-flex' : 'none';
+
+            renderTable();
+        }
+
+        function resetItemsTable() {
+            if (currentTRN.items.length > 0) {
+                Swal.fire({ title: 'تغيير المصدر؟', text: 'سيتم مسح الأصناف الحالية.', icon: 'warning', showCancelButton: true, confirmButtonText: 'نعم، امسح' })
+                    .then((r) => { if (r.isConfirmed) { currentTRN.items = []; renderTable(); } else { document.getElementById('trn-from').value = currentTRN.fromName; } });
+            }
+        }
+
+        function getInventoryOptionsForStore(selectedItemName) {
+            const storeName = document.getElementById('trn-from').value;
+            let availableItems = inventoryDB.filter(i => i.store === storeName && i.qty > 0);
+            let opts = '<option value="">-- اختر خامة للتحويل --</option>';
+            availableItems.forEach(item => {
+                let selected = (item.name === selectedItemName) ? 'selected' : '';
+                opts += `<option value="${item.name}" data-unit="${item.unit}" data-avail="${item.qty}" ${selected}>${item.name} (متاح: ${item.qty} ${item.unit})</option>`;
+            });
+            return opts;
+        }
+
+        function addRow() {
+            const storeName = document.getElementById('trn-from').value;
+            if (!storeName) return Swal.fire('تنبيه', 'اختر المصدر أولاً.', 'info');
+            currentTRN.items.push({ id: Date.now() + Math.random(), name: '', unit: '-', qty: 0, available: 0 }); renderTable();
+        }
+
+        function removeRow(itemId) {
+            if (!_guardAction(false, true)) return;
+            if (currentTRN.status === 'معتمد') return Swal.fire('مرفوض', 'لا يمكن حذف عناصر من وثيقة معتمدة.', 'error');
+            currentTRN.items = currentTRN.items.filter(i => i.id !== itemId); renderTable();
+        }
+
+        function updateItemSelection(selectElem, itemId) {
+            const item = currentTRN.items.find(i => i.id === itemId);
+            const selectedOpt = selectElem.options[selectElem.selectedIndex];
+            if (selectElem.value) {
+                item.name = selectElem.value; item.unit = selectedOpt.getAttribute('data-unit'); item.available = Number(selectedOpt.getAttribute('data-avail'));
+            } else { item.name = ''; item.unit = '-'; item.available = 0; }
+            item.qty = 0; renderTable();
+        }
+
+        function updateItemQty(itemId, value) {
+            const item = currentTRN.items.find(i => i.id === itemId);
+            item.qty = Number(value) || 0;
+            document.getElementById('ftr-count').innerText = currentTRN.items.length;
+            const inputEl = document.getElementById(`qty-${item.id}`);
+            if (item.qty > item.available) { inputEl.style.borderColor = 'red'; inputEl.style.background = '#fef2f2'; }
+            else { inputEl.style.borderColor = 'var(--border)'; inputEl.style.background = 'white'; }
+        }
+
+        function renderTable() {
+            const body = document.getElementById('transferTableBody');
+            const isApproved = currentTRN.status === 'معتمد';
+
+            if (currentTRN.items.length === 0) {
+                body.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:30px; color:var(--text-muted); font-weight:800;">اضغط إضافة صنف للتسجيل.</td></tr>`;
+                document.getElementById('ftr-count').innerText = 0; return;
+            }
+
+            body.innerHTML = currentTRN.items.map((item, idx) => `
+                <tr>
+                    <td style="font-weight:900; color:var(--text-muted);">${idx + 1}</td>
+                    <td><select class="td-select" onchange="updateItemSelection(this, ${item.id})" ${isApproved || !canAdd ? 'disabled' : ''}>${isApproved ? `<option value="${item.name}">${item.name}</option>` : getInventoryOptionsForStore(item.name)}</select></td>
+                    <td style="font-size:0.85rem; font-weight:800; color:var(--text-muted);">${item.unit}</td>
+                    <td>
+                        <div style="display:flex; flex-direction:column; gap:3px;">
+                            <input type="number" id="qty-${item.id}" min="0.1" step="0.1" class="td-input" style="color:var(--purple); font-weight:900;" placeholder="0" value="${item.qty || ''}" oninput="updateItemQty(${item.id}, this.value)" ${isApproved || !canAdd ? 'disabled' : ''}>
+                            ${!isApproved && item.name ? `<span style="font-size:0.7rem; color:var(--text-muted);">المتاح: ${item.available}</span>` : ''}
+                        </div>
+                    </td>
+                    <td>${(isApproved || !canDelete) ? '-' : `<button class="btn-mini-danger" onclick="removeRow(${item.id})"><i class="bi bi-trash"></i></button>`}</td>
+                </tr>
+            `).join('');
+            document.getElementById('ftr-count').innerText = currentTRN.items.length;
+        }
+
+        function gatherFormData() {
+            const fromSel = document.getElementById('trn-from');
+            const toSel = document.getElementById('trn-to');
+            const driver = document.getElementById('trn-driver').value;
+            if (!fromSel.value || !toSel.value) { Swal.fire('خطأ', 'تحديد المصدر والوجهة', 'error'); return false; }
+            if (fromSel.value === toSel.value) { Swal.fire('خطأ', 'نفس الموقع!', 'error'); return false; }
+            if (!driver.trim()) { Swal.fire('خطأ', 'بيانات السائق مطلوبة.', 'error'); return false; }
+            if (currentTRN.items.length === 0) { Swal.fire('خطأ', 'إضافة صنف واحد الأقل', 'error'); return false; }
+
+            let exceededItems = currentTRN.items.filter(i => i.qty > i.available);
+            if (exceededItems.length > 0) { Swal.fire({ title: 'عجز!', text: 'الكميات المطلوبة غير متوفرة', icon: 'error' }); return false; }
+
+            currentTRN.date = document.getElementById('trn-date').value;
+            currentTRN.fromName = fromSel.value; currentTRN.toName = toSel.value; currentTRN.driver = driver;
+            return true;
+        }
+
+        function saveTransfer() {
+            if (!_guardAction(true, false)) return;
+            if (!gatherFormData()) return;
+            const existingIdx = stockTransferDB.findIndex(x => x.id === currentTRN.id);
+            if (existingIdx >= 0) stockTransferDB[existingIdx] = currentTRN; else stockTransferDB.push(currentTRN);
+            saveDB(); Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم الحفظ', showConfirmButton: false, timer: 1500 });
+        }
+
+        // 💡 دالة الطباعة الذكية
+        function printSmartVoucher() {
+            document.getElementById('p-date').innerText = currentTRN.date || '--';
+            document.getElementById('p-num').innerText = currentTRN.trnNum || '--';
+            document.getElementById('p-from').innerText = currentTRN.fromName || '--';
+            document.getElementById('p-to').innerText = currentTRN.toName || '--';
+            document.getElementById('p-driver').innerText = currentTRN.driver || '--';
+
+            document.getElementById('print-tbody').innerHTML = currentTRN.items.map((item, idx) => `
+                <tr><td>${idx + 1}</td><td>${item.name}</td><td>${item.unit}</td><td>${item.qty}</td></tr>
+            `).join('');
+
+            window.print();
+        }
+
+        function approveTransfer() {
+            if (!_guardAction(true, false)) return;
+            if (!gatherFormData()) return;
+            Swal.fire({
+                title: 'تأكيد التحويل؟', text: `سيتم النقل من ${currentTRN.fromName} إلى ${currentTRN.toName}.`, icon: 'warning',
+                showCancelButton: true, confirmButtonColor: '#8b5cf6', confirmButtonText: 'نعم، اعتمد'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    currentTRN.status = 'معتمد';
+                    currentTRN.items.forEach(trnItem => {
+                        let srcItem = inventoryDB.find(i => i.name === trnItem.name && i.store === currentTRN.fromName);
+                        if (srcItem) srcItem.qty -= trnItem.qty;
+                        let destItem = inventoryDB.find(i => i.name === trnItem.name && i.store === currentTRN.toName);
+                        if (destItem) destItem.qty += trnItem.qty;
+                        else inventoryDB.push({ id: Date.now() + Math.random(), name: trnItem.name, store: currentTRN.toName, unit: trnItem.unit, qty: trnItem.qty, avgPrice: srcItem ? srcItem.avgPrice : 0 });
+                    });
+                    localStorage.setItem('bina_inventory', JSON.stringify(inventoryDB));
+                    const existingIdx = stockTransferDB.findIndex(x => x.id === currentTRN.id);
+                    if (existingIdx >= 0) stockTransferDB[existingIdx] = currentTRN; else stockTransferDB.push(currentTRN);
+
+                    saveDB(); populateForm();
+                    Swal.fire({
+                        title: 'تم التحويل!', text: 'تم تحديث أرصدة المخازن. هل تريد طباعة إذن التحويل؟', icon: 'success',
+                        showCancelButton: true, confirmButtonText: 'نعم، طباعة', cancelButtonText: 'إغلاق'
+                    }).then((res) => { if (res.isConfirmed) printSmartVoucher(); });
+                }
+            });
+        }
+
+        initSelectors(); renderGrid();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | حقوق الملكية وجاري الشركاء</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --blue: #2563eb;
+            --gold: #d4af37;
+            --bg: #f4f7f9;
+            --panel: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            display: block;
+            scroll-behavior: smooth;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-header h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        /* Master KPIs */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-box {
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid transparent;
+            transition: 0.3s;
+        }
+
+        .kpi-box:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .kpi-box .kpi-data {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 2;
+        }
+
+        .kpi-box .kpi-data span {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .kpi-box .kpi-data b {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .kpi-box i {
+            font-size: 2.5rem;
+            z-index: 1;
+            transition: 0.3s;
+        }
+
+        .b-cap {
+            border-color: rgba(37, 99, 235, 0.25);
+            background: linear-gradient(145deg, #ffffff, #eff6ff);
+        }
+
+        .b-cap i {
+            color: rgba(37, 99, 235, 0.6);
+        }
+
+        .b-prof {
+            border-color: rgba(16, 185, 129, 0.25);
+            background: linear-gradient(145deg, #ffffff, #f2fdf7);
+        }
+
+        .b-prof i {
+            color: rgba(16, 185, 129, 0.6);
+        }
+
+        .b-equ {
+            border-color: rgba(212, 175, 55, 0.25);
+            background: linear-gradient(145deg, #ffffff, #fffdf2);
+        }
+
+        .b-equ i {
+            color: rgba(212, 175, 55, 0.6);
+        }
+
+        .b-debt {
+            border-color: rgba(239, 68, 68, 0.25);
+            background: linear-gradient(145deg, #ffffff, #fef2f2);
+        }
+
+        .b-debt i {
+            color: rgba(239, 68, 68, 0.6);
+        }
+
+        /* Chart & Layout */
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1100px) {
+            .layout-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Tables Container */
+        .table-card {
+            background: var(--panel);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .table-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .table-header h3 {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 💡 حل مشكلة السكرول المزعج: العرض الطبيعي يأخذ الشاشة، وفي الموبايل يصنع سكرول */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: white;
+            color: var(--text-muted);
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 2px solid var(--border);
+            font-size: 0.85rem;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .share-badge {
+            background: #fef9c3;
+            color: #854d0e;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 900;
+            border: 1px solid #fde047;
+            display: inline-block;
+        }
+
+        .badge-project {
+            background: #e0f2fe;
+            color: #0369a1;
+            border-color: #bae6fd;
+        }
+
+        .val-pos {
+            color: var(--success);
+            font-weight: 900;
+            font-size: 1.05rem;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .val-neg {
+            color: var(--danger);
+            font-weight: 900;
+            font-size: 1.05rem;
+            direction: ltr;
+            display: inline-block;
+            background: #fef2f2;
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px solid #fecaca;
+        }
+
+        .val-blue {
+            color: var(--blue);
+            font-weight: 900;
+            font-size: 1.05rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-gold {
+            background: var(--gold);
+            color: white;
+        }
+
+        .btn-gold:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        /* SweetAlert Forms */
+        .swal2-popup {
+            font-family: 'Cairo', sans-serif !important;
+            border-radius: 16px !important;
+            padding: 20px !important;
+            overflow: visible !important;
+        }
+
+        .swal-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 12px;
+            text-align: right;
+        }
+
+        .swal-input-group label {
+            font-size: 0.85rem;
+            font-weight: 900;
+            color: var(--text-muted);
+        }
+
+        .swal2-input,
+        .swal2-select {
+            width: 100% !important;
+            margin: 0 !important;
+            font-size: 0.9rem !important;
+            height: 40px !important;
+            border-radius: 8px !important;
+            border: 1px solid var(--border) !important;
+            background: var(--bg) !important;
+            font-weight: 700 !important;
+            outline: none;
+        }
+
+        .swal2-input:focus,
+        .swal2-select:focus {
+            border-color: var(--blue) !important;
+            background: white !important;
+        }
+
+        /* 💡 Custom Smart Dropdown for Partners Search */
+        .custom-dropdown {
+            position: relative;
+            text-align: right;
+        }
+
+        .dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1060;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            max-height: 280px;
+            overflow-y: auto;
+            display: none;
+            margin-top: 5px;
+        }
+
+        .dropdown-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--bg);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+        }
+
+        .dropdown-item:hover:not(.disabled) {
+            background: var(--bg);
+        }
+
+        .dropdown-item.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+            background: #f8fafc;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .di-main {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .di-main b {
+            font-size: 0.95rem;
+            color: var(--primary);
+        }
+
+        .di-badge {
+            font-size: 0.7rem;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 2px 8px;
+            border-radius: 4px;
+            width: fit-content;
+            border: 1px solid #bae6fd;
+        }
+
+        .di-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 0.8rem;
+            text-align: left;
+        }
+
+        .di-stats div {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .di-stats small {
+            color: var(--text-muted);
+            font-weight: 800;
+            font-size: 0.7rem;
+        }
+
+        .di-stats strong {
+            font-weight: 900;
+        }
+
+        .dropdown-empty {
+            padding: 15px;
+            text-align: center;
+            color: var(--text-muted);
+            font-weight: 800;
+            font-size: 0.85rem;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(203, 213, 225, 0);
+            border-radius: 10px;
+            transition: background 0.3s;
+        }
+
+        *:hover::-webkit-scrollbar-thumb {
+            background: rgba(203, 213, 225, 1);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+
+    <main class="main-wrapper">
+        <div class="page-header">
+            <div>
+                <h1><i class="bi bi-bank" style="color: var(--gold);"></i> حقوق الملكية وجاري الشركاء</h1>
+                <p style="font-size:0.9rem; color:var(--text-muted); font-weight:700; margin-top:5px;">إدارة رأس المال،
+                    الأرباح، والخسائر، للمساهمين وممولي المشاريع</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn btn-success" onclick="distributeProjectProfit()"><i class="bi bi-magic"></i> توزيع
+                    أرباح مشروع</button>
+                <button class="btn btn-gold" onclick="addPartner()"><i class="bi bi-person-plus-fill"></i> تسجيل شريك /
+                    تمويل جديد</button>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-box b-cap">
+                <div class="kpi-data"><span>إجمالي رأس المال المُضخ</span><b id="kpi-cap">0 ج.م</b></div>
+                <i class="bi bi-cash-stack"></i>
+            </div>
+            <div class="kpi-box b-prof">
+                <div class="kpi-data"><span>صافي أرباح الشركة (للتوزيع)</span><b id="kpi-prof">0 ج.م</b></div>
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div class="kpi-box b-equ">
+                <div class="kpi-data"><span>إجمالي حقوق الملكية (Net Worth)</span><b id="kpi-equ">0 ج.م</b></div>
+                <i class="bi bi-pie-chart-fill"></i>
+            </div>
+            <div class="kpi-box b-debt">
+                <div class="kpi-data"><span>مديونيات ومسحوبات زائدة</span><b id="kpi-debt">0 ج.م</b></div>
+                <i class="bi bi-exclamation-circle-fill"></i>
+            </div>
+        </div>
+
+        <div class="layout-grid">
+            <div class="table-card" style="margin-bottom:0;">
+                <div class="table-header">
+                    <h3><i class="bi bi-people-fill"></i> دفتر الأستاذ: حساب جاري الشركاء والممولين</h3>
+                    <button class="btn btn-primary" onclick="partnerTransaction()"><i
+                            class="bi bi-arrow-left-right"></i> حركة مالية (سحب أرباح/تمويل)</button>
+                </div>
+                <div class="table-responsive" style="flex:1;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>اسم الشريك / المالك</th>
+                                <th>النوع والنسبة</th>
+                                <th>التمويل المُودع (له)</th>
+                                <th>نصيبه من الأرباح</th>
+                                <th>المسحوبات (عليه)</th>
+                                <th>الرصيد الفعلي (جاري)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="partnersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="table-card" style="margin-bottom:0;">
+                <div class="table-header" style="justify-content:center; flex-direction:column; gap:10px;">
+                    <h3><i class="bi bi-pie-chart"></i> هيكل الملكية والأرباح</h3>
+                    <select id="chartFilter" class="swal2-select"
+                        style="height:35px !important; font-size:0.8rem !important;" onchange="updateChart()">
+                        <option value="general">الشركة (الشركاء العامين)</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <canvas id="equityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-header">
+                <h3><i class="bi bi-clock-history"></i> السجل التاريخي لحركات الشركاء (تمويل ومسحوبات)</h3>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th width="15%">التاريخ</th>
+                            <th width="20%">اسم الشريك</th>
+                            <th width="15%">نوع الحركة</th>
+                            <th width="15%">المبلغ</th>
+                            <th width="15%">الخزنة / البنك</th>
+                            <th width="20%">البيان / الملاحظات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="navbar.js"></script>
+    <script>
+        // --- 1. Database ---
+        let partnersDB = JSON.parse(localStorage.getItem('bina_partners')) || [];
+        let partnerTxDB = JSON.parse(localStorage.getItem('bina_partner_tx')) || [];
+        let vouchersHistory = JSON.parse(localStorage.getItem('bina_vouchers_history')) || [];
+        let accountsDB = JSON.parse(localStorage.getItem('bina_accounts')) || [];
+        let projectsDB = JSON.parse(localStorage.getItem('bina_projects')) || [];
+
+        let equityChart = null;
+        let currentMaxProfit = 0;
+
+        function saveDB() {
+            localStorage.setItem('bina_partners', JSON.stringify(partnersDB));
+            localStorage.setItem('bina_partner_tx', JSON.stringify(partnerTxDB));
+            renderDashboard();
+        }
+
+        // --- 2. Advanced Accounting Logic ---
+        function calculateCompanyNetProfit() {
+            let totalRevenue = 0;
+            let totalExpenses = 0;
+
+            vouchersHistory.forEach(v => {
+                if (v.type === 'قبض' && !v.isPartnerTx) totalRevenue += v.amount;
+                else if (v.type === 'صرف' && !v.isPartnerTx && !v.isPartnerWithdrawal) totalExpenses += v.amount;
+            });
+
+            let attendance = JSON.parse(localStorage.getItem('bina_attendance')) || [];
+            let laborCost = attendance.reduce((s, a) => s + (a.dailyCost || 0), 0);
+            totalExpenses += laborCost;
+
+            let distributedProjectProfits = partnerTxDB.filter(tx => tx.type === 'profit').reduce((s, tx) => s + tx.amount, 0);
+            return (totalRevenue - totalExpenses) - distributedProjectProfits;
+        }
+
+        // --- Helper for Single Partner Stats (Used in Dropdown & Dashboard) ---
+        function getPartnerStats(p) {
+            let adjustedNetProfit = calculateCompanyNetProfit();
+            let capital = 0, withdrawals = 0, allocatedProfit = 0;
+
+            partnerTxDB.forEach(tx => {
+                if (tx.partnerId === p.id) {
+                    if (tx.type === 'in') capital += tx.amount;
+                    if (tx.type === 'out') withdrawals += tx.amount;
+                    if (tx.type === 'profit') allocatedProfit += tx.amount;
+                }
+            });
+
+            let profitShare = (p.type === 'general' || !p.type) ? (adjustedNetProfit * (p.share / 100)) : allocatedProfit;
+            let currentBalance = capital + profitShare - withdrawals;
+
+            return { capital, withdrawals, profitShare, currentBalance };
+        }
+
+        // --- 3. Render Engine ---
+        function renderDashboard() {
+            let adjustedNetProfit = calculateCompanyNetProfit();
+            let totalCapital = 0;
+            let totalEquity = 0;
+            let totalPartnerDebts = 0;
+
+            const pTbody = document.getElementById('partnersTableBody');
+            if (partnersDB.length === 0) {
+                pTbody.innerHTML = '<tr><td colspan="6" style="padding:40px; color:var(--text-muted); font-weight:800; text-align:center;">لم يتم تسجيل أي شركاء أو ممولين.</td></tr>';
+            } else {
+                pTbody.innerHTML = partnersDB.map((p) => {
+                    let stats = getPartnerStats(p);
+
+                    totalCapital += stats.capital;
+                    totalEquity += stats.currentBalance;
+                    if (stats.currentBalance < 0) totalPartnerDebts += Math.abs(stats.currentBalance);
+
+                    let balClass = stats.currentBalance >= 0 ? 'val-pos' : 'val-neg';
+                    let balText = stats.currentBalance >= 0 ? stats.currentBalance.toLocaleString() : `(مدين) ${Math.abs(stats.currentBalance).toLocaleString()}`;
+                    let profitClass = stats.profitShare >= 0 ? 'val-blue' : 'val-neg';
+                    let badgeHtml = (p.type === 'project') ? `<span class="share-badge badge-project" title="${p.projectName}">ممول (${p.share}%)</span>` : `<span class="share-badge">عام (${p.share}%)</span>`;
+
+                    return `
+                    <tr>
+                        <td><b style="color:var(--primary); font-size:0.95rem;">${p.name}</b><br><small style="color:var(--text-muted); font-size:0.75rem;">${p.type === 'project' ? p.projectName : ''}</small></td>
+                        <td>${badgeHtml}</td>
+                        <td style="font-weight:900;">${stats.capital.toLocaleString()}</td>
+                        <td class="${profitClass}">${stats.profitShare.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
+                        <td style="color:var(--danger); font-weight:900;">${stats.withdrawals.toLocaleString()}</td>
+                        <td><span class="${balClass}">${balText}</span></td>
+                    </tr>`;
+                }).join('');
+            }
+
+            document.getElementById('kpi-cap').innerText = totalCapital.toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' ج.م';
+            document.getElementById('kpi-prof').innerText = adjustedNetProfit.toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' ج.م';
+            document.getElementById('kpi-prof').style.color = adjustedNetProfit >= 0 ? 'var(--success)' : 'var(--danger)';
+            document.getElementById('kpi-equ').innerText = totalEquity.toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' ج.م';
+            document.getElementById('kpi-debt').innerText = totalPartnerDebts.toLocaleString(undefined, { maximumFractionDigits: 0 }) + ' ج.م';
+
+            updateChartFilterOptions();
+            updateChart();
+
+            const txTbody = document.getElementById('transactionsTableBody');
+            let sortedTx = [...partnerTxDB].sort((a, b) => new Date(b.date) - new Date(a.date));
+            if (sortedTx.length === 0) {
+                txTbody.innerHTML = '<tr><td colspan="6" style="padding:30px; color:var(--text-muted); text-align:center;">لا توجد أي حركات مالية مسجلة للشركاء.</td></tr>';
+            } else {
+                txTbody.innerHTML = sortedTx.map(tx => {
+                    let typeBadge = '';
+                    let amountColor = '';
+                    if (tx.type === 'in') { typeBadge = `<span style="background:#eff6ff; color:#1d4ed8; padding:4px 10px; border-radius:6px; font-size:0.75rem; font-weight:900;"><i class="bi bi-arrow-down-left"></i> إيداع تمويل</span>`; amountColor = 'color:var(--blue);'; }
+                    else if (tx.type === 'out') { typeBadge = `<span style="background:#fef2f2; color:#b91c1c; padding:4px 10px; border-radius:6px; font-size:0.75rem; font-weight:900;"><i class="bi bi-arrow-up-right"></i> مسحوبات</span>`; amountColor = 'color:var(--danger);'; }
+                    else if (tx.type === 'profit') { typeBadge = `<span style="background:#dcfce7; color:#047857; padding:4px 10px; border-radius:6px; font-size:0.75rem; font-weight:900;"><i class="bi bi-magic"></i> توزيع ربح</span>`; amountColor = 'color:var(--success);'; }
+
+                    return `
+                    <tr>
+                        <td style="color:var(--text-muted); font-size:0.85rem;">${tx.date}</td>
+                        <td><b style="color:var(--primary); font-size:0.9rem;">${tx.partnerName}</b></td>
+                        <td>${typeBadge}</td>
+                        <td style="${amountColor} font-weight:900; font-size:1.05rem;">${tx.amount.toLocaleString()}</td>
+                        <td><span style="background:var(--bg); border:1px solid var(--border); padding:2px 8px; border-radius:4px; font-size:0.75rem;">${tx.accountName || 'تسوية دفتري'}</span></td>
+                        <td style="font-size:0.8rem; color:var(--text-muted);">${tx.desc}</td>
+                    </tr>`;
+                }).join('');
+            }
+        }
+
+        // --- 4. Chart Engine ---
+        function updateChartFilterOptions() {
+            let select = document.getElementById('chartFilter');
+            let currentVal = select.value;
+            let opts = `<option value="general">الشركة (الشركاء العامين)</option>`;
+            projectsDB.forEach(p => { opts += `<option value="${p.id}">${p.name}</option>`; });
+            select.innerHTML = opts;
+            if ([...select.options].some(o => o.value === currentVal)) select.value = currentVal;
+        }
+
+        function updateChart() {
+            let filter = document.getElementById('chartFilter').value;
+            let labels = [];
+            let data = [];
+            let bgColors = ['#d4af37', '#2563eb', '#10b981', '#8b5cf6', '#ef4444', '#f59e0b'];
+
+            if (filter === 'general') {
+                let generalPartners = partnersDB.filter(p => p.type === 'general' || !p.type);
+                generalPartners.forEach(p => { labels.push(p.name); data.push(p.share); });
+                let rem = 100 - data.reduce((a, b) => a + b, 0);
+                if (rem > 0) { labels.push('أسهم غير موزعة'); data.push(rem); bgColors.push('#cbd5e1'); }
+            } else {
+                let projectPartners = partnersDB.filter(p => p.type === 'project' && p.projectId == filter);
+                projectPartners.forEach(p => { labels.push(p.name + ' (ممول)'); data.push(p.share); });
+                let compShare = 100 - data.reduce((a, b) => a + b, 0);
+                labels.push('نصيب الشركة العام'); data.push(compShare); bgColors.push('#0f172a');
+            }
+
+            const ctx = document.getElementById('equityChart').getContext('2d');
+            if (equityChart) equityChart.destroy();
+
+            Chart.defaults.font.family = "'Cairo', sans-serif";
+            equityChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{ data: data, backgroundColor: bgColors, borderWidth: 2, hoverOffset: 5 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '65%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { size: 11, weight: 'bold' }, padding: 15 } },
+                        tooltip: { callbacks: { label: function (context) { return ' ' + context.parsed + '%'; } } }
+                    }
+                }
+            });
+        }
+
+        // --- 5. 💡 Smart Dropdown Logic (محرك البحث الذكي) ---
+        window.initCustomDropdown = function (filterType, callbackAction) {
+            const input = document.getElementById('swal-search');
+            const list = document.getElementById('swal-dropdown-list');
+
+            function renderList(term) {
+                let filtered = partnersDB;
+                if (term) filtered = filtered.filter(p => p.name.toLowerCase().includes(term) || (p.projectName && p.projectName.toLowerCase().includes(term)));
+
+                if (filtered.length === 0) {
+                    list.innerHTML = '<div class="dropdown-empty">لا توجد نتائج مطابقة</div>';
+                    list.style.display = 'block'; return;
+                }
+
+                list.innerHTML = filtered.map(p => {
+                    let stats = getPartnerStats(p);
+                    let balColor = stats.currentBalance >= 0 ? 'var(--success)' : 'var(--danger)';
+                    let typeLabel = p.type === 'project' ? `ممول (${p.projectName})` : 'شريك عام';
+
+                    // Logic for disabling General Partners in Profit Distribution Modal
+                    let isDisabled = false;
+                    let disableMsg = '';
+                    if (filterType === 'project' && p.type !== 'project') {
+                        isDisabled = true;
+                        disableMsg = '<span style="font-size:0.65rem; color:var(--danger); display:block; margin-top:3px;"><i class="bi bi-info-circle"></i> تُحسب أرباحه تلقائياً من ميزانية الشركة ككل</span>';
+                    }
+
+                    return `
+                        <div class="dropdown-item ${isDisabled ? 'disabled' : ''}" ${!isDisabled ? `onclick="selectPartner(${p.id}, '${p.name.replace(/'/g, "\\'")}', '${callbackAction}')"` : ''}>
+                            <div class="di-main">
+                                <b style="${isDisabled ? 'color:var(--text-muted);' : ''}">${p.name}</b>
+                                <span class="di-badge" style="${isDisabled ? 'background:#f1f5f9; color:#94a3b8; border-color:transparent;' : ''}">${typeLabel}</span>
+                                ${disableMsg}
+                            </div>
+                            <div class="di-stats" style="${isDisabled ? 'opacity:0.5;' : ''}">
+                                <div><small>رصيد حالي:</small> <strong style="color:${balColor}">${stats.currentBalance.toLocaleString()}</strong></div>
+                                <div><small>إجمالي أرباحه:</small> <strong style="color:var(--blue)">${stats.profitShare.toLocaleString()}</strong></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                list.style.display = 'block';
+            }
+
+            input.addEventListener('focus', () => renderList(input.value.toLowerCase()));
+            input.addEventListener('input', (e) => renderList(e.target.value.toLowerCase()));
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.custom-dropdown')) list.style.display = 'none';
+            });
+        }
+
+        window.selectPartner = function (id, name, callbackAction) {
+            document.getElementById('swal-partner-id').value = id;
+            document.getElementById('swal-search').value = name;
+            document.getElementById('swal-dropdown-list').style.display = 'none';
+            if (callbackAction === 'calcProfit') window.calcDistProfit();
+        }
+
+        // --- 6. Actions (Add Partner with Capital) ---
+        window.togglePartnerType = function () {
+            let type = document.getElementById('p-type').value;
+            document.getElementById('p-proj-div').style.display = type === 'project' ? 'flex' : 'none';
+        }
+
+        async function addPartner() {
+            let genShares = partnersDB.filter(p => p.type === 'general' || !p.type).reduce((s, p) => s + p.share, 0);
+            let projOpts = projectsDB.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            let accOpts = accountsDB.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+
+            const { value: form } = await Swal.fire({
+                title: 'تسجيل شريك / ممول',
+                html: `
+                    <div class="swal-input-group"><label>اسم الشريك / الممول <span style="color:red">*</span></label><input id="p-name" class="swal2-input" placeholder="اكتب الاسم..."></div>
+                    <div class="swal-input-group"><label>نوع الشراكة</label>
+                        <select id="p-type" class="swal2-select" onchange="togglePartnerType()">
+                            <option value="general">شريك عام (أسهم في الشركة)</option>
+                            <option value="project">ممول بالقطعة (لمشروع محدد)</option>
+                        </select>
+                    </div>
+                    <div class="swal-input-group" id="p-proj-div" style="display:none;"><label>اختيار المشروع المُمول</label>
+                        <select id="p-proj" class="swal2-select">${projOpts || '<option value="">لا توجد مشاريع</option>'}</select>
+                    </div>
+                    <div class="swal-input-group"><label>نسبة الأرباح المتفق عليها (%) <span style="color:red">*</span></label><input id="p-share" type="number" step="0.01" class="swal2-input" placeholder="مثال: 25"></div>
+                    <div style="border-top:1px dashed var(--border); margin:15px 0; padding-top:15px;"></div>
+                    <div class="swal-input-group"><label>رأس المال الافتتاحي المُضخ (ج.م) <span style="font-weight:400; font-size:0.75rem;">(اختياري)</span></label><input id="p-capital" type="number" class="swal2-input" placeholder="0"></div>
+                    <div class="swal-input-group"><label>إيداع رأس المال في</label>
+                        <select id="p-acc" class="swal2-select">
+                            <option value="">-- اختر الخزينة --</option>
+                            ${accOpts}
+                        </select>
+                    </div>
+                `,
+                confirmButtonText: 'حفظ وتأكيد', showCancelButton: true, cancelButtonText: 'إلغاء',
+                preConfirm: () => {
+                    const name = document.getElementById('p-name').value.trim();
+                    const type = document.getElementById('p-type').value;
+                    const share = Number(document.getElementById('p-share').value);
+                    const capital = Number(document.getElementById('p-capital').value) || 0;
+                    const accId = document.getElementById('p-acc').value;
+                    const projSel = document.getElementById('p-proj');
+
+                    if (!name || !share || share <= 0) { Swal.showValidationMessage('الاسم والنسبة مطلوبين'); return false; }
+                    if (type === 'general' && share > (100 - genShares)) { Swal.showValidationMessage(`نسبة الشريك تتخطى أسهم الشركة المتبقية (${100 - genShares}%)`); return false; }
+                    if (type === 'project' && projectsDB.length === 0) { Swal.showValidationMessage('يجب تسجيل مشاريع أولاً'); return false; }
+                    if (capital > 0 && !accId) { Swal.showValidationMessage('برجاء تحديد الخزينة لإيداع رأس المال'); return false; }
+
+                    return {
+                        name, type, share,
+                        projectId: type === 'project' ? projSel.value : null,
+                        projectName: type === 'project' ? projSel.options[projSel.selectedIndex].text : null,
+                        capital, accId: Number(accId)
+                    };
+                }
+            });
+
+            if (form) {
+                let newPartner = { id: Date.now(), name: form.name, type: form.type, share: form.share, projectId: form.projectId, projectName: form.projectName };
+                partnersDB.push(newPartner);
+
+                if (form.capital > 0) {
+                    let targetAcc = accountsDB.find(a => a.id === form.accId);
+                    targetAcc.balance += form.capital;
+                    localStorage.setItem('bina_accounts', JSON.stringify(accountsDB));
+
+                    let txDate = new Date().toISOString().split('T')[0];
+                    let vNum = 'RV-CAP-' + Math.floor(1000 + Math.random() * 9000);
+
+                    partnerTxDB.push({ id: Date.now(), partnerId: newPartner.id, partnerName: newPartner.name, type: 'in', amount: form.capital, date: txDate, accountId: targetAcc.id, accountName: targetAcc.name, desc: 'رأس مال افتتاحي' });
+
+                    let financeTx = JSON.parse(localStorage.getItem('bina_finance_tx')) || [];
+                    financeTx.push({ id: Date.now(), accountId: targetAcc.id, type: 'in', amount: form.capital, desc: `إيداع رأس مال الشريك: ${newPartner.name}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: targetAcc.balance });
+                    localStorage.setItem('bina_finance_tx', JSON.stringify(financeTx));
+
+                    vouchersHistory.push({
+                        id: Date.now(), type: 'قبض', num: vNum, isPartnerTx: true,
+                        date: txDate, amount: form.capital, contact: newPartner.name,
+                        project: 'تمويلات ورأس مال', account: targetAcc.name, desc: 'إيداع رأس مال افتتاحي'
+                    });
+                    localStorage.setItem('bina_vouchers_history', JSON.stringify(vouchersHistory));
+                }
+
+                saveDB();
+                Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تمت إضافة الشريك بنجاح', showConfirmButton: false, timer: 1500 });
+            }
+        }
+
+        async function partnerTransaction() {
+            if (partnersDB.length === 0) return Swal.fire('تنبيه', 'يجب تسجيل الشركاء أولاً.', 'warning');
+            if (accountsDB.length === 0) return Swal.fire('تنبيه', 'لا توجد خزائن أو بنوك للتعامل عليها.', 'warning');
+
+            const { value: form } = await Swal.fire({
+                title: 'حركة مالية (صندوق الشركاء)',
+                didOpen: () => { window.initCustomDropdown('all', 'none'); },
+                html: `
+                    <div class="swal-input-group">
+                        <label>ابحث عن الشريك / الممول <span style="color:red">*</span></label>
+                        <div class="custom-dropdown">
+                            <input type="text" id="swal-search" class="swal2-input" placeholder="🔍 اكتب الاسم هنا..." autocomplete="off">
+                            <input type="hidden" id="swal-partner-id">
+                            <div id="swal-dropdown-list" class="dropdown-list"></div>
+                        </div>
+                    </div>
+                    <div class="swal-input-group"><label>نوع الحركة</label>
+                        <select id="tx-type" class="swal2-select">
+                            <option value="in">إيداع (ضخ تمويل / زيادة رأس مال)</option>
+                            <option value="out">سحب (مسحوبات شخصية / سحب أرباح)</option>
+                        </select>
+                    </div>
+                    <div class="swal-input-group"><label>الخزنة / البنك <span style="color:red">*</span></label>
+                        <select id="tx-acc" class="swal2-select">
+                            ${accountsDB.map(a => `<option value="${a.id}" data-bal="${a.balance}">${a.name} (متاح: ${a.balance.toLocaleString()})</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="swal-input-group"><label>المبلغ (ج.م) <span style="color:red">*</span></label><input id="tx-amt" type="number" min="0" class="swal2-input"></div>
+                    <div class="swal-input-group"><label>البيان / الملاحظات</label><input id="tx-desc" class="swal2-input" placeholder="مثال: زيادة رأس المال، سحب أرباح..."></div>
+                `,
+                confirmButtonText: 'تنفيذ الحركة', showCancelButton: true, cancelButtonText: 'إلغاء',
+                preConfirm: () => {
+                    const pId = document.getElementById('swal-partner-id').value;
+                    if (!pId) { Swal.showValidationMessage('برجاء اختيار شريك من القائمة'); return false; }
+
+                    const partnerName = document.getElementById('swal-search').value;
+                    const aSel = document.getElementById('tx-acc');
+                    const type = document.getElementById('tx-type').value;
+                    const amt = Number(document.getElementById('tx-amt').value);
+                    const accBalance = Number(aSel.options[aSel.selectedIndex].getAttribute('data-bal'));
+
+                    if (!amt || amt <= 0) { Swal.showValidationMessage('المبلغ غير صحيح'); return false; }
+                    if (type === 'out' && amt > accBalance) { Swal.showValidationMessage('رصيد الخزنة المحددة لا يكفي لإتمام الصرف!'); return false; }
+
+                    return {
+                        partnerId: Number(pId), partnerName: partnerName,
+                        accountId: Number(aSel.value), accountName: aSel.options[aSel.selectedIndex].text.split(' (')[0],
+                        type: type, amount: amt, desc: document.getElementById('tx-desc').value || (type === 'in' ? 'ضخ تمويل' : 'مسحوبات شخصية')
+                    };
+                }
+            });
+
+            if (form) {
+                const txDate = new Date().toISOString().split('T')[0];
+                const vNum = (form.type === 'in' ? 'RV-CAP-' : 'PV-DRW-') + Math.floor(1000 + Math.random() * 9000);
+
+                partnerTxDB.push({ id: Date.now(), ...form, date: txDate });
+
+                let targetAcc = accountsDB.find(a => a.id === form.accountId);
+                if (form.type === 'in') targetAcc.balance += form.amount;
+                else targetAcc.balance -= form.amount;
+                localStorage.setItem('bina_accounts', JSON.stringify(accountsDB));
+
+                let financeTx = JSON.parse(localStorage.getItem('bina_finance_tx')) || [];
+                financeTx.push({ id: Date.now(), accountId: form.accountId, type: form.type, amount: form.amount, desc: `حركة شريك (${form.partnerName}): ${form.desc}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: targetAcc.balance });
+                localStorage.setItem('bina_finance_tx', JSON.stringify(financeTx));
+
+                vouchersHistory.push({
+                    id: Date.now(), type: form.type === 'in' ? 'قبض' : 'صرف', num: vNum, isPartnerTx: true, isPartnerWithdrawal: form.type === 'out',
+                    date: txDate, amount: form.amount, contact: form.partnerName,
+                    project: form.type === 'in' ? 'تمويلات ورأس مال' : 'مسحوبات شركاء', account: form.accountName, desc: form.desc
+                });
+                localStorage.setItem('bina_vouchers_history', JSON.stringify(vouchersHistory));
+
+                saveDB();
+                Swal.fire('تمت العملية', `تم تسجيل الحركة بنجاح وتوليد سند رقم ${vNum}`, 'success');
+            }
+        }
+
+        // --- 7. Distribute Project Profit ---
+        window.calcDistProfit = function () {
+            const pIdStr = document.getElementById('swal-partner-id').value;
+            if (!pIdStr) {
+                document.getElementById('dp-max').innerText = '0';
+                document.getElementById('dp-amt').value = '';
+                document.getElementById('dp-amt').max = 0;
+                currentMaxProfit = 0;
+                return;
+            }
+
+            let pId = Number(pIdStr);
+            let pInfo = partnersDB.find(p => p.id === pId);
+
+            let income = vouchersHistory.filter(v => v.type === 'قبض' && v.project === pInfo.projectName && !v.isPartnerTx).reduce((s, v) => s + v.amount, 0);
+            let expense = vouchersHistory.filter(v => v.type === 'صرف' && v.project === pInfo.projectName && !v.isPartnerWithdrawal).reduce((s, v) => s + v.amount, 0);
+
+            let attendance = JSON.parse(localStorage.getItem('bina_attendance')) || [];
+            let laborCost = attendance.filter(a => a.projectName === pInfo.projectName).reduce((s, a) => s + (a.dailyCost || 0), 0);
+            expense += laborCost;
+
+            let net = income - expense;
+            let shareVal = net > 0 ? (net * (pInfo.share / 100)) : 0;
+
+            let alreadyDistributed = partnerTxDB.filter(tx => tx.type === 'profit' && tx.partnerId === pId).reduce((s, tx) => s + tx.amount, 0);
+            currentMaxProfit = Math.max(0, Math.round(shareVal - alreadyDistributed));
+
+            document.getElementById('dp-max').innerText = currentMaxProfit.toLocaleString();
+            document.getElementById('dp-amt').value = currentMaxProfit;
+            document.getElementById('dp-amt').max = currentMaxProfit;
+        }
+
+        async function distributeProjectProfit() {
+            let projPartners = partnersDB.filter(p => p.type === 'project');
+            if (projPartners.length === 0) return Swal.fire('تنبيه', 'لا يوجد ممولين مشاريع لإجراء هذه العملية.', 'info');
+
+            const { value: form } = await Swal.fire({
+                title: 'توزيع أرباح مشروع (للممولين)',
+                didOpen: () => { window.initCustomDropdown('project', 'calcProfit'); },
+                html: `
+                    <div style="background:#eff6ff; padding:10px; border-radius:8px; margin-bottom:15px; font-size:0.8rem; color:var(--blue); font-weight:800;">يقوم النظام بحساب صافي الربح الفعلي للمشروع وتحديد النصيب المستحق للممول لتعليته في رصيده.</div>
+                    
+                    <div class="swal-input-group">
+                        <label>ابحث عن الممول <span style="color:red">*</span></label>
+                        <div class="custom-dropdown">
+                            <input type="text" id="swal-search" class="swal2-input" placeholder="🔍 اكتب الاسم هنا..." autocomplete="off">
+                            <input type="hidden" id="swal-partner-id">
+                            <div id="swal-dropdown-list" class="dropdown-list"></div>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align:right; margin-bottom:10px; font-size:0.85rem; font-weight:800; color:var(--text-muted);">
+                        الحد الأقصى المستحق له حالياً: <b id="dp-max" style="color:var(--success); font-size:1.1rem;">0</b> ج.م
+                    </div>
+
+                    <div class="swal-input-group"><label>قيمة الأرباح المُراد إثباتها (ج.م)</label><input id="dp-amt" type="number" class="swal2-input" min="0"></div>
+                    <div class="swal-input-group"><label>ملاحظات</label><input id="dp-desc" class="swal2-input" value="توزيع أرباح مستحقة"></div>
+                `,
+                confirmButtonText: 'اعتماد الأرباح', showCancelButton: true, cancelButtonText: 'إلغاء',
+                preConfirm: () => {
+                    const pIdStr = document.getElementById('swal-partner-id').value;
+                    if (!pIdStr) { Swal.showValidationMessage('برجاء اختيار ممول من القائمة'); return false; }
+
+                    let pId = Number(pIdStr);
+                    let amt = Number(document.getElementById('dp-amt').value);
+
+                    if (amt <= 0) { Swal.showValidationMessage('أدخل مبلغ أرباح صحيح'); return false; }
+                    if (amt > currentMaxProfit) { Swal.showValidationMessage(`لا يمكنك توزيع مبلغ يتخطى المستحق للممول (${currentMaxProfit.toLocaleString()})`); return false; }
+
+                    let pInfo = partnersDB.find(p => p.id === pId);
+                    return { partnerId: pId, partnerName: pInfo.name, amount: amt, desc: document.getElementById('dp-desc').value + ` (مشروع ${pInfo.projectName})` };
+                }
+            });
+
+            if (form) {
+                partnerTxDB.push({ id: Date.now(), partnerId: form.partnerId, partnerName: form.partnerName, type: 'profit', amount: form.amount, date: new Date().toISOString().split('T')[0], accountId: null, accountName: 'تسوية دفتري', desc: form.desc });
+                saveDB();
+                Swal.fire('تم التوزيع', `تم تعلية رصيد الممول ${form.partnerName} بمبلغ ${form.amount.toLocaleString()} ج.م`, 'success');
+            }
+        }
+
+        window.onload = renderDashboard;
+    </script>
+</body>
+
+</html>

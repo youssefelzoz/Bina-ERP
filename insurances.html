@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | مركز إدارة التأمينات والضمانات</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        /* ================= Theme Variables ================= */
+        :root {
+            --primary-dark: #0f172a;
+            --accent-gold: #d4af37;
+            --blue-600: #2563eb;
+            --slate-100: #f1f5f9;
+            --panel: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --border: #cbd5e1;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--slate-100);
+            color: var(--text-dark);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--slate-100);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        /* ================= Header ================= */
+        .dash-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .dash-title h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .dash-title p {
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action-main {
+            background: var(--blue-600);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-action-main:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .btn-action-sec {
+            background: var(--panel);
+            color: var(--text-dark);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-action-sec:hover {
+            background: var(--slate-100);
+        }
+
+        /* ================= KPIs ================= */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .kpi-card {
+            background: var(--panel);
+            padding: 18px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: 0.3s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .kpi-data span {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .kpi-data b {
+            font-size: 1.3rem;
+            font-weight: 900;
+            display: block;
+            margin-top: 4px;
+            color: var(--primary-dark);
+        }
+
+        .kpi-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        /* ================= Tabs & Table ================= */
+        .tab-nav {
+            display: flex;
+            gap: 10px;
+            background: #e2e8f0;
+            padding: 6px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            width: fit-content;
+        }
+
+        .tab-btn {
+            padding: 8px 18px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 800;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: var(--text-muted);
+            background: transparent;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--blue-600);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .data-panel {
+            background: var(--panel);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            margin-bottom: 40px;
+        }
+
+        .panel-heading {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            background: #fdfdfc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-heading h2 {
+            font-size: 1.05rem;
+            font-weight: 900;
+            margin: 0;
+            color: var(--primary-dark);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            min-width: 900px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--text-muted);
+            padding: 12px 15px;
+            font-size: 0.85rem;
+            font-weight: 900;
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--slate-100);
+            font-weight: 700;
+            font-size: 0.9rem;
+            vertical-align: middle;
+            color: var(--text-dark);
+        }
+
+        tr:hover td {
+            background: #fdfdfd;
+        }
+
+        .badge-status {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bg-pending {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+
+        .bg-recovered {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .bg-partial {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+
+        .docs-badge {
+            font-size: 0.75rem;
+            background: var(--slate-100);
+            color: var(--text-muted);
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .alert-row {
+            background-color: #fef2f2 !important;
+        }
+
+        .alert-row td {
+            color: var(--danger) !important;
+        }
+
+        .btn-table {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--primary-dark);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-table:hover {
+            background: var(--slate-100);
+            border-color: var(--text-muted);
+        }
+
+        .btn-table.success {
+            color: var(--success);
+        }
+
+        .btn-table.success:hover {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        /* ================= Modals (Masterpiece Design) ================= */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--panel);
+            width: 90%;
+            max-width: 650px;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            border: 1px solid var(--border);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            font-weight: 900;
+            font-size: 1.3rem;
+            color: var(--primary-dark);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-modal:hover {
+            color: var(--danger);
+            transform: scale(1.1);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group.full {
+            grid-column: span 2;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 800;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            color: var(--text-dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--slate-100);
+            font-family: 'Cairo';
+            font-weight: 700;
+            outline: none;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .form-control:focus {
+            border-color: var(--blue-600);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-control:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .alert-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .alert-box span {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 800;
+        }
+
+        .alert-box b {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--blue-600);
+        }
+
+        .swal2-popup {
+            font-family: 'Cairo', sans-serif !important;
+            border-radius: 16px !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+
+    <main class="main-wrapper">
+        <header class="dash-header">
+            <div class="dash-title">
+                <h1><i class="bi bi-shield-lock-fill" style="color: var(--accent-gold);"></i> مركز إدارة التأمينات
+                    والضمانات</h1>
+                <p>تتبع محتجزات ضمان الأعمال، إصدار خطابات الضمان البنكية، وتسويات مقاولي الباطن</p>
+            </div>
+            <div class="quick-actions">
+                <button class="btn-action-sec" onclick="openModal('manualInsModal')"><i class="bi bi-cash-stack"></i>
+                    سداد تأمين نقدي</button>
+                <button class="btn-action-main" onclick="openModal('lgModal')"><i class="bi bi-bank"></i> إصدار خطاب
+                    ضمان (L/G)</button>
+            </div>
+        </header>
+
+        <div class="kpi-row">
+            <div class="kpi-card" style="border-bottom: 3px solid var(--blue-600);">
+                <div class="kpi-data"><span>محتجزات وتأمينات (لدى المالك)</span><b id="kpi-owner-cash">0 ج.م</b></div>
+                <div class="kpi-icon" style="background:#eff6ff; color:var(--blue-600);"><i class="bi bi-safe2"></i>
+                </div>
+            </div>
+            <div class="kpi-card" style="border-bottom: 3px solid var(--accent-gold);">
+                <div class="kpi-data"><span>خطابات ضمان قائمة (L/Gs)</span><b id="kpi-lg-total">0 ج.م</b></div>
+                <div class="kpi-icon" style="background:#fef9c3; color:var(--accent-gold);"><i
+                        class="bi bi-file-earmark-text"></i></div>
+            </div>
+            <div class="kpi-card" style="border-bottom: 3px solid var(--danger);">
+                <div class="kpi-data"><span>محتجزات مقاولي الباطن (عليك)</span><b id="kpi-sub-debt"
+                        style="color:var(--danger);">0 ج.م</b></div>
+                <div class="kpi-icon" style="background:#fee2e2; color:var(--danger);"><i
+                        class="bi bi-person-exclamation"></i></div>
+            </div>
+            <div class="kpi-card" style="border-bottom: 3px solid var(--warning);">
+                <div class="kpi-data"><span>ضمانات تنتهي خلال 30 يوم</span><b id="kpi-expiring"
+                        style="color:var(--warning);">0</b></div>
+                <div class="kpi-icon" style="background:#fff7ed; color:var(--warning);"><i class="bi bi-alarm"></i>
+                </div>
+            </div>
+        </div>
+
+        <nav class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('inward', this)">تأمينات الشركة (لدى الغير)</button>
+            <button class="tab-btn" onclick="switchTab('lg', this)">سجل خطابات الضمان (L/Gs)</button>
+            <button class="tab-btn" onclick="switchTab('outward', this)">محتجزات الباطن (أمانات لديك)</button>
+        </nav>
+
+        <div class="data-panel">
+            <div class="panel-heading">
+                <h2 id="tableTitle">سجل تأمينات ضمان الأعمال والتأمينات النقدية</h2>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead id="mainThead"></thead>
+                    <tbody id="mainTbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal-overlay" id="manualInsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="bi bi-cash"></i> سداد تأمين نقدي</h2>
+                <button class="close-modal" onclick="closeModal('manualInsModal')"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>اسم المشروع / المناقصة</label>
+                    <input type="text" id="addProjName" class="form-control" placeholder="مثال: مناقصة مستشفى المركزي">
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>نوع التأمين</label>
+                        <select id="addType" class="form-control">
+                            <option value="تأمين ابتدائي (دخول عطاء)">تأمين ابتدائي (دخول عطاء)</option>
+                            <option value="تأمين نهائي (نقدي)">تأمين نهائي (مدفوع نقداً)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>المبلغ المدفوع (ج.م)</label>
+                        <input type="number" id="addAmount" class="form-control" placeholder="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>دُفع من (خزينة/حساب)</label>
+                    <select id="addAccount" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label>مستند / ملاحظات</label>
+                    <input type="text" id="addDoc" class="form-control" placeholder="رقم إيصال السداد أو الشيك">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-action-sec" onclick="closeModal('manualInsModal')">إلغاء</button>
+                <button class="btn-action-main" onclick="saveManualInsurance()">اعتماد الدفع</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="lgModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h2><i class="bi bi-bank"></i> إصدار خطاب ضمان بنكي (L/G)</h2>
+                <button class="close-modal" onclick="closeModal('lgModal')"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid">
+                    <div class="form-group"><label>رقم الخطاب (L/G Number)</label><input type="text" id="lgNum"
+                            class="form-control"></div>
+                    <div class="form-group"><label>المشروع المرتبط</label><select id="lgProject"
+                            class="form-control"></select></div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><label>البنك المُصدر</label><input type="text" id="lgBank"
+                            class="form-control" placeholder="اسم البنك"></div>
+                    <div class="form-group"><label>نوع الخطاب</label>
+                        <select id="lgType" class="form-control">
+                            <option>تأمين ابتدائي</option>
+                            <option>تأمين نهائي</option>
+                            <option>دفعة مقدمة</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><label>قيمة الخطاب الإجمالية (ج.م)</label><input type="number" id="lgValue"
+                            class="form-control" oninput="calcLG()"></div>
+                    <div class="form-group"><label>تاريخ الانتهاء (الصلاحية)</label><input type="date" id="lgExpiry"
+                            class="form-control"></div>
+                </div>
+                <div
+                    style="background:#f8fafc; padding:15px; border-radius:12px; border:1px dashed var(--border); margin-top:5px;">
+                    <h4 style="font-size:0.9rem; font-weight:900; margin-bottom:10px; color:var(--primary-dark);">تفاصيل
+                        الغطاء النقدي (يُخصم من البنك)</h4>
+                    <div class="form-grid">
+                        <div class="form-group"><label>نسبة الغطاء (%)</label><input type="number" id="lgCoverPerc"
+                                class="form-control" value="10" oninput="calcLG()"></div>
+                        <div class="form-group"><label>المبلغ المحجوز فعلياً (ج.م)</label><input type="text"
+                                id="lgCoverVal" class="form-control" disabled></div>
+                    </div>
+                    <div class="form-group"><label>يُخصم الغطاء من حساب</label><select id="lgAccount"
+                            class="form-control"></select></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-action-sec" onclick="closeModal('lgModal')">إلغاء</button>
+                <button class="btn-action-main" onclick="saveLG()">إصدار وحفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="replaceModal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h2><i class="bi bi-arrow-left-right text-success"></i> إحلال خطاب ضمان محل تأمين نقدي</h2>
+                <button class="close-modal" onclick="closeModal('replaceModal')"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="repId">
+                <input type="hidden" id="repIsAuto">
+
+                <div class="alert-box">
+                    <span>المشروع: <b id="repProjName" style="color:var(--text-dark);"></b></span>
+                    <span>قيمة التأمين المسترد للخزنة: <b id="repValueText">0</b> ج.م</span>
+                </div>
+
+                <div class="form-group">
+                    <label>إيداع الكاش المسترد في (خزينة/حساب)</label>
+                    <select id="repRecAccount" class="form-control"></select>
+                </div>
+
+                <h4
+                    style="font-size:0.95rem; font-weight:900; margin:20px 0 15px; border-bottom:2px solid var(--border); padding-bottom:5px;">
+                    بيانات خطاب الضمان البديل (يُصدر فوراً)</h4>
+
+                <div class="form-grid">
+                    <div class="form-group"><label>رقم الخطاب</label><input type="text" id="repLgNum"
+                            class="form-control"></div>
+                    <div class="form-group"><label>البنك المُصدر</label><input type="text" id="repLgBank"
+                            class="form-control"></div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><label>نسبة الغطاء النقدي للخطاب (%)</label><input type="number"
+                            id="repLgCoverPerc" class="form-control" value="10" oninput="calcRepLG()"></div>
+                    <div class="form-group"><label>تاريخ الانتهاء</label><input type="date" id="repLgExpiry"
+                            class="form-control"></div>
+                </div>
+                <div class="form-group">
+                    <label>يُخصم الغطاء النقدي (<span id="repCoverValText"
+                            style="color:var(--danger); font-weight:900;">0</span> ج.م) من حساب:</label>
+                    <select id="repCoverAccount" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label>رقم المستند / ملاحظات</label>
+                    <input type="text" id="repDoc" class="form-control" placeholder="رقم إخلاء الطرف أو التسوية">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-action-sec" onclick="closeModal('replaceModal')">إلغاء</button>
+                <button class="btn-action-main" style="background:var(--success);" onclick="confirmReplacement()">تأكيد
+                    عملية الإحلال</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="recoverModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="bi bi-box-arrow-in-down text-success"></i> استرداد تأمين نقدي</h2>
+                <button class="close-modal" onclick="closeModal('recoverModal')"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="recId">
+                <input type="hidden" id="recIsAuto">
+
+                <div class="alert-box">
+                    <span>المشروع: <b id="recProjName" style="color:var(--text-dark);"></b></span>
+                    <span>متاح للاسترداد: <b id="recMaxAmount" style="color:var(--danger);"></b> ج.م</span>
+                </div>
+
+                <div class="form-group"><label>المبلغ المراد استرداده (يمكن استرداد جزء)</label><input type="number"
+                        id="recAmount" class="form-control"></div>
+                <div class="form-group"><label>توريد إلى (خزينة/حساب)</label><select id="recAccount"
+                        class="form-control"></select></div>
+                <div class="form-group"><label>مستند التوريد</label><input type="text" id="recDoc" class="form-control"
+                        placeholder="رقم إيصال الاستلام أو الشيك"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-action-sec" onclick="closeModal('recoverModal')">إلغاء</button>
+                <button class="btn-action-main" style="background:var(--success);" onclick="processRecovery()">تنفيذ
+                    وتوريد للخزنة</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="navbar.js"></script>
+    <script>
+        // ============================================================================
+        // 1. CORE DATA LOGIC
+        // ============================================================================
+        let currentTab = 'inward';
+        let DB = {};
+        let masterList = [];
+
+        function loadData() {
+            DB = {
+                accounts: JSON.parse(localStorage.getItem('bina_accounts')) || [],
+                projects: JSON.parse(localStorage.getItem('bina_projects')) || [],
+                invoices: JSON.parse(localStorage.getItem('bina_invoices')) || [],
+                subs: JSON.parse(localStorage.getItem('bina_subcontractors')) || [],
+                lgs: JSON.parse(localStorage.getItem('bina_lgs')) || [],
+                manualIns: JSON.parse(localStorage.getItem('bina_manual_insurances')) || [],
+                recoveries: JSON.parse(localStorage.getItem('bina_insurance_recoveries')) || [],
+                financeTx: JSON.parse(localStorage.getItem('bina_finance_tx')) || [],
+                vouchers: JSON.parse(localStorage.getItem('bina_vouchers_history')) || []
+            };
+            buildMasterList();
+        }
+
+        function buildMasterList() {
+            masterList = [];
+            // 1. Auto Retentions (Invoices)
+            DB.projects.forEach(proj => {
+                let projInvs = DB.invoices.filter(i => i.projectId === proj.id);
+                let totalRetained = projInvs.reduce((s, i) => s + (i.retention || 0), 0);
+                if (totalRetained > 0) {
+                    let recovered = DB.recoveries.filter(r => r.refId === proj.id && r.isAuto).reduce((s, r) => s + r.amount, 0);
+                    masterList.push({ id: proj.id, isAuto: true, projName: proj.name, type: 'ضمان أعمال (مستخلصات)', amount: totalRetained, recovered: recovered, pending: totalRetained - recovered, docs: `${projInvs.length} مستخلص` });
+                }
+            });
+            // 2. Manual Insurances
+            DB.manualIns.forEach(ins => {
+                let recovered = DB.recoveries.filter(r => r.refId === ins.id && !r.isAuto).reduce((s, r) => s + r.amount, 0);
+                masterList.push({ id: ins.id, isAuto: false, projName: ins.projectName, type: ins.type, amount: ins.amount, recovered: recovered, pending: ins.amount - recovered, docs: ins.doc || '-' });
+            });
+            masterList.sort((a, b) => b.pending - a.pending);
+            renderUI();
+        }
+
+        // ============================================================================
+        // 2. RENDER ENGINE
+        // ============================================================================
+        function switchTab(tab, btn) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderTable();
+        }
+
+        function renderUI() {
+            // KPIs
+            let ownerTotal = masterList.reduce((s, item) => s + item.pending, 0);
+            document.getElementById('kpi-owner-cash').innerText = ownerTotal.toLocaleString() + ' ج.م';
+
+            let activeLGs = DB.lgs.filter(l => l.status === 'نشط').reduce((s, l) => s + l.value, 0);
+            document.getElementById('kpi-lg-total').innerText = activeLGs.toLocaleString() + ' ج.م';
+
+            let subDebt = 0;
+            DB.subs.forEach(s => { if (s.transactions) s.transactions.forEach(t => { if (t.type === 'work') subDebt += (t.amount * 0.05); }); });
+            document.getElementById('kpi-sub-debt').innerText = subDebt.toLocaleString() + ' ج.م';
+
+            let today = new Date(); let soon = new Date(); soon.setDate(today.getDate() + 30);
+            let expiringCount = DB.lgs.filter(l => l.status === 'نشط' && new Date(l.expiry) <= soon).length;
+            document.getElementById('kpi-expiring').innerText = expiringCount;
+
+            // Fill Selects
+            let accOpts = DB.accounts.map(a => `<option value="${a.id}">${a.name} (متاح: ${a.balance.toLocaleString()})</option>`).join('');
+            document.getElementById('addAccount').innerHTML = accOpts;
+            document.getElementById('lgAccount').innerHTML = accOpts;
+            document.getElementById('recAccount').innerHTML = accOpts;
+            document.getElementById('repRecAccount').innerHTML = accOpts;
+            document.getElementById('repCoverAccount').innerHTML = accOpts;
+            document.getElementById('lgProject').innerHTML = DB.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+
+            renderTable();
+        }
+
+        function renderTable() {
+            const thead = document.getElementById('mainThead');
+            const tbody = document.getElementById('mainTbody');
+            const title = document.getElementById('tableTitle');
+
+            if (currentTab === 'inward') {
+                title.innerText = 'سجل تأمينات ضمان الأعمال والتأمينات النقدية (لدى الغير)';
+                thead.innerHTML = `<tr><th>م</th><th>المشروع / المناقصة</th><th>نوع التأمين</th><th>المبلغ المحتجز</th><th>مستندات</th><th>الحالة</th><th>إجراء</th></tr>`;
+
+                if (masterList.length === 0) { tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px;">لا توجد سجلات.</td></tr>`; return; }
+
+                tbody.innerHTML = masterList.map((item, index) => {
+                    let statusBadge = item.pending === 0
+                        ? `<span class="badge-status bg-recovered"><i class="bi bi-check-circle-fill"></i> مسترد</span>`
+                        : (item.recovered > 0 ? `<span class="badge-status bg-partial"><i class="bi bi-arrow-repeat"></i> مسترد جزئياً</span>` : `<span class="badge-status bg-pending"><i class="bi bi-lock-fill"></i> محتجز</span>`);
+
+                    let actionHtml = item.pending === 0 ? `<span style="color:var(--text-muted); font-size:0.8rem;">مقفل</span>` : `
+                        <div style="display:flex; gap:5px; justify-content:flex-end;">
+                            <button class="btn-table success" title="استرداد نقدي للخزنة" onclick="openRecoverModal('${item.id}', ${item.isAuto}, '${item.projName}', ${item.pending})"><i class="bi bi-cash-coin"></i></button>
+                            <button class="btn-table" title="إحلال بخطاب ضمان" onclick="openReplaceModal('${item.id}', ${item.isAuto}, '${item.projName}', ${item.pending})"><i class="bi bi-arrow-left-right"></i></button>
+                        </div>
+                    `;
+
+                    return `
+                    <tr style="${item.pending === 0 ? 'opacity:0.6; background:#f8fafc;' : ''}">
+                        <td>${index + 1}</td>
+                        <td><b>${item.projName}</b></td>
+                        <td style="font-size:0.8rem; color:var(--text-muted);">${item.type}</td>
+                        <td style="color:var(--danger); font-weight:900;">${item.pending.toLocaleString()}</td>
+                        <td><span class="docs-badge">${item.docs}</span></td>
+                        <td>${statusBadge}</td>
+                        <td style="text-align:left;">${actionHtml}</td>
+                    </tr>`;
+                }).join('');
+            }
+            else if (currentTab === 'outward') {
+                title.innerText = 'محتجزات مقاولي الباطن (التزامات طرف الشركة)';
+                thead.innerHTML = `<tr><th>المقاول</th><th>التخصص</th><th>إجمالي المحتجز (5%)</th><th>الحالة</th><th>إجراء</th></tr>`;
+
+                let subsHtml = DB.subs.map(s => {
+                    let retained = 0;
+                    if (s.transactions) s.transactions.forEach(t => { if (t.type === 'work') retained += (t.amount * 0.05); });
+                    if (retained <= 0) return '';
+                    return `<tr>
+                        <td><b>${s.name}</b></td>
+                        <td>${s.specialty || '-'}</td>
+                        <td style="color:var(--success); font-weight:900;">${retained.toLocaleString()}</td>
+                        <td><span class="badge-tag badge-sub">قيد فترة الصيانة</span></td>
+                        <td><button class="btn-table" onclick="Swal.fire('قريباً','سيتم ربط صرف المحتجزات بدورة مستخلصات الباطن في التحديث القادم','info')">رد المحتجز</button></td>
+                    </tr>`;
+                }).join('');
+                tbody.innerHTML = subsHtml || `<tr><td colspan="5" style="text-align:center; padding:30px;">لا توجد محتجزات لمقاولي الباطن.</td></tr>`;
+            }
+            else {
+                title.innerText = 'سجل خطابات الضمان البنكية (L/Gs)';
+                thead.innerHTML = `<tr><th>رقم الخطاب</th><th>البنك</th><th>المشروع</th><th>النوع</th><th>القيمة</th><th>تاريخ الانتهاء</th><th>الغطاء</th></tr>`;
+
+                if (DB.lgs.length === 0) { tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:30px;">لا توجد خطابات ضمان مسجلة.</td></tr>`; return; }
+
+                tbody.innerHTML = DB.lgs.map(l => {
+                    let isExpiring = l.status === 'نشط' && (new Date(l.expiry) - new Date()) / (1000 * 60 * 60 * 24) < 30;
+                    let projName = l.projId === 'general' ? 'عام' : (DB.projects.find(p => p.id == l.projId)?.name || '-');
+                    return `<tr class="${isExpiring ? 'alert-row' : ''}">
+                        <td style="font-family:monospace; font-weight:900;">${l.num}</td>
+                        <td><b>${l.bank}</b></td>
+                        <td style="font-size:0.85rem;">${projName}</td>
+                        <td style="font-size:0.8rem; color:var(--text-muted);">${l.type}</td>
+                        <td style="font-weight:900;">${l.value.toLocaleString()}</td>
+                        <td>${l.expiry} ${isExpiring ? '<i class="bi bi-exclamation-triangle-fill"></i>' : ''}</td>
+                        <td style="font-size:0.8rem;">${l.coverVal.toLocaleString()} (${l.coverPerc}%)</td>
+                    </tr>`;
+                }).join('');
+            }
+        }
+
+        // ==========================================
+        // 5. MODAL LOGIC & TRANSACTIONS
+        // ==========================================
+        window.onclick = function (e) { if (e.target.classList.contains('modal-overlay')) closeModal(e.target.id); };
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        // A) Manual Insurance
+        function saveManualInsurance() {
+            const projName = document.getElementById('addProjName').value.trim();
+            const amount = Number(document.getElementById('addAmount').value);
+            const accId = Number(document.getElementById('addAccount').value);
+            const type = document.getElementById('addType').value;
+            const doc = document.getElementById('addDoc').value;
+
+            if (!projName || !amount || amount <= 0) return Swal.fire('خطأ', 'أكمل بيانات المشروع والمبلغ', 'error');
+
+            let acc = DB.accounts.find(a => a.id === accId);
+            if (acc.balance < amount) return Swal.fire('خطأ', 'رصيد الخزينة غير كافٍ', 'error');
+
+            acc.balance -= amount;
+            let insRecord = { id: Date.now(), projectName: projName, type: type, amount: amount, date: new Date().toISOString().split('T')[0], doc: doc };
+            DB.manualIns.push(insRecord);
+
+            DB.financeTx.push({ id: Date.now(), accountId: acc.id, type: 'out', amount: amount, desc: `دفع ${type} لمشروع: ${projName}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: acc.balance });
+            DB.vouchers.push({ id: Date.now(), type: 'صرف', num: 'PV-INS-' + Math.floor(1000 + Math.random() * 9000), date: insRecord.date, amount: amount, contact: 'جهة إسناد', project: projName, account: acc.name, desc: `سداد ${type}` });
+
+            saveAll(); closeModal('manualInsModal'); loadData();
+            Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم السداد بنجاح', showConfirmButton: false, timer: 2000 });
+        }
+
+        // B) Simple Recovery
+        let recMax = 0;
+        function openRecoverModal(id, isAuto, projName, pending) {
+            document.getElementById('recId').value = id;
+            document.getElementById('recIsAuto').value = isAuto;
+            document.getElementById('recProjName').innerText = projName;
+            document.getElementById('recMaxAmount').innerText = pending.toLocaleString();
+            document.getElementById('recAmount').value = pending;
+            document.getElementById('recDoc').value = '';
+            recMax = pending;
+            openModal('recoverModal');
+        }
+
+        function processRecovery() {
+            const id = Number(document.getElementById('recId').value);
+            const isAuto = document.getElementById('recIsAuto').value === 'true';
+            const amount = Number(document.getElementById('recAmount').value);
+            const accId = Number(document.getElementById('recAccount').value);
+            const projName = document.getElementById('recProjName').innerText;
+            const doc = document.getElementById('recDoc').value;
+
+            if (!amount || amount <= 0 || amount > recMax) return Swal.fire('خطأ', 'المبلغ المدخل غير صحيح.', 'error');
+
+            let acc = DB.accounts.find(a => a.id === accId);
+            acc.balance += amount;
+
+            DB.recoveries.push({ id: Date.now(), refId: id, isAuto: isAuto, amount: amount, date: new Date().toISOString().split('T')[0], doc: doc });
+            DB.financeTx.push({ id: Date.now(), accountId: acc.id, type: 'in', amount: amount, desc: `استرداد تأمين لمشروع: ${projName}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: acc.balance });
+            DB.vouchers.push({ id: Date.now(), type: 'قبض', num: 'RV-INS-' + Math.floor(1000 + Math.random() * 9000), date: new Date().toISOString().split('T')[0], amount: amount, contact: 'جهة إسناد', project: projName, account: acc.name, desc: `استرداد تأمين - مستند: ${doc}` });
+
+            saveAll(); closeModal('recoverModal'); loadData();
+            Swal.fire('تم الاسترداد', `تم توريد ${amount.toLocaleString()} ج.م لخزينة الشركة.`, 'success');
+        }
+
+        // C) L/G Issue
+        function calcLG() {
+            let val = Number(document.getElementById('lgValue').value) || 0;
+            let perc = Number(document.getElementById('lgCoverPerc').value) || 0;
+            document.getElementById('lgCoverVal').value = (val * (perc / 100)).toLocaleString();
+        }
+
+        function saveLG() {
+            let lg = {
+                id: Date.now(),
+                num: document.getElementById('lgNum').value,
+                projId: document.getElementById('lgProject').value,
+                bank: document.getElementById('lgBank').value,
+                type: document.getElementById('lgType').value,
+                value: Number(document.getElementById('lgValue').value),
+                expiry: document.getElementById('lgExpiry').value,
+                coverPerc: Number(document.getElementById('lgCoverPerc').value),
+                coverVal: Number(document.getElementById('lgValue').value) * (Number(document.getElementById('lgCoverPerc').value) / 100),
+                status: 'نشط'
+            };
+
+            if (!lg.num || !lg.value || !lg.expiry) return Swal.fire('تنبيه', 'أكمل بيانات الخطاب الأساسية', 'warning');
+
+            let acc = DB.accounts.find(a => a.id == document.getElementById('lgAccount').value);
+            if (acc.balance < lg.coverVal) return Swal.fire('خطأ', 'رصيد الحساب لا يكفي لتغطية الخطاب', 'error');
+
+            acc.balance -= lg.coverVal;
+            DB.lgs.push(lg);
+            DB.financeTx.push({ id: Date.now(), accountId: acc.id, type: 'out', amount: lg.coverVal, desc: `غطاء نقدي لخطاب ضمان رقم ${lg.num}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: acc.balance });
+
+            saveAll(); closeModal('lgModal'); loadData();
+            Swal.fire('نجاح', 'تم إصدار الخطاب وخصم الغطاء من البنك', 'success');
+        }
+
+        // D) Replacement (The Masterpiece Logic)
+        let repMax = 0;
+        function openReplaceModal(id, isAuto, projName, pending) {
+            document.getElementById('repId').value = id;
+            document.getElementById('repIsAuto').value = isAuto;
+            document.getElementById('repProjName').innerText = projName;
+            document.getElementById('repValueText').innerText = pending.toLocaleString();
+            repMax = pending;
+
+            // Reset L/G fields
+            document.getElementById('repLgNum').value = '';
+            document.getElementById('repLgBank').value = '';
+            document.getElementById('repLgExpiry').value = '';
+            document.getElementById('repLgCoverPerc').value = '10';
+            calcRepLG();
+
+            openModal('replaceModal');
+        }
+
+        function calcRepLG() {
+            let perc = Number(document.getElementById('repLgCoverPerc').value) || 0;
+            document.getElementById('repCoverValText').innerText = (repMax * (perc / 100)).toLocaleString();
+        }
+
+        function confirmReplacement() {
+            const id = Number(document.getElementById('repId').value);
+            const isAuto = document.getElementById('repIsAuto').value === 'true';
+            const projName = document.getElementById('repProjName').innerText;
+            const recAccId = Number(document.getElementById('repRecAccount').value);
+            const doc = document.getElementById('repDoc').value;
+
+            // L/G Data
+            const lgNum = document.getElementById('repLgNum').value;
+            const lgBank = document.getElementById('repLgBank').value;
+            const lgExpiry = document.getElementById('repLgExpiry').value;
+            const coverPerc = Number(document.getElementById('repLgCoverPerc').value) || 0;
+            const coverAccId = Number(document.getElementById('repCoverAccount').value);
+            const coverVal = repMax * (coverPerc / 100);
+
+            if (!lgNum || !lgBank || !lgExpiry) return Swal.fire('خطأ', 'أكمل بيانات خطاب الضمان البديل', 'error');
+
+            let recAcc = DB.accounts.find(a => a.id === recAccId);
+            let coverAcc = DB.accounts.find(a => a.id === coverAccId);
+
+            // التحقق من أن حساب الغطاء سيكفي بعد إيداع المسترد
+            // (في حال كانا نفس الحساب، الرصيد المتاح = الرصيد الحالي + المسترد)
+            let virtualBalance = coverAccId === recAccId ? (coverAcc.balance + repMax) : coverAcc.balance;
+            if (virtualBalance < coverVal) return Swal.fire('خطأ', 'رصيد حساب الغطاء لا يكفي', 'error');
+
+            // 1. استرداد الكاش (Recovery)
+            recAcc.balance += repMax;
+            DB.recoveries.push({ id: Date.now(), refId: id, isAuto: isAuto, amount: repMax, date: new Date().toISOString().split('T')[0], doc: doc });
+            DB.financeTx.push({ id: Date.now() + 1, accountId: recAcc.id, type: 'in', amount: repMax, desc: `استرداد إحلالي لمشروع: ${projName}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: recAcc.balance });
+            DB.vouchers.push({ id: Date.now() + 2, type: 'قبض', num: 'RV-REP-' + Math.floor(1000 + Math.random() * 9000), date: new Date().toISOString().split('T')[0], amount: repMax, contact: 'جهة إسناد', project: projName, account: recAcc.name, desc: `إحلال بخطاب ضمان ${lgNum}` });
+
+            // 2. إصدار خطاب الضمان وخصم الغطاء
+            coverAcc.balance -= coverVal; // Note: coverAcc references the object, so changes apply
+            DB.lgs.push({ id: Date.now() + 3, num: lgNum, projId: (isAuto ? id : 'general'), bank: lgBank, type: 'نهائي (إحلال)', value: repMax, expiry: lgExpiry, coverPerc: coverPerc, coverVal: coverVal, status: 'نشط' });
+            DB.financeTx.push({ id: Date.now() + 4, accountId: coverAcc.id, type: 'out', amount: coverVal, desc: `غطاء خطاب ضمان إحلالي ${lgNum}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: coverAcc.balance });
+
+            saveAll(); closeModal('replaceModal'); loadData();
+            Swal.fire('تم الإحلال بنجاح', `تم توريد ${repMax.toLocaleString()} للخزنة، وإصدار الخطاب وخصم غطاء بقيمة ${coverVal.toLocaleString()}`, 'success');
+        }
+
+        function saveAll() {
+            localStorage.setItem('bina_accounts', JSON.stringify(DB.accounts));
+            localStorage.setItem('bina_manual_insurances', JSON.stringify(DB.manualIns));
+            localStorage.setItem('bina_insurance_recoveries', JSON.stringify(DB.recoveries));
+            localStorage.setItem('bina_lgs', JSON.stringify(DB.lgs));
+            localStorage.setItem('bina_finance_tx', JSON.stringify(DB.financeTx));
+            localStorage.setItem('bina_vouchers_history', JSON.stringify(DB.vouchers));
+        }
+
+        window.onload = loadData;
+    </script>
+</body>
+
+</html>

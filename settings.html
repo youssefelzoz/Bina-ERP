@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | إعدادات النظام</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --blue: #2563eb;
+            --gold: #d4af37;
+            --bg: #f4f7f9;
+            --panel: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .page-header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        /* Settings Grid Layout */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 900px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card Component */
+        .settings-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            transition: 0.3s;
+        }
+
+        .settings-card:hover {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .card-header i {
+            font-size: 1.8rem;
+            color: var(--blue);
+        }
+
+        .card-header h2 {
+            font-size: 1.2rem;
+            font-weight: 900;
+            margin: 0;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            background: #f8fafc;
+            font-size: 1rem;
+            font-weight: 700;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--blue);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 25px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+        }
+
+        .btn-save {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-save:hover {
+            background: #1e293b;
+            transform: translateY(-2px);
+        }
+
+        .btn-backup {
+            background: var(--blue);
+            color: white;
+        }
+
+        .btn-restore {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-reset {
+            background: white;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .btn-reset:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Icon Wrapper */
+        .icon-box {
+            width: 45px;
+            height: 45px;
+            background: #eff6ff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--blue);
+            font-size: 1.3rem;
+        }
+
+        .danger-zone {
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px solid #fee2e2;
+            background: #fffafb;
+            border-radius: 15px;
+        }
+
+        /* Hide default scrollbar but keep functionality */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+
+    <main class="main-wrapper">
+        <div class="page-header">
+            <h1><i class="bi bi-gear-fill" style="color: var(--text-muted);"></i> إعدادات النظام وتخصيص الهوية</h1>
+            <p style="color: var(--text-muted); font-weight: 700; margin-top: 5px;">تحكم في بيانات شركتك، النسخ
+                الاحتياطي، وصلاحيات الوصول</p>
+        </div>
+
+        <div class="settings-grid">
+
+            <div class="settings-card">
+                <div class="card-header">
+                    <div class="icon-box"><i class="bi bi-buildings"></i></div>
+                    <h2>بيانات الشركة والهوية</h2>
+                </div>
+                <div class="form-group">
+                    <label>اسم الشركة (يظهر في التقارير)</label>
+                    <input type="text" id="companyName" class="form-control" placeholder="مثال: أركان للمقاولات">
+                </div>
+                <div class="form-group">
+                    <label>العملة الافتراضية</label>
+                    <select id="currency" class="form-control">
+                        <option value="ج.م">جنيه مصري (ج.م)</option>
+                        <option value="ر.س">ريال سعودي (ر.س)</option>
+                        <option value="د.إ">درهم إماراتي (د.إ)</option>
+                        <option value="$">دولار أمريكي ($)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>رقم السجل التجاري / البطاقة الضريبية</label>
+                    <input type="text" id="taxId" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>عنوان المكتب الرئيسي</label>
+                    <input type="text" id="companyAddress" class="form-control">
+                </div>
+                <button class="btn btn-save" onclick="saveCompanyProfile()"><i class="bi bi-check-circle-fill"></i> حفظ
+                    التغييرات</button>
+            </div>
+
+            <div class="settings-card">
+                <div class="card-header">
+                    <div class="icon-box" style="background:#ecfdf5; color:var(--success);"><i
+                            class="bi bi-database-check"></i></div>
+                    <h2>النسخ الاحتياطي والأمان</h2>
+                </div>
+                <p
+                    style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px; font-weight: 700; line-height: 1.6;">
+                    بياناتك تُحفظ حالياً في المتصفح. ننصح دائماً بأخذ نسخة احتياطية (ملف JSON) وحفظها على جهاز الكمبيوتر
+                    أو سحابة خارجية لضمان عدم ضياع حساباتك.
+                </p>
+
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <button class="btn btn-backup" onclick="exportData()">
+                        <i class="bi bi-cloud-download"></i> تصدير نسخة احتياطية (Export)
+                    </button>
+
+                    <button class="btn btn-restore" onclick="document.getElementById('importInput').click()">
+                        <i class="bi bi-cloud-upload"></i> استيراد نسخة سابقة (Import)
+                    </button>
+                    <input type="file" id="importInput" style="display:none" accept=".json"
+                        onchange="importData(event)">
+                </div>
+
+                <div class="danger-zone">
+                    <h3 style="color:var(--danger); font-size: 0.95rem; font-weight: 900; margin-bottom: 10px;">منطقة
+                        الخطر</h3>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); font-weight: 800; margin-bottom: 15px;">
+                        تحذير: سيتم مسح كافة البيانات المسجلة على هذا الجهاز (المشاريع، السندات، الخزائن) نهائياً. لا
+                        يمكن التراجع عن هذا الإجراء.
+                    </p>
+                    <button class="btn btn-reset" onclick="resetSystem()">
+                        <i class="bi bi-exclamation-triangle"></i> تصفير النظام بالكامل
+                    </button>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <div class="card-header">
+                    <div class="icon-box" style="background:#fff7ed; color:var(--warning);"><i
+                            class="bi bi-palette"></i></div>
+                    <h2>التفضيلات والمظهر</h2>
+                </div>
+                <div class="form-group">
+                    <label>نمط العرض</label>
+                    <select class="form-control" id="uiMode">
+                        <option value="light">وضع النهار (Light Mode)</option>
+                        <option value="dark" disabled>وضع الليل (Dark Mode) - قريباً</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>لغة الواجهة</label>
+                    <input type="text" class="form-control" value="العربية (الافتراضية)" disabled>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="navbar.js"></script>
+    <script>
+        // --- 1. تحميل الإعدادات عند الفتح ---
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem('bina_settings')) || {
+                companyName: 'أركان للمقاولات',
+                currency: 'ج.م',
+                taxId: '',
+                companyAddress: ''
+            };
+
+            document.getElementById('companyName').value = settings.companyName;
+            document.getElementById('currency').value = settings.currency;
+            document.getElementById('taxId').value = settings.taxId || '';
+            document.getElementById('companyAddress').value = settings.companyAddress || '';
+        }
+
+        // --- 2. حفظ ملف تعريف الشركة ---
+        function saveCompanyProfile() {
+            const settings = {
+                companyName: document.getElementById('companyName').value.trim(),
+                currency: document.getElementById('currency').value,
+                taxId: document.getElementById('taxId').value.trim(),
+                companyAddress: document.getElementById('companyAddress').value.trim()
+            };
+
+            if (!settings.companyName) return Swal.fire('خطأ', 'برجاء إدخال اسم الشركة', 'error');
+
+            localStorage.setItem('bina_settings', JSON.stringify(settings));
+
+            Swal.fire({
+                icon: 'success',
+                title: 'تم الحفظ بنجاح',
+                text: 'تم تحديث بيانات الهوية المركزية للنظام.',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        }
+
+        // --- 3. تصدير البيانات (Export Backup) ---
+        function exportData() {
+            // تجميع كل المفاتيح اللي بتبدأ بـ bina_
+            const data = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('bina_')) {
+                    data[key] = JSON.parse(localStorage.getItem(key));
+                }
+            }
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const date = new Date().toISOString().split('T')[0];
+
+            a.href = url;
+            a.download = `Bina_ERP_Backup_${date}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            Swal.fire('تم التصدير', 'تم تحميل ملف النسخة الاحتياطية بنجاح.', 'success');
+        }
+
+        // --- 4. استيراد البيانات (Import Restore) ---
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+
+                    Swal.fire({
+                        title: 'تأكيد الاستيراد',
+                        text: "سيتم استبدال البيانات الحالية بالبيانات الموجودة في الملف. هل أنت متأكد؟",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonText: 'نعم، استورد البيانات',
+                        cancelButtonText: 'إلغاء'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            // مسح الداتا الحالية وتنزيل الجديدة
+                            Object.keys(data).forEach(key => {
+                                localStorage.setItem(key, JSON.stringify(data[key]));
+                            });
+                            Swal.fire('نجاح', 'تمت استعادة البيانات بنجاح، سيتم إعادة تحميل الصفحة.', 'success')
+                                .then(() => location.reload());
+                        }
+                    });
+                } catch (err) {
+                    Swal.fire('خطأ', 'الملف المرفق غير صالح.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- 5. تصفير النظام (System Reset) ---
+        function resetSystem() {
+            Swal.fire({
+                title: 'هل أنت متأكد تماماً؟',
+                text: "سيتم حذف كل شيء نهائياً (مشاريع، حسابات، سندات، موظفين). هذه الخطوة لا يمكن التراجع عنها!",
+                icon: 'error',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                confirmButtonText: 'نعم، مسح كل البيانات',
+                cancelButtonText: 'إلغاء'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // مسح كل الـ localStorage اللي بيبدأ بـ bina_
+                    const keysToRemove = [];
+                    for (let i = 0; i < localStorage.length; i++) {
+                        if (localStorage.key(i).startsWith('bina_')) {
+                            keysToRemove.push(localStorage.key(i));
+                        }
+                    }
+                    keysToRemove.forEach(k => localStorage.removeItem(k));
+
+                    Swal.fire('تم المسح', 'تم تصفير النظام بالكامل.', 'success')
+                        .then(() => window.location.href = 'login.html');
+                }
+            });
+        }
+
+        window.onload = loadSettings;
+    </script>
+</body>
+
+</html>

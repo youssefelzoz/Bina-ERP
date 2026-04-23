@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | سجل السندات المالية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* ================= Core Variables (Soft Theme) ================= */
+        :root {
+            --primary: #0f172a;
+            --blue: #2563eb;
+            --emerald: #10b981;
+            --red: #ef4444;
+            --amber: #f59e0b;
+            --bg-body: #eef2f6;
+            --bg-card: #ffffff;
+            --bg-table-head: #e2e8f0;
+            --bg-table-stripe: #f8fafc;
+            --border: #cbd5e1;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            /* شريط التمرير الرئيسي هنا (على اليمين) */
+            padding: 25px;
+            gap: 20px;
+            scroll-behavior: smooth;
+        }
+
+        /* ================= Header & KPIs ================= */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header-titles h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            flex-shrink: 0;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .kpi-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .kpi-info span {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .kpi-info b {
+            font-size: 1.4rem;
+            font-weight: 900;
+        }
+
+        /* ================= Filters & Toolbar ================= */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            background: var(--bg-card);
+            padding: 15px 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .filters-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-col label {
+            font-size: 0.8rem;
+            font-weight: 900;
+            color: var(--text-muted);
+        }
+
+        .filter-input {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-family: 'Cairo';
+            font-weight: 700;
+            font-size: 0.95rem;
+            outline: none;
+            background: var(--bg-body);
+            transition: 0.2s;
+            min-width: 150px;
+        }
+
+        .filter-input:focus {
+            border-color: var(--blue);
+            background: var(--bg-card);
+        }
+
+        /* ================= Table (بدون تمرير داخلي) ================= */
+        .data-table-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            /* overflow: hidden; */
+            /* إزالة flex: 1; */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            width: 100%;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            /* تمرير أفقي فقط عند الحاجة */
+            /* إزالة flex: 1; وإزالة overflow-y: auto; */
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            min-width: 1000px;
+            /* لتفعيل التمرير الأفقي على الشاشات الصغيرة */
+        }
+
+        th {
+            background: var(--bg-table-head);
+            color: #1e293b;
+            font-weight: 900;
+            padding: 15px 20px;
+            border-bottom: 2px solid var(--border);
+            font-size: 0.9rem;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+
+        td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            color: #334155;
+            font-weight: 700;
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: var(--bg-table-stripe);
+        }
+
+        tbody tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        .badge-soft {
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-weight: 900;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bg-green {
+            background: #dcfce7;
+            color: #065f46;
+            border: 1px solid #86efac;
+        }
+
+        .bg-red {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .bg-gray {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid var(--border);
+            text-decoration: line-through;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+
+        .btn-icon:hover {
+            background: var(--bg-table-head);
+        }
+
+        .btn-icon.delete:hover {
+            background: #fee2e2;
+            color: var(--red);
+            border-color: #fecaca;
+        }
+
+        /* ================= Printing Template ================= */
+        #print-area {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                size: A5 landscape;
+                margin: 10mm;
+            }
+
+            html,
+            body {
+                width: 100%;
+                height: 100%;
+                background: #fff !important;
+                margin: 0;
+                padding: 0;
+                display: block !important;
+            }
+
+            body>*:not(main) {
+                display: none !important;
+            }
+
+            .main-wrapper>*:not(#print-area) {
+                display: none !important;
+            }
+
+            .main-wrapper {
+                display: block !important;
+                padding: 0 !important;
+                background: white !important;
+                overflow: visible !important;
+            }
+
+            #print-area {
+                display: flex !important;
+                flex-direction: column;
+                width: 100%;
+                height: 100%;
+                direction: rtl;
+                font-family: 'Cairo', sans-serif;
+                color: #000;
+                justify-content: center;
+            }
+
+            .print-voucher {
+                border: 2px solid #000;
+                padding: 30px;
+                border-radius: 12px;
+                width: 100%;
+                max-width: 800px;
+                margin: 0 auto;
+                box-sizing: border-box;
+                background: #fff !important;
+                position: relative;
+            }
+
+            .print-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                border-bottom: 3px double #000;
+                padding-bottom: 15px;
+                margin-bottom: 20px;
+            }
+
+            .print-logo {
+                font-size: 1.8rem;
+                font-weight: 900;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .print-title-box {
+                text-align: center;
+            }
+
+            .print-title {
+                font-size: 1.6rem;
+                font-weight: 900;
+                border: 2px solid #000;
+                padding: 5px 30px;
+                border-radius: 8px;
+                display: inline-block;
+                -webkit-print-color-adjust: exact !important;
+            }
+
+            .print-date-num {
+                text-align: left;
+                font-size: 1rem;
+                font-weight: 800;
+                line-height: 1.8;
+            }
+
+            .print-body {
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+                font-size: 1.2rem;
+            }
+
+            .print-row {
+                display: flex;
+                align-items: flex-end;
+            }
+
+            .print-label {
+                font-weight: 900;
+                white-space: nowrap !important;
+                margin-left: 10px;
+            }
+
+            .print-val {
+                font-weight: 700;
+                border-bottom: 1px dashed #000;
+                flex-grow: 1;
+                padding-bottom: 2px;
+            }
+
+            .print-footer {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 40px;
+                font-weight: 900;
+                font-size: 1.1rem;
+            }
+
+            .sign-box {
+                width: 25%;
+                text-align: center;
+                border-top: 2px dashed #000;
+                padding-top: 10px;
+            }
+
+            /* Watermark for Voided */
+            .watermark {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%) rotate(-45deg);
+                font-size: 6rem;
+                color: rgba(239, 68, 68, 0.1);
+                font-weight: 900;
+                z-index: 0;
+                pointer-events: none;
+                display: none;
+            }
+
+            .print-voucher.voided .watermark {
+                display: block;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .main-wrapper {
+                padding: 15px;
+            }
+
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filters-group {
+                flex-wrap: wrap;
+            }
+
+            .filter-col {
+                width: 100%;
+            }
+
+            .filter-input {
+                width: 100%;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .kpi-card {
+                padding: 15px;
+            }
+
+            .kpi-info b {
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-titles h1 {
+                font-size: 1.3rem;
+            }
+
+            th,
+            td {
+                padding: 10px 12px;
+                font-size: 0.8rem;
+            }
+
+            .badge-soft {
+                font-size: 0.7rem;
+                padding: 3px 8px;
+            }
+
+            .btn-icon {
+                padding: 4px 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+
+    <main class="main-wrapper">
+        <header class="page-header">
+            <div class="header-titles">
+                <h1><i class="bi bi-journals" style="color: var(--blue);"></i> سجل السندات ودفتر اليومية</h1>
+            </div>
+        </header>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#ecfdf5; color:var(--emerald);"><i
+                        class="bi bi-box-arrow-in-down"></i></div>
+                <div class="kpi-info"><span>إجمالي المقبوضات بالفترة</span><b id="kpi-in" style="color:var(--emerald)">0
+                        ج.م</b></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#fef2f2; color:var(--red);"><i class="bi bi-box-arrow-up"></i>
+                </div>
+                <div class="kpi-info"><span>إجمالي المدفوعات بالفترة</span><b id="kpi-out" style="color:var(--red)">0
+                        ج.م</b></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:#eff6ff; color:var(--blue);"><i class="bi bi-calculator"></i>
+                </div>
+                <div class="kpi-info"><span>صافي التدفق النقدي</span><b id="kpi-net" style="color:var(--blue)"
+                        dir="ltr">0 ج.م</b></div>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <div class="filters-group">
+                <div class="filter-col">
+                    <label>الفترة من</label>
+                    <input type="date" id="f-from" class="filter-input" onchange="renderTable()">
+                </div>
+                <div class="filter-col">
+                    <label>الفترة إلى</label>
+                    <input type="date" id="f-to" class="filter-input" onchange="renderTable()">
+                </div>
+                <div class="filter-col">
+                    <label>نوع السند</label>
+                    <select id="f-type" class="filter-input" onchange="renderTable()">
+                        <option value="all">الكل</option>
+                        <option value="قبض">مقبوضات (سند قبض)</option>
+                        <option value="صرف">مدفوعات (سند صرف)</option>
+                    </select>
+                </div>
+                <div class="filter-col">
+                    <label>المشروع</label>
+                    <select id="f-project" class="filter-input" onchange="renderTable()">
+                        <option value="all">الكل</option>
+                    </select>
+                </div>
+                <div class="filter-col">
+                    <label>الخزينة</label>
+                    <select id="f-account" class="filter-input" onchange="renderTable()">
+                        <option value="all">الكل</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-col" style="width: 300px; max-width: 100%;">
+                <label>بحث ذكي</label>
+                <div style="position:relative;">
+                    <input type="text" id="f-search" class="filter-input" style="width:100%; padding-left:35px;"
+                        placeholder="رقم السند، الجهة، البيان..." oninput="renderTable()">
+                    <i class="bi bi-search"
+                        style="position:absolute; left:15px; top:50%; transform:translateY(-50%); color:var(--text-muted);"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="data-table-card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>التاريخ</th>
+                            <th>النوع</th>
+                            <th>رقم السند</th>
+                            <th>المبلغ (ج.م)</th>
+                            <th>الجهة المرتبطة</th>
+                            <th>المشروع / مركز التكلفة</th>
+                            <th>الخزينة/البنك</th>
+                            <th style="width: 25%;">البيان</th>
+                            <th style="text-align:center;" id="actionsHeader">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vouchersBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="print-area">
+            <div class="print-voucher" id="print-voucher-card">
+                <div class="watermark">مُلغى / VOID</div>
+                <div class="print-header">
+                    <div class="print-logo"><i class="bi bi-buildings-fill"></i> أركان للمقاولات</div>
+                    <div class="print-title-box">
+                        <div class="print-title" id="p-title">سند نقدية</div>
+                    </div>
+                    <div class="print-date-num">
+                        <div>التاريخ: <b id="p-date">--</b></div>
+                        <div>رقم السند: <b id="p-num">--</b></div>
+                    </div>
+                </div>
+
+                <div class="print-body">
+                    <div class="print-row">
+                        <div class="print-label" id="p-party-label">استلمنا من السيد/ة:</div>
+                        <div class="print-val" id="p-contact">--</div>
+                    </div>
+                    <div class="print-row">
+                        <div class="print-label">مبلغ وقدره:</div>
+                        <div class="print-val"><b id="p-amount-num" style="font-size:1.4rem;">--</b> جنيهاً مصرياً فقط
+                            لا غير.</div>
+                    </div>
+                    <div class="print-row">
+                        <div class="print-label">وذلك قيمة / بيـان:</div>
+                        <div class="print-val" id="p-desc">--</div>
+                    </div>
+                    <div class="print-row" style="margin-top:10px; font-size:1.1rem;">
+                        <div style="flex:1; display:flex;">
+                            <div class="print-label">المشروع / التوجيه:</div>
+                            <div class="print-val" id="p-project">--</div>
+                        </div>
+                        <div style="flex:1; display:flex;">
+                            <div class="print-label">الخزينة / الحساب:</div>
+                            <div class="print-val" id="p-account">--</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="print-footer">
+                    <div class="sign-box" id="p-sign-1">المستلم</div>
+                    <div class="sign-box" id="p-sign-2">الحسابات</div>
+                    <div class="sign-box">الاعتماد (المدير المالي)</div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="navbar.js"></script>
+    <script>
+        // ==========================================================================
+        // 1. Data & Permissions Context
+        // ==========================================================================
+        const currentUser = JSON.parse(localStorage.getItem('bina_current_user')) || { permissions: { admin: false, actions: {} } };
+        const isAdmin = currentUser.permissions.admin === true;
+        const canDelete = isAdmin || currentUser.permissions.actions?.delete === true;
+
+        // إخفاء عمود الإجراءات بالكامل إذا لا توجد صلاحية حذف
+        if (!canDelete) {
+            const actionsHeader = document.getElementById('actionsHeader');
+            if (actionsHeader) actionsHeader.style.display = 'none';
+        }
+
+        // ========== البيانات ==========
+        let vouchersDB = [];
+        let accountsDB = [];
+
+        function loadData() {
+            vouchersDB = JSON.parse(localStorage.getItem('bina_vouchers_history')) || [];
+            accountsDB = JSON.parse(localStorage.getItem('bina_accounts')) || [];
+        }
+
+        function initFilters() {
+            let d = new Date();
+            document.getElementById('f-from').value = new Date(d.getFullYear(), d.getMonth(), 1).toISOString().split('T')[0];
+            document.getElementById('f-to').value = d.toISOString().split('T')[0];
+        }
+
+        function isBetween(dateStr, from, to) {
+            if (!dateStr) return false;
+            let d = new Date(dateStr); let f = new Date(from); let t = new Date(to);
+            d.setHours(0, 0, 0, 0); f.setHours(0, 0, 0, 0); t.setHours(0, 0, 0, 0);
+            return d >= f && d <= t;
+        }
+
+        function populateFilters() {
+            let projs = new Set(vouchersDB.map(v => v.project).filter(p => p));
+            let accs = new Set(vouchersDB.map(v => v.account).filter(a => a));
+            let pOptions = '<option value="all">الكل</option>' + Array.from(projs).map(p => `<option value="${p}">${p}</option>`).join('');
+            let aOptions = '<option value="all">الكل</option>' + Array.from(accs).map(a => `<option value="${a}">${a}</option>`).join('');
+            document.getElementById('f-project').innerHTML = pOptions;
+            document.getElementById('f-account').innerHTML = aOptions;
+        }
+
+        function renderTable() {
+            loadData();
+            const from = document.getElementById('f-from').value;
+            const to = document.getElementById('f-to').value;
+            const type = document.getElementById('f-type').value;
+            const proj = document.getElementById('f-project') ? document.getElementById('f-project').value : 'all';
+            const acc = document.getElementById('f-account') ? document.getElementById('f-account').value : 'all';
+            const term = document.getElementById('f-search').value.toLowerCase();
+
+            let totalIn = 0, totalOut = 0;
+
+            let filtered = vouchersDB.filter(v => {
+                let matchDate = isBetween(v.date, from, to);
+                let matchType = type === 'all' || v.type === type;
+                let matchProj = proj === 'all' || v.project === proj;
+                let matchAcc = acc === 'all' || v.account === acc;
+                let matchSearch = v.num.toLowerCase().includes(term) || (v.contact && v.contact.toLowerCase().includes(term)) || (v.desc && v.desc.toLowerCase().includes(term));
+                return matchDate && matchType && matchProj && matchAcc && matchSearch;
+            });
+
+            filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+            const tbody = document.getElementById('vouchersBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:40px;">لا توجد سندات تطابق معايير البحث缓解</td>';
+                document.getElementById('kpi-in').innerText = '0 ج.م';
+                document.getElementById('kpi-out').innerText = '0 ج.م';
+                document.getElementById('kpi-net').innerText = '0 ج.م';
+                return;
+            }
+
+            let rows = '';
+            filtered.forEach(v => {
+                if (v.type === 'قبض') totalIn += v.amount;
+                else totalOut += v.amount;
+
+                let typeClass = v.type === 'قبض' ? 'bg-green' : 'bg-red';
+                let isVoid = v.status === 'ملغي';
+                let voidClass = isVoid ? 'bg-gray' : '';
+
+                let actionsHtml = '';
+                if (canDelete && !isVoid) {
+                    actionsHtml = `<button class="btn-icon delete" onclick="voidVoucher(${v.id})" title="إلغاء السند"><i class="bi bi-x-circle"></i></button>`;
+                } else if (isVoid) {
+                    actionsHtml = `<span style="color:var(--text-muted); font-size:0.7rem;">ملغي</span>`;
+                } else {
+                    actionsHtml = `<span style="color:var(--text-muted); font-size:0.7rem;">-</span>`;
+                }
+
+                rows += `<tr ${isVoid ? 'style="opacity:0.7;"' : ''}>
+                    <td>${v.date}</td>
+                    <td><span class="badge-soft ${typeClass} ${voidClass}">${v.type}</span></td>
+                    <td><b>${v.num}</b></td>
+                    <td dir="ltr">${v.amount.toLocaleString()}</td>
+                    <td>${v.contact || '-'}</td>
+                    <td>${v.project || 'عام'}</td>
+                    <td>${v.account || '-'}</td>
+                    <td style="max-width:250px; white-space:normal;">${v.desc}</td>
+                    <td style="text-align:center;">${actionsHtml}</td>
+                </tr>`;
+            });
+
+            tbody.innerHTML = rows;
+            document.getElementById('kpi-in').innerText = totalIn.toLocaleString() + ' ج.م';
+            document.getElementById('kpi-out').innerText = totalOut.toLocaleString() + ' ج.م';
+            document.getElementById('kpi-net').innerText = (totalIn - totalOut).toLocaleString() + ' ج.م';
+            populateFilters();
+        }
+
+        function voidVoucher(id) {
+            if (!canDelete) return Swal.fire('عفواً', 'ليس لديك صلاحية لإلغاء السندات.', 'error');
+            const v = vouchersDB.find(x => x.id === id);
+            if (!v || v.status === 'ملغي') return;
+            Swal.fire({
+                title: 'تأكيد إلغاء السند؟',
+                text: 'سيتم تغيير حالة السند إلى (ملغي)، وسيتم عمل قيد عكسي في الخزينة. لا يمكن التراجع.',
+                icon: 'warning', showCancelButton: true, confirmButtonText: 'نعم، قم بالإلغاء', confirmButtonColor: '#ef4444'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    let acc = accountsDB.find(a => a.name === v.account);
+                    if (acc) {
+                        let amount = Number(v.amount);
+                        if (v.type === 'قبض') acc.balance -= amount;
+                        else acc.balance += amount;
+                        localStorage.setItem('bina_accounts', JSON.stringify(accountsDB));
+                        let financeTx = JSON.parse(localStorage.getItem('bina_finance_tx')) || [];
+                        let reverseType = v.type === 'قبض' ? 'out' : 'in';
+                        financeTx.push({
+                            id: Date.now(), accountId: acc.id, type: reverseType, amount: amount,
+                            desc: `قيد عكسي لإلغاء السند رقم ${v.num}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: acc.balance
+                        });
+                        localStorage.setItem('bina_finance_tx', JSON.stringify(financeTx));
+                    }
+                    v.status = 'ملغي';
+                    localStorage.setItem('bina_vouchers_history', JSON.stringify(vouchersDB));
+                    Swal.fire('تم الإلغاء', 'تم إلغاء السند وعمل القيد العكسي بنجاح.', 'success');
+                    renderTable();
+                }
+            });
+        }
+
+        function printVoucher(id) {
+            const v = vouchersDB.find(x => x.id === id);
+            if (!v) return;
+            let isRv = v.type === 'قبض';
+            let isVoid = v.status === 'ملغي';
+            const card = document.getElementById('print-voucher-card');
+            if (isVoid) card.classList.add('voided'); else card.classList.remove('voided');
+            document.getElementById('p-title').innerText = isRv ? 'سند قبض نقدية' : 'سند صرف نقدية';
+            document.getElementById('p-title').style.backgroundColor = isRv ? '#ecfdf5' : '#fef2f2';
+            document.getElementById('p-title').style.borderColor = isRv ? '#10b981' : '#ef4444';
+            document.getElementById('p-title').style.color = isRv ? '#065f46' : '#991b1b';
+            document.getElementById('p-party-label').innerText = isRv ? 'استلمنا من السيد/ة:' : 'يُصرف إلى السيد/ة:';
+            document.getElementById('p-sign-1').innerText = isRv ? 'المُسدّد (الدافع)' : 'المستلم';
+            document.getElementById('p-num').innerText = v.num;
+            document.getElementById('p-date').innerText = v.date;
+            document.getElementById('p-contact').innerText = v.contact || '-';
+            document.getElementById('p-amount-num').innerText = Number(v.amount).toLocaleString();
+            document.getElementById('p-project').innerText = v.project || 'عام';
+            document.getElementById('p-account').innerText = v.account || '-';
+            let descText = v.desc;
+            if (isVoid) descText = '(سند ملغي) - ' + descText;
+            document.getElementById('p-desc').innerText = descText;
+            window.print();
+        }
+
+        window.onload = () => {
+            initFilters();
+            renderTable();
+        };
+    </script>
+</body>
+
+</html>

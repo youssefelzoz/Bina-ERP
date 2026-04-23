@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | سند صرف مركزي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --border: #e2e8f0;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 900px;
+            margin: 0 auto 15px auto;
+        }
+
+        .btn-print {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            transition: 0.2s;
+        }
+
+        .btn-print:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 35px;
+            max-width: 900px;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .form-control {
+            padding: 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-weight: 700;
+            outline: none;
+            transition: 0.3s;
+            background: #f9fafb;
+            color: var(--primary);
+        }
+
+        .form-control:focus {
+            border-color: var(--danger);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+        }
+
+        .btn-submit {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 900;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            transition: 0.2s;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .cost-badge {
+            background: #fef2f2;
+            color: #991b1b;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            margin-bottom: 25px;
+            border: 1px solid #fecaca;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        /* 💡 الطباعة الذكية (Smart Print Engine) */
+        #print-area {
+            display: none;
+        }
+
+        /* 💡 الطباعة الذكية (Smart Print Engine) - ورقة A4 نقية */
+        #print-area {
+            display: none;
+        }
+
+        @media print {
+
+            /* 1. تصفير مقاسات الورقة وعزلها عن الموقع */
+            @page {
+                size: A4 portrait;
+                margin: 15mm;
+            }
+
+            html,
+            body {
+                width: 100%;
+                height: 100%;
+                background: #fff !important;
+                margin: 0;
+                padding: 0;
+                display: block !important;
+            }
+
+            /* 2. إخفاء كل واجهة الموقع (النافبار، الخلفيات، الأزرار) */
+            body>*:not(main) {
+                display: none !important;
+            }
+
+            .main-wrapper>*:not(#print-area) {
+                display: none !important;
+            }
+
+            .main-wrapper {
+                display: block !important;
+                padding: 0 !important;
+                background: white !important;
+                overflow: visible !important;
+            }
+
+            /* 3. إظهار مساحة الورقة فقط */
+            #print-area {
+                display: block !important;
+                width: 100%;
+                direction: rtl;
+                font-family: 'Cairo', sans-serif;
+                color: #000;
+            }
+
+            /* 4. تصميم السند (الفاتورة) */
+            .print-voucher {
+                border: 2px solid #000;
+                padding: 40px;
+                border-radius: 12px;
+                width: 100%;
+                box-sizing: border-box;
+                background: #fff !important;
+            }
+
+            .print-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 3px double #000;
+                padding-bottom: 25px;
+                margin-bottom: 40px;
+            }
+
+            .print-logo {
+                font-size: 1.8rem;
+                font-weight: 900;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            /* 💡 حل مشكلة تكسير عنوان السند */
+            .print-title {
+                font-size: 1.5rem;
+                font-weight: 900;
+                border: 2px solid #000;
+                padding: 12px 35px;
+                border-radius: 10px;
+                background-color: #f1f5f9 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                white-space: nowrap !important;
+                /* يمنع الكلمة تنزل سطر جديد */
+                text-align: center;
+            }
+
+            .print-date-num {
+                text-align: left;
+                font-size: 1rem;
+                font-weight: 700;
+                line-height: 1.6;
+                white-space: nowrap !important;
+            }
+
+            /* 💡 فرد سطور البيانات ومنع تداخلها */
+            .print-row {
+                display: flex;
+                margin-bottom: 25px;
+                font-size: 1.2rem;
+                align-items: flex-end;
+            }
+
+            .print-label {
+                font-weight: 900;
+                white-space: nowrap !important;
+                /* يمنع تكسير المسميات */
+                margin-left: 15px;
+            }
+
+            .print-val {
+                font-weight: 700;
+                border-bottom: 1px dashed #000;
+                flex-grow: 1;
+                padding-bottom: 5px;
+            }
+
+            /* 💡 التوقيعات في الأسفل */
+            .print-footer {
+                display: flex;
+                justify-content: space-between;
+                margin-top: 80px;
+                font-weight: 900;
+                font-size: 1.1rem;
+            }
+
+            .sign-box {
+                width: 25%;
+                text-align: center;
+                border-top: 2px dashed #000;
+                padding-top: 10px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .main-wrapper {
+                padding: 15px;
+            }
+
+            .header-actions {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .header-actions h1 {
+                font-size: 1.2rem;
+            }
+
+            .btn-print {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+            }
+
+            .form-group label {
+                font-size: 0.8rem;
+            }
+
+            .form-control {
+                padding: 10px;
+                font-size: 0.85rem;
+            }
+
+            .btn-submit {
+                padding: 12px;
+                font-size: 1rem;
+            }
+
+            .cost-badge {
+                font-size: 0.75rem;
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+    <main class="main-wrapper">
+        <div class="header-actions">
+            <h1 style="font-weight: 900; font-size:1.6rem; color:var(--primary);"><i
+                    class="bi bi-journal-arrow-up text-danger"></i> إنشاء سند صرف نقدية</h1>
+            <button class="btn-print" onclick="printSmartVoucher()"><i class="bi bi-printer"></i> طباعة السند
+                الحالي</button>
+        </div>
+
+        <div class="form-card">
+            <div class="cost-badge"><i class="bi bi-crosshair" style="font-size:1.2rem;"></i> مركز التكلفة إجباري: كل
+                مصروف يجب أن يُحمل على مشروع أو جهة معينة لضمان دقة حسابات الأرباح (P&L).</div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>صرف من (الخزينة/البنك) <span style="color:red">*</span></label>
+                    <select id="s-acc" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label>تاريخ الصرف <span style="color:red">*</span></label>
+                    <input type="date" id="s-date" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label>مركز التكلفة (بتصرف على إيه؟) <span style="color:red">*</span></label>
+                    <select id="s-type" class="form-control" onchange="loadTargets()">
+                        <option value="">-- حدد مركز التكلفة --</option>
+                        <option value="b2c">مشروع تشطيبات (أهالي)</option>
+                        <option value="b2b">مشروع مقاولات عامة (مصروف مباشر)</option>
+                        <option value="supplier">مورد خامات (سداد دفعة من مديونية)</option>
+                        <option value="partner">شريك / ممول (سحب أرباح أو رأس مال)</option>
+                        <option value="admin">مصروفات إدارية وعمومية (مكتب)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>الجهة / المشروع المستفيد <span style="color:red">*</span></label>
+                    <select id="s-target" class="form-control">
+                        <option value="">-- اختر مركز التكلفة أولاً --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>المبلغ المنصرف (ج.م) <span style="color:red">*</span></label>
+                    <input type="number" id="s-amount" class="form-control" placeholder="0.00" min="1">
+                </div>
+
+                <div class="form-group">
+                    <label>طريقة الصرف</label>
+                    <select id="s-method" class="form-control">
+                        <option value="نقد">نقد (كاش)</option>
+                        <option value="تحويل">تحويل بنكي</option>
+                        <option value="شيك">شيك بنكي</option>
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <label>البيان / تفاصيل الصرف <span style="color:red">*</span></label>
+                    <input type="text" id="s-desc" class="form-control"
+                        placeholder="مثال: سداد دفعة لمورد الأسمنت، أو مصروفات نقل للموقع...">
+                </div>
+            </div>
+
+            <button id="btn-save" class="btn-submit" onclick="submitPayment()"><i class="bi bi-wallet2"></i> اعتماد
+                الصرف وتحديث الحسابات</button>
+        </div>
+
+        <div id="print-area">
+            <div class="print-voucher">
+                <div class="print-header">
+                    <div class="print-logo"><i class="bi bi-buildings-fill"></i> أركان للمقاولات</div>
+                    <div class="print-date-num">
+                        <div>التاريخ: <b id="p-date">--</b></div>
+                        <div>رقم السند: <b id="p-num">--</b></div>
+                    </div>
+                </div>
+
+                <div class="print-row">
+                    <div class="print-label">يصرف إلى السيد/ة:</div>
+                    <div class="print-val" id="p-name">--</div>
+                </div>
+                <div class="print-row">
+                    <div class="print-label">مبلغ وقدره:</div>
+                    <div class="print-val" id="p-amount">--</div>
+                </div>
+                <div class="print-row">
+                    <div class="print-label">طريقة الدفع:</div>
+                    <div class="print-val" id="p-method">--</div>
+                </div>
+                <div class="print-row">
+                    <div class="print-label">وذلك قيمة (البيان):</div>
+                    <div class="print-val" id="p-desc">--</div>
+                </div>
+                <div class="print-row">
+                    <div class="print-label">تم الصرف من خزينة:</div>
+                    <div class="print-val" id="p-acc">--</div>
+                </div>
+
+                <div class="print-footer">
+                    <div class="sign-box">توقيع المستلم</div>
+                    <div class="sign-box">توقيع المحاسب</div>
+                    <div class="sign-box">اعتماد الإدارة</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="navbar.js"></script>
+    <script>
+        // 💡 فحص الصلاحيات
+        const currentUser = JSON.parse(localStorage.getItem('bina_current_user')) || { permissions: { admin: false, actions: {} } };
+        const canAdd = currentUser.permissions.admin || (currentUser.permissions.actions && currentUser.permissions.actions.add);
+
+        let DB = {
+            accounts: JSON.parse(localStorage.getItem('bina_accounts')) || [],
+            b2c: JSON.parse(localStorage.getItem('bina_b2c')) || [],
+            b2b: JSON.parse(localStorage.getItem('bina_projects')) || [],
+            partners: JSON.parse(localStorage.getItem('bina_partners')) || [],
+            contacts: JSON.parse(localStorage.getItem('bina_contacts')) || []
+        };
+
+        window.onload = () => {
+            if (!canAdd) document.getElementById('btn-save').style.display = 'none'; // منع الصرف لو مفيش صلاحية
+
+            document.getElementById('s-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('s-acc').innerHTML = DB.accounts.map(a => `<option value="${a.id}" data-bal="${a.balance}">${a.name} (متاح: ${a.balance.toLocaleString()})</option>`).join('');
+        };
+
+        function loadTargets() {
+            const type = document.getElementById('s-type').value;
+            const target = document.getElementById('s-target');
+            let opts = '<option value="">-- اختر --</option>';
+            if (type === 'b2c') opts += DB.b2c.map(p => `<option value="${p.id}">${p.clientName} (مشروع: ${p.projectName})</option>`).join('');
+            if (type === 'b2b') opts += DB.b2b.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            if (type === 'partner') opts += DB.partners.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+
+            // 💡 التعديل هنا: 'supplier' بدل 'مورد'
+            if (type === 'supplier') opts += DB.contacts.filter(c => c.type === 'supplier').map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+            if (type === 'admin') opts = '<option value="general">مصروفات عامة للمكتب الرئيسي</option>';
+            target.innerHTML = opts;
+        }
+
+        // 💡 دالة الطباعة الذكية
+        function printSmartVoucher() {
+            const targetSel = document.getElementById('s-target');
+            const accSel = document.getElementById('s-acc');
+
+            document.getElementById('p-date').innerText = document.getElementById('s-date').value || '--';
+            document.getElementById('p-name').innerText = targetSel.value ? targetSel.options[targetSel.selectedIndex].text : 'غير محدد';
+            document.getElementById('p-amount').innerText = Number(document.getElementById('s-amount').value || 0).toLocaleString() + ' ج.م';
+            document.getElementById('p-method').innerText = document.getElementById('s-method').value || '--';
+            document.getElementById('p-desc').innerText = document.getElementById('s-desc').value || '--';
+            document.getElementById('p-acc').innerText = accSel.value ? accSel.options[accSel.selectedIndex].text.split(' (')[0] : '--';
+
+            window.print();
+        }
+
+        function submitPayment() {
+            // 🔐 فحص الجلسة والتوقيع في وقت التشغيل (منع استدعاء الـ Console)
+            const _u = JSON.parse(localStorage.getItem('bina_current_user'));
+            if (!_u || (typeof validateSignature === 'function' && !validateSignature(_u))) {
+                return Swal.fire('جلسة منتهية', 'يرجى تسجيل الدخول أولاً.', 'error').then(() => window.location.href = 'login.html');
+            }
+            const _canAdd = _u.permissions.admin || _u.permissions.actions?.add;
+            if (!_canAdd) return Swal.fire('مرفوض', 'لا تملك صلاحية إنشاء سندات مالية.', 'error');
+
+            const accSelect = document.getElementById('s-acc');
+            const data = {
+                accId: Number(accSelect.value),
+                accBal: Number(accSelect.options[accSelect.selectedIndex].dataset.bal),
+                type: document.getElementById('s-type').value,
+                targetId: document.getElementById('s-target').value,
+                amount: Number(document.getElementById('s-amount').value),
+                date: document.getElementById('s-date').value,
+                desc: document.getElementById('s-desc').value,
+                method: document.getElementById('s-method').value
+            };
+
+            if (!data.accId || !data.type || !data.targetId || !data.amount || !data.desc) {
+                return Swal.fire('خطأ', 'برجاء استكمال كافة الحقول الإجبارية', 'error');
+            }
+            if (data.amount > data.accBal) {
+                return Swal.fire('رصيد غير كافٍ', 'عفواً، رصيد الخزينة المحددة لا يكفي لإتمام الصرف.', 'error');
+            }
+
+            // 🔢 توليد رقم سند صرف فريد (بدلاً من Math.random)
+            let existingVouchers = JSON.parse(localStorage.getItem('bina_vouchers_history')) || [];
+            let existingNums = new Set(existingVouchers.map(v => v.num));
+            let pvCounter = existingVouchers.filter(v => v.num && v.num.startsWith('PV-')).length + 1;
+            let vNum;
+            do { vNum = `PV-${String(pvCounter).padStart(4,'0')}`; pvCounter++; } while (existingNums.has(vNum));
+
+            let account = DB.accounts.find(a => a.id === data.accId);
+            let contactName = 'الإدارة'; let projectName = 'مصروفات عامة';
+
+            if (data.type === 'b2c') {
+                let proj = DB.b2c.find(p => p.id == data.targetId);
+                if (!proj.items) proj.items = [];
+                let miscItem = proj.items.find(i => i.name === 'مصروفات عامة ومباشرة');
+                if (!miscItem) { miscItem = { id: Date.now(), name: 'مصروفات عامة ومباشرة', expenses: [] }; proj.items.push(miscItem); }
+                miscItem.expenses.push({ id: Date.now(), type: 'misc', amount: data.amount, date: data.date, desc: data.desc, accId: data.accId });
+                localStorage.setItem('bina_b2c', JSON.stringify(DB.b2c));
+                contactName = proj.clientName; projectName = proj.projectName;
+            }
+            else if (data.type === 'b2b') {
+                let proj = DB.b2b.find(p => p.id == data.targetId);
+                if (!proj.directExpenses) proj.directExpenses = [];
+                proj.directExpenses.push({ id: Date.now(), amount: data.amount, date: data.date, desc: data.desc, accId: data.accId });
+                localStorage.setItem('bina_projects', JSON.stringify(DB.b2b));
+                contactName = 'جهة الإسناد'; projectName = proj.name;
+            }
+            else if (data.type === 'supplier') {
+                let sup = DB.contacts.find(s => s.id == data.targetId);
+                if (!sup.transactions) sup.transactions = [];
+                sup.transactions.push({ id: Date.now(), type: 'payment', amount: data.amount, date: data.date, desc: `سداد نقدي: ${data.desc}` });
+                localStorage.setItem('bina_contacts', JSON.stringify(DB.contacts));
+                contactName = sup.name; projectName = 'حسابات موردين';
+            }
+            else if (data.type === 'partner') {
+                let p = DB.partners.find(x => x.id == data.targetId);
+                let pTx = JSON.parse(localStorage.getItem('bina_partner_tx')) || [];
+                pTx.push({ id: Date.now(), partnerId: p.id, partnerName: p.name, type: 'out', amount: data.amount, date: data.date, accountId: data.accId, accountName: account.name, desc: data.desc });
+                localStorage.setItem('bina_partner_tx', JSON.stringify(pTx));
+                contactName = p.name; projectName = 'مسحوبات شركاء';
+            }
+
+            account.balance -= data.amount;
+            localStorage.setItem('bina_accounts', JSON.stringify(DB.accounts));
+
+            let financeTx = JSON.parse(localStorage.getItem('bina_finance_tx')) || [];
+            financeTx.push({ id: Date.now(), accountId: data.accId, type: 'out', amount: data.amount, desc: `صرف لـ (${contactName}): ${data.desc}`, dateTime: new Date().toLocaleString('ar-EG'), afterBal: account.balance, costCenter: data.type, targetId: data.targetId });
+            localStorage.setItem('bina_finance_tx', JSON.stringify(financeTx));
+
+            existingVouchers.push({ id: Date.now(), type: 'صرف', num: vNum, date: data.date, amount: data.amount, method: data.method, contact: contactName, project: projectName, account: account.name, desc: data.desc });
+            localStorage.setItem('bina_vouchers_history', JSON.stringify(existingVouchers));
+
+            document.getElementById('p-num').innerText = vNum;
+
+            Swal.fire({
+                title: 'تم الحفظ بنجاح',
+                text: `تم إصدار سند صرف رقم ${vNum}، هل ترغب في طباعته الآن لتوقيع المستلم؟`,
+                icon: 'success',
+                showCancelButton: true,
+                confirmButtonText: 'نعم، اطبع السند',
+                cancelButtonText: 'إغلاق'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    printSmartVoucher();
+                    setTimeout(() => window.location.reload(), 1000);
+                } else {
+                    window.location.reload();
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

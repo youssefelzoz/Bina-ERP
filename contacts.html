@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bina ERP | جهات الإسناد والموردين</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="navbar.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --blue: #2563eb;
+            --gold: #d4af37;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --border: #cbd5e1;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .main-wrapper {
+            flex: 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .page-header h1 {
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        /* 💡 الهيكلة الجديدة 1: Top KPIs */
+        .top-kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            flex-shrink: 0;
+        }
+
+        .kpi-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: 0.3s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .kpi-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .kpi-info span {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .kpi-info b {
+            font-size: 1.3rem;
+            font-weight: 900;
+        }
+
+        /* 💡 الهيكلة الجديدة 2: شريط الأدوات والفلاتر */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel);
+            padding: 10px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .f-tab {
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.2s;
+            background: var(--bg);
+            border: 1px solid transparent;
+        }
+
+        .f-tab.active {
+            color: var(--blue);
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        .search-area {
+            position: relative;
+            width: 300px;
+            max-width: 100%;
+        }
+
+        .search-area input {
+            width: 100%;
+            padding: 10px 15px 10px 35px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            outline: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: var(--bg);
+            transition: 0.3s;
+        }
+
+        .search-area input:focus {
+            border-color: var(--blue);
+            background: white;
+        }
+
+        .search-area i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        /* 💡 الهيكلة الجديدة 3: شبكة الكروت (Grid) */
+        .contacts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            padding-bottom: 20px;
+        }
+
+        .contact-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .contact-card:hover {
+            border-color: var(--blue);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.08);
+        }
+
+        .contact-card .c-type {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 800;
+        }
+
+        .c-client {
+            background: #e0f2fe;
+            color: #0284c7;
+        }
+
+        .c-supplier {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .contact-card h3 {
+            font-size: 1.1rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 5px;
+            padding-left: 80px;
+        }
+
+        .contact-card .c-info {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .contact-card .c-balance {
+            padding-top: 15px;
+            border-top: 1px dashed var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .c-balance span {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .c-balance b {
+            font-size: 1.2rem;
+            font-weight: 900;
+        }
+
+        /* 💡 الهيكلة الجديدة 4: الدرج الجانبي (Slide-out Drawer) */
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(3px);
+            z-index: 1050;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s;
+        }
+
+        .drawer-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            left: -800px;
+            width: 800px;
+            max-width: 100%;
+            height: 100%;
+            background: var(--bg);
+            z-index: 1060;
+            box-shadow: 20px 0 30px rgba(0, 0, 0, 0.15);
+            transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .drawer.open {
+            left: 0;
+        }
+
+        .drawer-header {
+            padding: 20px 25px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .drawer-close {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-main);
+            transition: 0.2s;
+        }
+
+        .drawer-close:hover {
+            background: #fee2e2;
+            color: var(--danger);
+            border-color: #fecaca;
+        }
+
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* إعادة استخدام تصميم التابات والجدول للدرج */
+        .ws-tabs {
+            display: flex;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            font-weight: 800;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .tab.active {
+            color: var(--blue);
+            border-bottom-color: var(--blue);
+            background: #f8fafc;
+        }
+
+        .tab-content {
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        .balance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .balance-box {
+            background: var(--panel);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        .balance-box span {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+        }
+
+        .balance-box b {
+            font-size: 1.1rem;
+            font-weight: 900;
+        }
+
+        .table-wrapper {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f1f5f9;
+            padding: 12px;
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 900;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--bg);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .type-dr {
+            color: var(--danger);
+            background: #fee2e2;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+
+        .type-cr {
+            color: var(--success);
+            background: #dcfce7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+
+        .info-card {
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--panel);
+        }
+
+        .attachments-area {
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 15px;
+            background: var(--panel);
+        }
+
+        .attachment-item {
+            background: var(--bg);
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .attachment-item:hover {
+            border-color: var(--blue);
+        }
+
+        /* الأزرار والمودال */
+        .btn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-blue {
+            background: var(--blue);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            padding: 5px 10px;
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--primary);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .swal2-popup {
+            font-family: 'Cairo', sans-serif !important;
+            border-radius: 16px !important;
+            padding: 20px !important;
+        }
+
+        .swal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            text-align: right;
+        }
+
+        .swal-input-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .swal2-input,
+        .swal2-select {
+            width: 100% !important;
+            margin: 0 !important;
+            font-size: 0.85rem !important;
+            height: 40px !important;
+            border-radius: 8px !important;
+            border: 1px solid var(--border) !important;
+            background: var(--bg) !important;
+            font-weight: 700 !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="navbar-container"></div>
+
+    <main class="main-wrapper">
+        <header class="page-header">
+            <div>
+                <h1>العملاء والموردين (CRM)</h1>
+                <p style="font-size:0.85rem; color:var(--text-muted); font-weight:700; margin-top:2px;">إدارة العلاقات
+                    والأرصدة المالية للشركاء الخارجيين</p>
+            </div>
+            <button class="btn btn-primary" onclick="openContactModal()"><i class="bi bi-building-add"></i> إضافة جهة
+                جديدة</button>
+        </header>
+
+        <div class="top-kpis" id="kpiContainer">
+        </div>
+
+        <div class="toolbar">
+            <div class="filter-tabs">
+                <div class="f-tab active" onclick="setFilter('all', this)">عرض الكل</div>
+                <div class="f-tab" onclick="setFilter('client', this)">جهات الإسناد فقط</div>
+                <div class="f-tab" onclick="setFilter('supplier', this)">الموردين فقط</div>
+            </div>
+            <div class="search-area">
+                <input type="text" id="searchInput" placeholder="ابحث باسم الشركة، الهاتف، أو النشاط..."
+                    oninput="renderGrid()">
+                <i class="bi bi-search"></i>
+            </div>
+        </div>
+
+        <div class="contacts-grid" id="contactsGrid">
+        </div>
+    </main>
+
+    <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+    <div class="drawer" id="contactDrawer">
+        <div class="drawer-header">
+            <div style="display:flex; align-items:center; gap:15px;">
+                <button class="drawer-close" onclick="closeDrawer()"><i class="bi bi-chevron-right"
+                        style="font-size:1.2rem; font-weight:900;"></i></button>
+                <div id="drawerTitleArea">
+                </div>
+            </div>
+            <div style="display:flex; gap:10px;" id="drawerActions">
+            </div>
+        </div>
+        <div class="drawer-body" id="drawerBody">
+        </div>
+    </div>
+
+    <input type="file" id="realFileInput" style="display: none;" accept="image/*,.pdf"
+        onchange="handleFileUpload(event)">
+
+    <script src="navbar.js"></script>
+    <script>
+        // --- State Management ---
+        let contactsDB = JSON.parse(localStorage.getItem('bina_contacts')) || [];
+        let uiState = { filter: 'all', activeTab: 'tab-ledger' };
+        let activeContactId = null;
+        let projectsDB = JSON.parse(localStorage.getItem('bina_projects')) || [];
+
+        // 🔐 صلاحيات مستقلة
+        const _cUser = JSON.parse(localStorage.getItem('bina_current_user')) || { permissions: { admin: false, actions: {}, keys: [] } };
+        const _cAdmin = _cUser.permissions.admin === true;
+        const canAdd = _cAdmin || _cUser.permissions.actions.add === true;
+        const canDelete = _cAdmin || _cUser.permissions.actions.delete === true;
+
+        function save() {
+            localStorage.setItem('bina_contacts', JSON.stringify(contactsDB));
+            renderGrid(); updateKPIs();
+            if (activeContactId) renderDrawerContent(activeContactId);
+        }
+
+        function setupSwalEnterKey() {
+            const inputs = Swal.getPopup().querySelectorAll('input, select');
+            inputs.forEach((input, index) => {
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') { e.preventDefault(); if (index < inputs.length - 1) inputs[index + 1].focus(); else Swal.clickConfirm(); }
+                });
+            });
+            if (inputs.length > 0) inputs[0].focus();
+        }
+
+        // --- KPI Calculations ---
+        function updateKPIs() {
+            let totalReceivables = 0; // لينا
+            let totalPayables = 0;    // علينا
+
+            contactsDB.forEach(c => {
+                let dr = 0, cr = 0;
+                if (c.transactions) c.transactions.forEach(t => { if (t.dr) dr += t.amount; else cr += t.amount; });
+
+                if (c.type === 'client') {
+                    let net = dr - cr; if (net > 0) totalReceivables += net;
+                } else {
+                    let net = cr - dr; if (net > 0) totalPayables += net;
+                }
+            });
+
+            document.getElementById('kpiContainer').innerHTML = `
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background:#ecfdf5; color:var(--success);"><i class="bi bi-graph-up-arrow"></i></div>
+                    <div class="kpi-info"><span>مستحقات السوق (لنا)</span><b style="color:var(--success)">${totalReceivables.toLocaleString()} ج.م</b></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background:#fef2f2; color:var(--danger);"><i class="bi bi-graph-down-arrow"></i></div>
+                    <div class="kpi-info"><span>مستحقات الموردين (علينا)</span><b style="color:var(--danger)">${totalPayables.toLocaleString()} ج.م</b></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background:#eff6ff; color:var(--blue);"><i class="bi bi-buildings"></i></div>
+                    <div class="kpi-info"><span>إجمالي الكيانات المسجلة</span><b style="color:var(--blue)">${contactsDB.length} كيان</b></div>
+                </div>
+            `;
+        }
+
+        // --- Render Grid & Filters ---
+        function setFilter(type, el) {
+            document.querySelectorAll('.f-tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active'); uiState.filter = type; renderGrid();
+        }
+
+        function renderGrid() {
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            const grid = document.getElementById('contactsGrid');
+
+            let filtered = contactsDB.filter(c =>
+                (uiState.filter === 'all' || c.type === uiState.filter) &&
+                (c.name.toLowerCase().includes(term) || (c.activity && c.activity.toLowerCase().includes(term)) || (c.phone && c.phone.includes(term)))
+            );
+
+            if (filtered.length === 0) return grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:50px; font-weight:800; color:var(--text-muted);"><i class="bi bi-inboxes" style="font-size:3rem; opacity:0.3;"></i><p>لا توجد نتائج مطابقة للبحث أو الفلتر.</p></div>';
+
+            grid.innerHTML = filtered.map(c => {
+                let dr = 0, cr = 0;
+                if (c.transactions) c.transactions.forEach(t => { if (t.dr) dr += t.amount; else cr += t.amount; });
+
+                let net, balanceText, balanceColor, icon;
+                if (c.type === 'client') {
+                    net = dr - cr;
+                    balanceText = net > 0 ? `مستحق لنا` : net < 0 ? `دفعات زائدة` : 'رصيد صفري';
+                    balanceColor = net > 0 ? 'var(--success)' : net < 0 ? 'var(--warning)' : 'var(--text-muted)';
+                    icon = '<i class="bi bi-building"></i>';
+                } else {
+                    net = cr - dr;
+                    balanceText = net > 0 ? `مستحق له` : net < 0 ? `رصيدنا عنده` : 'رصيد صفري';
+                    balanceColor = net > 0 ? 'var(--danger)' : net < 0 ? 'var(--success)' : 'var(--text-muted)';
+                    icon = '<i class="bi bi-truck"></i>';
+                }
+
+                let badgeClass = c.type === 'client' ? 'c-client' : 'c-supplier';
+                let typeName = c.type === 'client' ? 'جهة إسناد' : 'مورد';
+
+                return `
+                <div class="contact-card" onclick="openDrawer(${c.id})">
+                    <span class="c-type ${badgeClass}">${icon} ${typeName}</span>
+                    <h3>${c.name}</h3>
+                    <div class="c-info"><i class="bi bi-tag"></i> ${c.activity || 'نشاط عام'} | <i class="bi bi-telephone"></i> ${c.phone || 'بدون رقم'}</div>
+                    <div class="c-balance">
+                        <span>${balanceText}</span>
+                        <b style="color:${balanceColor};" dir="rtl">${Math.abs(net).toLocaleString()} ج.م</b>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // --- Drawer Logic (The New Architecture) ---
+        function openDrawer(id) {
+            activeContactId = id;
+            document.getElementById('drawerOverlay').classList.add('active');
+            document.getElementById('contactDrawer').classList.add('open');
+            renderDrawerContent(id);
+        }
+
+        function closeDrawer() {
+            activeContactId = null;
+            document.getElementById('drawerOverlay').classList.remove('active');
+            document.getElementById('contactDrawer').classList.remove('open');
+        }
+
+        function renderDrawerContent(id) {
+            const c = contactsDB.find(x => x.id === id);
+            if (!c.attachments) c.attachments = [];
+
+            let dr = 0, cr = 0;
+            if (c.transactions) c.transactions.forEach(t => { if (t.dr) dr += t.amount; else cr += t.amount; });
+            let isClient = c.type === 'client';
+
+            let box1Title, box2Title, box3Title, netVal, box1Color, box2Color, box3Color;
+            if (isClient) {
+                box1Title = 'مطالبات (مدين)'; box1Color = '#166534'; netVal = dr - cr;
+                box2Title = 'تحصيلات (دائن)'; box2Color = '#991b1b';
+                box3Title = netVal >= 0 ? 'مستحق لنا' : 'دفعات زائدة'; box3Color = netVal >= 0 ? '#1e40af' : '#b45309';
+            } else {
+                box1Title = 'فواتير (دائن)'; box1Color = '#991b1b'; netVal = cr - dr;
+                box2Title = 'سدادات (مدين)'; box2Color = '#166534';
+                box3Title = netVal >= 0 ? 'مستحق للمورد' : 'رصيدنا عنده'; box3Color = netVal >= 0 ? '#991b1b' : '#1e40af';
+            }
+
+            // تحديث هيدر الدرج
+            document.getElementById('drawerTitleArea').innerHTML = `
+                <h2 style="font-weight:900; color:var(--primary); font-size:1.3rem; margin:0;">${c.name}</h2>
+                <span style="font-size:0.8rem; font-weight:800; color:var(--text-muted);">${c.activity || '-'}</span>
+            `;
+            document.getElementById('drawerActions').innerHTML = `
+                <button class="btn btn-outline" onclick="openContactModal(${c.id})"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-outline" style="color:var(--danger); border-color:#fecaca;" onclick="deleteContact(${c.id})"><i class="bi bi-trash"></i></button>
+            `;
+
+            // تحديث محتوى الدرج
+            document.getElementById('drawerBody').innerHTML = `
+                <div class="ws-tabs">
+                    <div class="tab ${uiState.activeTab === 'tab-ledger' ? 'active' : ''}" onclick="switchDrawerTab('tab-ledger')">كشف الحساب</div>
+                    <div class="tab ${uiState.activeTab === 'tab-info' ? 'active' : ''}" onclick="switchDrawerTab('tab-info')">المرفقات والبيانات</div>
+                </div>
+
+                <div id="tab-ledger" class="tab-content ${uiState.activeTab === 'tab-ledger' ? 'active' : ''}">
+                    <div class="balance-grid">
+                        <div class="balance-box" style="background:#f0fdf4; border-color:#bbf7d0;"><span>${box1Title}</span><b style="color:${box1Color};">${(isClient ? dr : cr).toLocaleString()}</b></div>
+                        <div class="balance-box" style="background:#fef2f2; border-color:#fecaca;"><span>${box2Title}</span><b style="color:${box2Color};">${(isClient ? cr : dr).toLocaleString()}</b></div>
+                        <div class="balance-box" style="background:#eff6ff; border-color:#bfdbfe;"><span>${box3Title}</span><b style="color:${box3Color};">${Math.abs(netVal).toLocaleString()}</b></div>
+                    </div>
+
+                    <div style="display:flex; gap:10px;">
+                        ${isClient ? `
+                            <button class="btn btn-blue" onclick="addTransaction(true, 'إصدار مطالبة/مستخلص')"><i class="bi bi-file-earmark-text"></i> مطالبة (مدين)</button>
+                            <button class="btn btn-success" onclick="addTransaction(false, 'تحصيل دفعة نقدية')"><i class="bi bi-cash-stack"></i> تحصيل (دائن)</button>
+                        ` : `
+                            <button class="btn btn-danger" onclick="addTransaction(false, 'فاتورة مشتريات/توريد')"><i class="bi bi-truck"></i> فاتورة (دائن)</button>
+                            <button class="btn btn-success" onclick="addTransaction(true, 'سداد دفعة للمورد')"><i class="bi bi-cash-coin"></i> سداد (مدين)</button>
+                        `}
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>التاريخ</th><th style="width:35%;">البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead>
+                            <tbody>${renderTransactions(c)}</tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-info" class="tab-content ${uiState.activeTab === 'tab-info' ? 'active' : ''}">
+                    <div class="info-card" style="margin-bottom:0;">
+                        <h4><i class="bi bi-card-text"></i> البيانات الأساسية</h4>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <p>الهاتف: <b>${c.phone || '-'}</b></p>
+                            <p>العنوان: <b>${c.address || '-'}</b></p>
+                            <p>سجل/ضريبي: <b>${c.taxId || '-'}</b></p>
+                            <p>بنك/محفظة: <b style="color:var(--blue);">${c.bankInfo || '-'}</b></p>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+                        <h4 style="font-weight:900; color:var(--primary); margin:0;"><i class="bi bi-paperclip"></i> المرفقات</h4>
+                        <button class="btn btn-blue" onclick="openUploadModal()"><i class="bi bi-cloud-arrow-up"></i> رفع ملف</button>
+                    </div>
+                    
+                    <div class="attachments-area">
+                        ${c.attachments.length > 0 ? c.attachments.map((att, idx) => `
+                            <div class="attachment-item">
+                                <div onclick="openAttachment(${idx})" style="flex:1;">
+                                    <i class="bi bi-file-pdf" style="color:var(--danger); font-size:1.2rem; margin-left:5px;"></i> 
+                                    <span style="color:var(--blue); text-decoration:underline;">${att.name}</span> 
+                                    <span style="font-size:0.7rem; color:var(--text-muted);">(${att.date})</span>
+                                </div>
+                                <button class="btn btn-danger" style="padding:4px 8px;" onclick="deleteAttachment(${idx})"><i class="bi bi-trash"></i></button>
+                            </div>
+                        `).join('') : '<div style="text-align:center; color:var(--text-muted); font-weight:800;">لا توجد مرفقات.</div>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchDrawerTab(tabId) {
+            uiState.activeTab = tabId;
+            document.querySelectorAll('.drawer-body .tab, .drawer-body .tab-content').forEach(x => x.classList.remove('active'));
+            document.querySelector(`.drawer-body .tab[onclick="switchDrawerTab('${tabId}')"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // --- Logic Methods (Transactions, Modals) - Same as before, strictly preserved ---
+        function renderTransactions(c) {
+            if (!c.transactions || c.transactions.length === 0) return '<tr><td colspan="5" style="text-align:center; padding:20px; font-weight:800; color:var(--text-muted);">لا توجد حركات.</td></tr>';
+            let rows = ''; let runningBalance = 0;
+            let sorted = [...c.transactions].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+            sorted.forEach(t => {
+                if (c.type === 'client') { if (t.dr) runningBalance += t.amount; else runningBalance -= t.amount; }
+                else { if (!t.dr) runningBalance += t.amount; else runningBalance -= t.amount; }
+                let drCol = t.dr ? `<span class="type-dr">${t.amount.toLocaleString()}</span>` : '-';
+                let crCol = !t.dr ? `<span class="type-cr">${t.amount.toLocaleString()}</span>` : '-';
+                rows += `<tr><td>${t.date}</td><td><b style="color:var(--primary); font-size:0.75rem;">${t.project || 'عام'}</b><br><span style="font-size:0.7rem; color:var(--text-muted);">${t.desc}</span></td><td>${drCol}</td><td>${crCol}</td><td style="font-weight:900; color:var(--blue);" dir="ltr">${runningBalance.toLocaleString()}</td></tr>`;
+            });
+            return rows.split('</tr>').reverse().join('</tr>');
+        }
+
+        async function openContactModal(editId = null) {
+            const c = editId ? contactsDB.find(x => x.id === editId) : {};
+            const html = `
+                <div class="swal-grid">
+                    <div class="swal-input-group"><label>النوع <span style="color:red">*</span></label>
+                        <select id="c-type" class="swal2-select" ${editId ? 'disabled' : ''}>
+                            <option value="client" ${c.type === 'client' ? 'selected' : ''}>جهة إسناد / عميل</option>
+                            <option value="supplier" ${c.type === 'supplier' ? 'selected' : ''}>مورد خامات</option>
+                        </select>
+                    </div>
+                    <div class="swal-input-group"><label>الاسم / الشركة <span style="color:red">*</span></label><input id="c-name" class="swal2-input" value="${c.name || ''}"></div>
+                    <div class="swal-input-group"><label>النشاط</label><input id="c-activity" class="swal2-input" value="${c.activity || ''}"></div>
+                    <div class="swal-input-group"><label>رقم الهاتف</label><input id="c-phone" class="swal2-input" value="${c.phone || ''}"></div>
+                    <div class="swal-input-group"><label>العنوان</label><input id="c-address" class="swal2-input" value="${c.address || ''}"></div>
+                    <div class="swal-input-group"><label>حساب بنكي</label><input id="c-bank" class="swal2-input" value="${c.bankInfo || ''}"></div>
+                </div>
+            `;
+            const { value: form } = await Swal.fire({
+                title: editId ? 'تعديل' : 'إضافة جهة/مورد', width: 650, html: html, showCancelButton: true, confirmButtonText: 'حفظ', preConfirm: () => {
+                    const name = document.getElementById('c-name').value; if (!name) { Swal.showValidationMessage('الاسم مطلوب'); return false; }
+                    return { type: document.getElementById('c-type').value, name, activity: document.getElementById('c-activity').value, phone: document.getElementById('c-phone').value, address: document.getElementById('c-address').value, bankInfo: document.getElementById('c-bank').value };
+                }
+            });
+            if (form) {
+                if (editId) { const idx = contactsDB.findIndex(x => x.id === editId); contactsDB[idx] = { ...contactsDB[idx], ...form }; }
+                else { contactsDB.push({ id: Date.now(), ...form, transactions: [], attachments: [] }); activeContactId = contactsDB[contactsDB.length - 1].id; }
+                save(); if (!editId) openDrawer(activeContactId);
+            }
+        }
+
+        async function addTransaction(isDebit, defaultDesc) {
+            const c = contactsDB.find(x => x.id === activeContactId);
+            let projOptions = '<option value="">عام (بدون مشروع)</option>'; projectsDB.forEach(p => projOptions += `<option value="${p.name}">${p.name}</option>`);
+            const html = `
+                <div class="swal-grid" style="grid-template-columns: 1fr;">
+                    <div class="swal-input-group"><label>القيمة (ج.م) <span style="color:red">*</span></label><input id="t-amount" type="number" min="0" class="swal2-input"></div>
+                    <div class="swal-input-group"><label>التاريخ</label><input id="t-date" type="date" class="swal2-input" value="${new Date().toISOString().split('T')[0]}"></div>
+                    <div class="swal-input-group"><label>المشروع</label><select id="t-proj" class="swal2-select">${projOptions}</select></div>
+                    <div class="swal-input-group"><label>البيان</label><input id="t-desc" class="swal2-input" value="${defaultDesc}"></div>
+                </div>
+            `;
+            const { value: form } = await Swal.fire({
+                title: isDebit ? 'حركة مدينة' : 'حركة دائنة', html: html, confirmButtonText: 'حفظ', preConfirm: () => {
+                    const amount = document.getElementById('t-amount').value; if (!amount || amount <= 0) { Swal.showValidationMessage('قيمة غير صحيحة'); return false; }
+                    return { amount: Number(amount), date: document.getElementById('t-date').value, project: document.getElementById('t-proj').value, desc: document.getElementById('t-desc').value, dr: isDebit };
+                }
+            });
+            if (form) { if (!c.transactions) c.transactions = []; c.transactions.push({ id: Date.now(), ...form }); save(); Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'تم الحفظ', showConfirmButton: false, timer: 1500 }); }
+        }
+
+        async function openUploadModal() {
+            const { value: fileData } = await Swal.fire({
+                title: 'إضافة مرفق', html: `<div class="swal-grid" style="grid-template-columns: 1fr;"><div class="swal-input-group"><label>وصف المرفق</label><input id="att-title" class="swal2-input" placeholder="مثال: فاتورة"></div><div class="swal-input-group"><label>اختر الملف</label><input type="file" id="att-file" class="swal2-file" accept="image/*,.pdf"></div></div>`, showCancelButton: true, confirmButtonText: 'حفظ', preConfirm: () => {
+                    const title = document.getElementById('att-title').value; const fileInput = document.getElementById('att-file');
+                    if (!title || !fileInput.files.length) { Swal.showValidationMessage('أكمل البيانات'); return false; }
+                    return new Promise((resolve) => { const reader = new FileReader(); reader.onload = (e) => { resolve({ name: title, date: new Date().toISOString().split('T')[0], data: e.target.result, type: fileInput.files[0].type }); }; reader.readAsDataURL(fileInput.files[0]); });
+                }
+            });
+            if (fileData) { const c = contactsDB.find(x => x.id === activeContactId); c.attachments.push(fileData); save(); }
+        }
+
+        function openAttachment(idx) { const c = contactsDB.find(x => x.id === activeContactId); let win = window.open(); win.document.write(`<iframe src="${c.attachments[idx].data}" frameborder="0" style="border:0; top:0px; left:0px; bottom:0px; right:0px; width:100%; height:100%;" allowfullscreen></iframe>`); }
+        function deleteAttachment(idx) { const c = contactsDB.find(x => x.id === activeContactId); c.attachments.splice(idx, 1); save(); }
+        function deleteContact(id) {
+            // 🔐 التحقق من صلاحية الحذف
+            if (!canDelete) return Swal.fire('رفض', 'ليس لديك صلاحية حذف جهات الاتصال', 'error');
+            const contact = contactsDB.find(x => x.id === id);
+            // تحذير إذا كان هناك حركات
+            const hasTx = contact && contact.transactions && contact.transactions.length > 0;
+            const warnMsg = hasTx ? `🚨 تحذير: هذا الكيان لديه ${contact.transactions.length} حركة مسجلة. سيتم مسح هذا السجل نهائياً!` : 'هل أنت متأكد؟';
+            Swal.fire({ title: 'مسح؟', html: warnMsg, icon: 'warning', showCancelButton: true, confirmButtonText: 'نعم', confirmButtonColor: '#ef4444' }).then((r) => { if (r.isConfirmed) { contactsDB = contactsDB.filter(x => x.id !== id); closeDrawer(); save(); } });
+        }
+
+        // --- Init ---
+        updateKPIs();
+        renderGrid();
+    </script>
+</body>
+
+</html>
